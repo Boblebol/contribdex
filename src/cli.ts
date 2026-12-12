@@ -84,10 +84,10 @@ function runDoctor(): void {
   console.log(`ContribDex Doctor`);
   console.log(`- Node.js: ${process.version} (${nodeMajor >= 20 ? 'OK' : 'REQUIRE >= 20'})`);
   console.log(
-    `- Git remote: ${detected ? `${detected.provider}:${detected.repo}` : 'non détecté (passer --repo owner/name)'}`,
+    `- Git remote: ${detected ? `${detected.provider}:${detected.repo}` : 'not detected (pass --repo owner/name)'}`,
   );
-  console.log(`- GITHUB_TOKEN: ${hasGhToken ? 'présent' : 'absent (rate-limit 60 req/h)'}`);
-  console.log(`- GITLAB_TOKEN: ${hasGlToken ? 'présent' : 'absent'}`);
+  console.log(`- GITHUB_TOKEN: ${hasGhToken ? 'set' : 'not set (rate limit: 60 req/h)'}`);
+  console.log(`- GITLAB_TOKEN: ${hasGlToken ? 'set' : 'not set'}`);
 }
 
 export async function runCli(argv: string[] = process.argv.slice(2)): Promise<void> {

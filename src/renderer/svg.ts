@@ -68,7 +68,7 @@ export function renderReadmeSvg(state: PokedexState, theme: SvgTheme = 'dark'): 
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <rect width="${width}" height="${height}" rx="16" fill="${palette.bg}" stroke="${palette.borderEmpty}" stroke-width="2"/>
   <text x="${width / 2}" y="${height / 2 - 6}" text-anchor="middle" fill="${palette.title}" font-family="system-ui,sans-serif" font-size="20" font-weight="700">ContribDex · ${escapeXml(state.repo.fullName)}</text>
-  <text x="${width / 2}" y="${height / 2 + 22}" text-anchor="middle" fill="${palette.meta}" font-family="system-ui,sans-serif" font-size="14">Aucun contributeur classé pour le moment</text>
+  <text x="${width / 2}" y="${height / 2 + 22}" text-anchor="middle" fill="${palette.meta}" font-family="system-ui,sans-serif" font-size="14">No ranked contributors yet</text>
 </svg>`;
   }
 

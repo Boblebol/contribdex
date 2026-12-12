@@ -48,7 +48,7 @@
     var resolved = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', resolved);
     if (themeToggleBtn) {
-      themeToggleBtn.textContent = resolved === 'dark' ? '☀️ Clair' : '🌙 Sombre';
+      themeToggleBtn.textContent = resolved === 'dark' ? '☀️ Light' : '🌙 Dark';
     }
     try {
       window.localStorage.setItem('contribdex-theme', resolved);
@@ -76,7 +76,7 @@
   if (state.repo) {
     repoTitle.textContent = 'ContribDex · ' + state.repo.fullName;
     var totalCards = contributors.reduce(function (acc, c) { return acc + c.cards.length; }, 0);
-    repoSubtitle.textContent = contributors.length + ' contributeurs · ' + totalCards + ' cartes débloquées';
+    repoSubtitle.textContent = contributors.length + ' contributors · ' + totalCards + ' unlocked cards';
   }
 
   function el(tag, className, text) {
@@ -148,7 +148,7 @@
 
     var head = el('div', 'card-head');
     head.appendChild(el('span', 'card-name', contributor.name || contributor.login));
-    head.appendChild(el('span', 'card-hp', 'PV ' + card.hp));
+    head.appendChild(el('span', 'card-hp', 'HP ' + card.hp));
     cardEl.appendChild(head);
 
     var art = el('div', 'card-art');
@@ -202,7 +202,7 @@
       '  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1f2937"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>',
       '  <rect x="6" y="6" width="308" height="436" rx="18" fill="url(#bg)" stroke="' + border + '" stroke-width="8"/>',
       '  <text x="24" y="40" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="18" font-weight="700">' + name + '</text>',
-      '  <text x="296" y="40" text-anchor="end" fill="' + border + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">PV ' + card.hp + '</text>',
+      '  <text x="296" y="40" text-anchor="end" fill="' + border + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">HP ' + card.hp + '</text>',
       '  <rect x="24" y="56" width="272" height="164" rx="12" fill="#0b1220" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>',
       '  <circle cx="160" cy="138" r="46" fill="' + border + '"/>',
       '  <text x="160" y="150" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="30" font-weight="800">' + initials + '</text>',
@@ -278,7 +278,7 @@
     });
 
     if (visibleItems.length === 0) {
-      grid.appendChild(el('div', 'empty-state', 'Aucune carte ne correspond à ce filtre.'));
+      grid.appendChild(el('div', 'empty-state', 'No cards match this filter.'));
       return;
     }
 
@@ -344,7 +344,7 @@
   toggleModeBtn.addEventListener('click', function () {
     showAllCards = !showAllCards;
     toggleModeBtn.setAttribute('aria-pressed', String(showAllCards));
-    toggleModeBtn.textContent = showAllCards ? 'Toutes les cartes' : 'Meilleure carte';
+    toggleModeBtn.textContent = showAllCards ? 'All cards' : 'Best card';
     renderGrid();
   });
 
@@ -369,8 +369,8 @@
       var url = window.location.href;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function () {
-          copyLinkBtn.textContent = '✓ Copié';
-          setTimeout(function () { copyLinkBtn.textContent = '🔗 Lien'; }, 1500);
+          copyLinkBtn.textContent = '✓ Copied';
+          setTimeout(function () { copyLinkBtn.textContent = '🔗 Link'; }, 1500);
         }).catch(function () {});
       }
     });

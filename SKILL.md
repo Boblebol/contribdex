@@ -24,7 +24,7 @@ node dist-cli/cli.js demo .contribdex/demo
 ```bash
 node dist-cli/cli.js generate --out dist --update-readme --pages-url https://<owner>.github.io/<repo>/
 ```
-- Fetches contributors via native `fetch` (GitHub / GitLab, zero runtime deps).
+- Fetches contributors via native `fetch` and/or local `git log --numstat` (`auto`, `git`, `github`, `gitlab`; zero runtime deps).
 - Preserves append-only evolution lineages when `--state <path|url>` is passed.
 - Outputs: `pokedex.json`, `index.html`, `readme-preview-dark.svg`, `readme-preview-light.svg`.
 - Injects a dual-theme `<picture>` block into `README.md` between `<!-- CONTRIBDEX:START -->` and `<!-- CONTRIBDEX:END -->`.
@@ -46,4 +46,6 @@ node dist-cli/cli.js pr --prev prev/pokedex.json --next dist/pokedex.json --page
 - **Themes**: `?theme=dark` or `?theme=light` (persisted in `localStorage`, toggle in header).
 - **Presentation mode**: `?present=1` hides header and filter bar for clean embeds/demos.
 - **Deep links**: `#card=<login>&serial=<n>` opens a contributor's card modal directly; `#rarity=vmax` or `#q=<query>` pre-filters the binder.
-- **Export**: Built-in **🔗 Lien** (copy deep link) and **⬇ SVG** (download standalone card SVG) inside the inspection modal.
+- **Export**: Built-in **🔗 Link** (copy deep link) and **⬇ SVG** (download standalone card SVG) inside the inspection modal.
+
+For complete CLI options, CI templates, and troubleshooting, see [`docs/USAGE.md`](./docs/USAGE.md).

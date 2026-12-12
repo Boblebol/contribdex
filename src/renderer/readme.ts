@@ -103,9 +103,9 @@ export function renderPrDeltaMarkdown(
   ];
 
   if (unlocks.length === 0) {
-    lines.push('Aucune nouvelle carte ou évolution débloquée sur cette mise à jour.');
+    lines.push('No new cards or evolutions unlocked in this update.');
   } else {
-    lines.push(`**${unlocks.length} carte(s) débloquée(s) :**`);
+    lines.push(`**${unlocks.length} card(s) unlocked:**`);
     lines.push('');
     for (const u of unlocks) {
       const serial = `#${String(u.serial).padStart(3, '0')}`;
@@ -114,7 +114,7 @@ export function renderPrDeltaMarkdown(
           ? `🆕 **NEW** (${u.newRarity.toUpperCase()})`
           : `⬆️ **EVOLVED** (${(u.previousRarity ?? 'common').toUpperCase()} → ${u.newRarity.toUpperCase()})`;
       const deepLink = pagesUrl
-        ? ` · [Voir la carte ↗](${pagesUrl.replace(/#.*$/, '')}#card=${encodeURIComponent(u.login)}&serial=${u.serial})`
+        ? ` · [View card ↗](${pagesUrl.replace(/#.*$/, '')}#card=${encodeURIComponent(u.login)}&serial=${u.serial})`
         : '';
       lines.push(`- **@${u.login}** — ${badge} · \`${serial}\` · ${u.score} pts${deepLink}`);
     }
@@ -122,7 +122,7 @@ export function renderPrDeltaMarkdown(
 
   if (pagesUrl) {
     lines.push('');
-    lines.push(`[Ouvrir le classeur complet ↗](${pagesUrl})`);
+    lines.push(`[Open full binder ↗](${pagesUrl})`);
   }
 
   return lines.join('\n') + '\n';
