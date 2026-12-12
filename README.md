@@ -35,7 +35,7 @@
 
 <!-- CONTRIBDEX:START -->
 <p align="center">
-  <a href="https://boblebol.github.io/contribdex/#card=Boblebol&serial=2"><img src="./.contribdex/badges/boblebol.svg" width="160" alt="Boblebol (HOLO · 97 pts)" /></a>
+  <a href="https://boblebol.github.io/contribdex/#card=Boblebol&serial=2"><img src="./.contribdex/badges/boblebol.svg" width="160" alt="Boblebol (HOLO · 99 pts)" /></a>
 </p>
 <p align="center"><sub><a href="https://github.com/Boblebol">@Boblebol</a></sub></p>
 <!-- CONTRIBDEX:END -->
