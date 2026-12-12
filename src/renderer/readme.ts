@@ -79,7 +79,13 @@ export function updateReadmeBadgesContent(
     return href ? `  <a href="${href}">${img}</a>` : `  ${img}`;
   });
 
-  const body = `<p align="center">\n${items.join('\n')}\n</p>`;
+  const profileLinks = entries
+    .filter((c) => Boolean(c.profileUrl))
+    .map((c) => `<a href="${c.profileUrl}">@${c.login}</a>`)
+    .join(' · ');
+
+  const profileRow = profileLinks ? `\n<p align="center"><sub>${profileLinks}</sub></p>` : '';
+  const body = `<p align="center">\n${items.join('\n')}\n</p>${profileRow}`;
   return injectBetweenMarkers(existing, body);
 }
 

@@ -485,11 +485,49 @@ body {
   font-weight: 600;
 }
 
-/* --- Card Slot + TCG Pocket Angled Bottom-Left Count Tab --- */
+/* --- Card Slot + TCG Pocket Angled Bottom-Left Count Tab + Profile Link --- */
 .card-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.card-frame-wrap {
   perspective: 960px;
   position: relative;
-  min-width: 0;
+  width: 100%;
+}
+
+.card-profile-link {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  transition: color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+}
+
+a.card-profile-link:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.card-profile-link.is-static {
+  cursor: default;
+  opacity: 0.78;
 }
 
 .card-count-tab {
@@ -652,6 +690,32 @@ body {
   --orb-ink: #ffffff;
   --art-a: #d97706;
   --art-b: #5c240a;
+}
+
+.pkmn-card[data-type="darkness"] {
+  --body-a: #5f738a;
+  --body-b: #3d4f63;
+  --body-c: #263445;
+  --ink: #f8fafc;
+  --ink-muted: rgba(248, 250, 252, 0.76);
+  --orb-a: #475569;
+  --orb-b: #0f172a;
+  --orb-ink: #f8fafc;
+  --art-a: #334155;
+  --art-b: #090e1a;
+}
+
+.pkmn-card[data-type="dragon"] {
+  --body-a: #dfbe6f;
+  --body-b: #b89843;
+  --body-c: #8e7328;
+  --ink: #241b05;
+  --ink-muted: rgba(36, 27, 5, 0.72);
+  --orb-a: #eab308;
+  --orb-b: #854d0e;
+  --orb-ink: #fef9c3;
+  --art-a: #ca8a04;
+  --art-b: #3f340e;
 }
 
 .pkmn-card[data-type="metal"] {

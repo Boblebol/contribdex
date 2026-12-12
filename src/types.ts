@@ -7,6 +7,8 @@ export type ElementType =
   | 'metal'
   | 'psychic'
   | 'fighting'
+  | 'darkness'
+  | 'dragon'
   | 'grass'
   | 'colorless';
 

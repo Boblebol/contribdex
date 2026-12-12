@@ -491,11 +491,49 @@ body {
   font-weight: 600;
 }
 
-/* --- Card Slot + TCG Pocket Angled Bottom-Left Count Tab --- */
+/* --- Card Slot + TCG Pocket Angled Bottom-Left Count Tab + Profile Link --- */
 .card-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.card-frame-wrap {
   perspective: 960px;
   position: relative;
-  min-width: 0;
+  width: 100%;
+}
+
+.card-profile-link {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  transition: color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+}
+
+a.card-profile-link:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.card-profile-link.is-static {
+  cursor: default;
+  opacity: 0.78;
 }
 
 .card-count-tab {
@@ -658,6 +696,32 @@ body {
   --orb-ink: #ffffff;
   --art-a: #d97706;
   --art-b: #5c240a;
+}
+
+.pkmn-card[data-type="darkness"] {
+  --body-a: #5f738a;
+  --body-b: #3d4f63;
+  --body-c: #263445;
+  --ink: #f8fafc;
+  --ink-muted: rgba(248, 250, 252, 0.76);
+  --orb-a: #475569;
+  --orb-b: #0f172a;
+  --orb-ink: #f8fafc;
+  --art-a: #334155;
+  --art-b: #090e1a;
+}
+
+.pkmn-card[data-type="dragon"] {
+  --body-a: #dfbe6f;
+  --body-b: #b89843;
+  --body-c: #8e7328;
+  --ink: #241b05;
+  --ink-muted: rgba(36, 27, 5, 0.72);
+  --orb-a: #eab308;
+  --orb-b: #854d0e;
+  --orb-ink: #fef9c3;
+  --art-a: #ca8a04;
+  --art-b: #3f340e;
 }
 
 .pkmn-card[data-type="metal"] {
@@ -1460,7 +1524,7 @@ dialog::backdrop {
     </div>
   </dialog>
 
-  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T15:18:32.677Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"TypeScript","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":3,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":97,"highestRarity":"holo","cards":[{"serial":2,"rarity":"holo","stage":1,"hp":100,"type":"lightning","scoreAtUnlock":66,"attacks":[{"name":"Commit Burst","cost":1,"damage":10,"metric":"3 commits"},{"name":"Refactor Slash","cost":2,"damage":64,"metric":"-46 lignes"}],"statsSnapshot":{"commits":3,"prsMerged":0,"issuesClosed":0,"additions":3848,"deletions":46},"unlockedAt":"2026-12-12T14:44:33.754Z","releaseTag":null}]}}}</script>
+  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T15:18:32.677Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"TypeScript","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":3,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":97,"highestRarity":"holo","cards":[{"serial":2,"rarity":"holo","stage":1,"hp":100,"type":"psychic","scoreAtUnlock":66,"attacks":[{"name":"Psybeam","cost":1,"damage":40,"metric":"Hypnotic ray."},{"name":"Future Sight","cost":2,"damage":90,"metric":"Draw 2 cards."}],"statsSnapshot":{"commits":3,"prsMerged":0,"issuesClosed":0,"additions":3848,"deletions":46},"unlockedAt":"2026-12-12T14:44:33.754Z","releaseTag":null}]}}}</script>
   <script>(function () {
   'use strict';
 
@@ -1489,8 +1553,22 @@ dialog::backdrop {
     lightning: '⚡',
     psychic: '✦',
     fighting: '★',
+    darkness: '☾',
     metal: '⚙',
+    dragon: '❖',
     colorless: '◈',
+  };
+  var ELEMENT_LABEL = {
+    grass: 'Grass',
+    fire: 'Fire',
+    water: 'Water',
+    lightning: 'Lightning',
+    psychic: 'Psychic',
+    fighting: 'Fighting',
+    darkness: 'Darkness',
+    metal: 'Metal',
+    dragon: 'Dragon',
+    colorless: 'Colorless',
   };
   var ELEMENT_COLORS = {
     grass: { a: '#b8ea6f', b: '#6ab52f', ink: '#162909', orb: '#4cb848' },
@@ -1499,7 +1577,9 @@ dialog::backdrop {
     lightning: { a: '#fff26b', b: '#f0b60c', ink: '#2a2003', orb: '#facc15' },
     psychic: { a: '#dca0e6', b: '#924ca6', ink: '#240c2b', orb: '#a855f7' },
     fighting: { a: '#ebb162', b: '#b45b1a', ink: '#261104', orb: '#d97706' },
+    darkness: { a: '#5f738a', b: '#263445', ink: '#f8fafc', orb: '#1e293b' },
     metal: { a: '#dce3ea', b: '#8b98a6', ink: '#141c24', orb: '#94a3b8' },
+    dragon: { a: '#dfbe6f', b: '#8e7328', ink: '#241b05', orb: '#a16207' },
     colorless: { a: '#f8fafd', b: '#cfd7e3', ink: '#1b2230', orb: '#cbd5e1' },
   };
   var RARITY_FRAME = {
@@ -1693,9 +1773,9 @@ dialog::backdrop {
 
     // Metallic Caption Strip
     var serialStr = 'NO.' + String(card.serial).padStart(3, '0');
-    var lang = (state.repo && state.repo.primaryLanguage) || 'Git';
+    var typeName = ELEMENT_LABEL[card.type] || 'Colorless';
     inner.appendChild(
-      el('div', 'card-caption-bar', serialStr + ' · ' + lang + ' · ' + card.scoreAtUnlock + ' pts')
+      el('div', 'card-caption-bar', serialStr + ' · ' + typeName + ' · ' + card.scoreAtUnlock + ' pts')
     );
 
     // Attacks with Energy Cost Orbs
@@ -1874,6 +1954,7 @@ dialog::backdrop {
 
     visibleItems.forEach(function (item, idx) {
       var slot = el('div', 'card-slot');
+      var frameWrap = el('div', 'card-frame-wrap');
       var cardEl = buildCardElement(item.contributor, item.card);
       cardEl.addEventListener('click', function () { openModal(idx); });
       cardEl.addEventListener('keydown', function (e) {
@@ -1882,10 +1963,26 @@ dialog::backdrop {
           openModal(idx);
         }
       });
-      slot.appendChild(cardEl);
+      frameWrap.appendChild(cardEl);
 
       var countValue = showAllCards ? 1 : item.contributor.cards.length;
-      slot.appendChild(el('span', 'card-count-tab', String(countValue)));
+      frameWrap.appendChild(el('span', 'card-count-tab', String(countValue)));
+      slot.appendChild(frameWrap);
+
+      var label = '@' + item.contributor.login;
+      if (item.contributor.profileUrl) {
+        var link = document.createElement('a');
+        link.className = 'card-profile-link';
+        link.href = item.contributor.profileUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = label + ' ↗';
+        link.title = 'Open ' + (item.contributor.name || item.contributor.login) + ' profile';
+        slot.appendChild(link);
+      } else {
+        slot.appendChild(el('span', 'card-profile-link is-static', label));
+      }
+
       grid.appendChild(slot);
     });
   }

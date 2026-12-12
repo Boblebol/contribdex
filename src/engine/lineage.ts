@@ -106,6 +106,7 @@ export function mergePokedexState(options: MergeOptions): PokedexState {
         stats,
         unlockedAt: now,
         releaseTag: repo.latestRelease,
+        seed: raw.login,
       });
 
       contributors[raw.id] = {
@@ -139,6 +140,7 @@ export function mergePokedexState(options: MergeOptions): PokedexState {
         stats,
         unlockedAt: now,
         releaseTag: repo.latestRelease,
+        seed: raw.login,
       });
       existing.cards.push(card);
       existing.highestRarity = maxRarity(existing.highestRarity, unlockedRarity);

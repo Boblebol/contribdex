@@ -38,18 +38,29 @@ describe('Core Engine — score & rarity', () => {
 });
 
 describe('Core Engine — card-builder', () => {
-  it('maps languages to element types with colorless fallback', () => {
+  it('maps languages to element types with classic seeded variety', () => {
     assert.equal(resolveElementType('TypeScript'), 'lightning');
     assert.equal(resolveElementType('Python'), 'water');
     assert.equal(resolveElementType('Rust'), 'fire');
     assert.equal(resolveElementType(null), 'colorless');
+
+    const types = new Set(['alexandre', 'sara-dev', 'marcus-ops', 'nina-ui', 'leo-first'].map((u) => resolveElementType('TypeScript', u)));
+    assert.ok(types.size >= 3, `Expected varied classic types across contributors, got ${types.size}`);
+    assert.equal(resolveElementType('TypeScript', 'Boblebol'), resolveElementType('TypeScript', 'Boblebol'));
   });
 
-  it('always builds 2 deterministic attacks even when PRs and issues are 0', () => {
-    const attacks = buildAttacks({ commits: 5, prsMerged: 0, issuesClosed: 0, additions: 120, deletions: 0 });
+  it('builds 2 deterministic classic Pokémon-style attacks with round-10 damage', () => {
+    const attacks = buildAttacks(
+      { commits: 5, prsMerged: 0, issuesClosed: 0, additions: 120, deletions: 0 },
+      'fire',
+      'holo',
+      'alice',
+    );
     assert.equal(attacks.length, 2);
-    assert.equal(attacks[0].name, 'Commit Burst');
-    assert.equal(attacks[1].name, 'Code Surge');
+    assert.equal(attacks[0].damage % 10, 0);
+    assert.equal(attacks[1].damage % 10, 0);
+    assert.ok(['Ember', 'Flame Charge', 'Fire Fang'].includes(attacks[0].name));
+    assert.ok(['Flamethrower', 'Fire Spin', 'Inferno'].includes(attacks[1].name));
   });
 
   it('clamps HP between 50 and 340 rounded to tens', () => {

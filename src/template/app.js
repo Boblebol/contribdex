@@ -26,8 +26,22 @@
     lightning: '⚡',
     psychic: '✦',
     fighting: '★',
+    darkness: '☾',
     metal: '⚙',
+    dragon: '❖',
     colorless: '◈',
+  };
+  var ELEMENT_LABEL = {
+    grass: 'Grass',
+    fire: 'Fire',
+    water: 'Water',
+    lightning: 'Lightning',
+    psychic: 'Psychic',
+    fighting: 'Fighting',
+    darkness: 'Darkness',
+    metal: 'Metal',
+    dragon: 'Dragon',
+    colorless: 'Colorless',
   };
   var ELEMENT_COLORS = {
     grass: { a: '#b8ea6f', b: '#6ab52f', ink: '#162909', orb: '#4cb848' },
@@ -36,7 +50,9 @@
     lightning: { a: '#fff26b', b: '#f0b60c', ink: '#2a2003', orb: '#facc15' },
     psychic: { a: '#dca0e6', b: '#924ca6', ink: '#240c2b', orb: '#a855f7' },
     fighting: { a: '#ebb162', b: '#b45b1a', ink: '#261104', orb: '#d97706' },
+    darkness: { a: '#5f738a', b: '#263445', ink: '#f8fafc', orb: '#1e293b' },
     metal: { a: '#dce3ea', b: '#8b98a6', ink: '#141c24', orb: '#94a3b8' },
+    dragon: { a: '#dfbe6f', b: '#8e7328', ink: '#241b05', orb: '#a16207' },
     colorless: { a: '#f8fafd', b: '#cfd7e3', ink: '#1b2230', orb: '#cbd5e1' },
   };
   var RARITY_FRAME = {
@@ -230,9 +246,9 @@
 
     // Metallic Caption Strip
     var serialStr = 'NO.' + String(card.serial).padStart(3, '0');
-    var lang = (state.repo && state.repo.primaryLanguage) || 'Git';
+    var typeName = ELEMENT_LABEL[card.type] || 'Colorless';
     inner.appendChild(
-      el('div', 'card-caption-bar', serialStr + ' · ' + lang + ' · ' + card.scoreAtUnlock + ' pts')
+      el('div', 'card-caption-bar', serialStr + ' · ' + typeName + ' · ' + card.scoreAtUnlock + ' pts')
     );
 
     // Attacks with Energy Cost Orbs
@@ -411,6 +427,7 @@
 
     visibleItems.forEach(function (item, idx) {
       var slot = el('div', 'card-slot');
+      var frameWrap = el('div', 'card-frame-wrap');
       var cardEl = buildCardElement(item.contributor, item.card);
       cardEl.addEventListener('click', function () { openModal(idx); });
       cardEl.addEventListener('keydown', function (e) {
@@ -419,10 +436,26 @@
           openModal(idx);
         }
       });
-      slot.appendChild(cardEl);
+      frameWrap.appendChild(cardEl);
 
       var countValue = showAllCards ? 1 : item.contributor.cards.length;
-      slot.appendChild(el('span', 'card-count-tab', String(countValue)));
+      frameWrap.appendChild(el('span', 'card-count-tab', String(countValue)));
+      slot.appendChild(frameWrap);
+
+      var label = '@' + item.contributor.login;
+      if (item.contributor.profileUrl) {
+        var link = document.createElement('a');
+        link.className = 'card-profile-link';
+        link.href = item.contributor.profileUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = label + ' ↗';
+        link.title = 'Open ' + (item.contributor.name || item.contributor.login) + ' profile';
+        slot.appendChild(link);
+      } else {
+        slot.appendChild(el('span', 'card-profile-link is-static', label));
+      }
+
       grid.appendChild(slot);
     });
   }

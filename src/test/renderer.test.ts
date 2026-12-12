@@ -31,6 +31,7 @@ describe('Renderer — HTML, SVG, README & PR Delta', () => {
     assert.ok(html.includes('pkmn-card'));
     assert.ok(html.includes('data-theme="light"'));
     assert.ok(html.includes('export-svg-btn'));
+    assert.ok(html.includes('card-profile-link'));
     assert.ok(html.includes('Boblebol/contribdex-demo'));
   });
 
@@ -119,6 +120,7 @@ describe('Renderer — HTML, SVG, README & PR Delta', () => {
     assert.ok(readme.includes('<!-- CONTRIBDEX:START -->'));
     assert.ok(readme.includes('./.contribdex/badges/'));
     assert.ok(readme.includes('https://example.github.io/repo/#card='));
+    assert.ok(readme.includes('https://github.com/Boblebol'));
     assert.equal(
       readme,
       updateReadmeBadgesContent(readme, state, './.contribdex/badges', 'https://example.github.io/repo/'),

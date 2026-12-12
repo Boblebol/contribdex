@@ -26,20 +26,20 @@
           "rarity": "holo",
           "stage": 1,
           "hp": 100,
-          "type": "lightning",
+          "type": "psychic",
           "scoreAtUnlock": 66,
           "attacks": [
             {
-              "name": "Commit Burst",
+              "name": "Psybeam",
               "cost": 1,
-              "damage": 10,
-              "metric": "3 commits"
+              "damage": 40,
+              "metric": "Hypnotic ray."
             },
             {
-              "name": "Refactor Slash",
+              "name": "Future Sight",
               "cost": 2,
-              "damage": 64,
-              "metric": "-46 lignes"
+              "damage": 90,
+              "metric": "Draw 2 cards."
             }
           ],
           "statsSnapshot": {

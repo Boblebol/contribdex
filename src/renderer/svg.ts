@@ -82,6 +82,8 @@ const ELEMENT_STYLE: Record<
   metal:     { symbol: '⚙', bodyA: '#dce3ea', bodyB: '#8b98a6', ink: '#141c24', artA: '#94a3b8', artB: '#1e293b', orb: '#64748b', orbInk: '#ffffff' },
   psychic:   { symbol: '✦', bodyA: '#dca0e6', bodyB: '#924ca6', ink: '#240c2b', artA: '#a855f7', artB: '#3b0764', orb: '#9333ea', orbInk: '#ffffff' },
   fighting:  { symbol: '★', bodyA: '#ebb162', bodyB: '#b45b1a', ink: '#261104', artA: '#d97706', artB: '#5c240a', orb: '#c2410c', orbInk: '#ffffff' },
+  darkness:  { symbol: '☾', bodyA: '#5f738a', bodyB: '#263445', ink: '#f8fafc', artA: '#334155', artB: '#0f172a', orb: '#1e293b', orbInk: '#f8fafc' },
+  dragon:    { symbol: '❖', bodyA: '#dfbe6f', bodyB: '#8e7328', ink: '#241b05', artA: '#ca8a04', artB: '#3f340e', orb: '#a16207', orbInk: '#fef9c3' },
   grass:     { symbol: '♣', bodyA: '#b8ea6f', bodyB: '#6ab52f', ink: '#162909', artA: '#4cb848', artB: '#165b28', orb: '#16a34a', orbInk: '#ffffff' },
   colorless: { symbol: '◈', bodyA: '#f8fafd', bodyB: '#cfd7e3', ink: '#1b2230', artA: '#94a3b8', artB: '#334155', orb: '#cbd5e1', orbInk: '#1e293b' },
 };
@@ -150,11 +152,11 @@ function renderCardInner(
   const serial = latest ? `#${String(latest.serial).padStart(3, '0')}` : '#001';
   const atk1 = latest?.attacks?.[0];
   const atk2 = latest?.attacks?.[1];
-  const atk1Name = escapeXml((atk1?.name ?? 'Commit Burst').slice(0, 13));
-  const atk1Dmg = atk1 ? String(atk1.damage) : '10';
+  const atk1Name = escapeXml((atk1?.name ?? 'Tackle').slice(0, 14));
+  const atk1Dmg = atk1 ? String(atk1.damage) : '20';
   const atk1Cost = Math.max(1, Math.min(3, atk1?.cost ?? 1));
-  const atk2Name = escapeXml((atk2?.name ?? 'PR Merge').slice(0, 13));
-  const atk2Dmg = atk2 ? String(atk2.damage) : '20';
+  const atk2Name = escapeXml((atk2?.name ?? 'Body Slam').slice(0, 14));
+  const atk2Dmg = atk2 ? String(atk2.damage) : '50';
   const atk2Cost = Math.max(1, Math.min(3, atk2?.cost ?? 2));
 
   const frameGradId = `${idPrefix}-frame`;
