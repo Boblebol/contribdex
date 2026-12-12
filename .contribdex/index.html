@@ -27,9 +27,6 @@ html[data-theme="light"] {
   --accent-hover: #0077ed;
   --accent-link: #0066cc;
   --focus-ring: rgba(0, 113, 227, 0.32);
-  --switch-track: rgba(120, 120, 128, 0.28);
-  --switch-track-on: #34c759;
-  --count-tab-bg: rgba(29, 29, 31, 0.88);
   --modal-bg: rgba(255, 255, 255, 0.92);
   --modal-backdrop: rgba(0, 0, 0, 0.44);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -62,9 +59,6 @@ html[data-theme="dark"] {
   --accent-hover: #40a3ff;
   --accent-link: #2997ff;
   --focus-ring: rgba(41, 151, 255, 0.38);
-  --switch-track: rgba(120, 120, 128, 0.42);
-  --switch-track-on: #30d158;
-  --count-tab-bg: rgba(44, 44, 46, 0.94);
   --modal-bg: rgba(28, 28, 30, 0.90);
   --modal-backdrop: rgba(0, 0, 0, 0.74);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
@@ -78,7 +72,6 @@ html[data-theme="dark"] {
 html[data-present="1"] .apple-nav,
 html[data-present="1"] .hero-bar,
 html[data-present="1"] .control-dock,
-html[data-present="1"] .grid-meta-bar,
 html[data-present="1"] .contribdex-footer {
   display: none;
 }
@@ -383,38 +376,6 @@ html:has(dialog[open]:not([data-closing])) {
   color: var(--muted);
   letter-spacing: -0.014em;
 }
-
-.hero-metrics {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.metric-pill {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 980px;
-  background: var(--bg-elevated);
-  border: 0.5px solid var(--hairline);
-  box-shadow: var(--shadow-xs);
-}
-
-.metric-num {
-  font-variant-numeric: tabular-nums;
-  font-size: 0.96rem;
-  font-weight: 700;
-  color: var(--text-strong);
-  letter-spacing: -0.02em;
-}
-
-.metric-label {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--muted);
-}
-
 
 /* --- Footer --- */
 .contribdex-footer {
@@ -730,29 +691,6 @@ a.card-profile-link:active {
 .card-profile-link.is-static {
   cursor: default;
   opacity: 0.74;
-}
-
-.card-count-tab {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  min-width: 40%;
-  height: 22px;
-  padding: 0 13px 0 9px;
-  background: var(--count-tab-bg);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #ffffff;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.74rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  clip-path: polygon(0 0, 82% 0, 100% 100%, 0 100%);
-  border-bottom-left-radius: 12px;
-  pointer-events: none;
-  z-index: 6;
 }
 
 /* --- Authentic Colorful Pokémon TCG Card Shell --- */
@@ -2223,9 +2161,7 @@ dialog.is-snapping {
     transition-duration: 0.1s;
   }
 
-  .pkmn-card,
-  .segmented-indicator,
-  .switch-thumb {
+  .pkmn-card {
     transition: none;
   }
 }
@@ -2373,10 +2309,10 @@ dialog.is-snapping {
       <p>Each new card for a contributor is an evolution that unlocks a higher rarity tier while preserving earlier cards.</p>
       <div class="help-tiers">
         <div class="tier-row"><span class="tier-dot tier-common"></span><strong>Common</strong><span>1+ pts · Basic</span></div>
-        <div class="tier-row"><span class="tier-dot tier-holo"></span><strong>Holo</strong><span>50+ pts · Stage 1</span></div>
-        <div class="tier-row"><span class="tier-dot tier-v"></span><strong>V</strong><span>150+ pts · Stage 2</span></div>
-        <div class="tier-row"><span class="tier-dot tier-vmax"></span><strong>VMAX</strong><span>400+ pts · VMAX</span></div>
-        <div class="tier-row"><span class="tier-dot tier-gold"></span><strong>Gold Secret</strong><span>1000+ pts · Crown</span></div>
+        <div class="tier-row"><span class="tier-dot tier-holo"></span><strong>Holo</strong><span>30+ pts · Stage 1</span></div>
+        <div class="tier-row"><span class="tier-dot tier-v"></span><strong>V</strong><span>100+ pts · Stage 2</span></div>
+        <div class="tier-row"><span class="tier-dot tier-vmax"></span><strong>VMAX</strong><span>300+ pts · VMAX</span></div>
+        <div class="tier-row"><span class="tier-dot tier-gold"></span><strong>Gold Secret</strong><span>800+ pts · Crown</span></div>
       </div>
       <p class="help-formula">Score = commits×2 + PRs×10 + issues×3 + round(log₂(1 + Δlines)×5)</p>
     </div>
@@ -2384,7 +2320,7 @@ dialog.is-snapping {
 
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T16:50:39.352Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","bio":"Builds open-source dev tools and collectible contributor cards.","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":126,"highestRarity":"v","cards":[{"serial":1,"rarity":"common","stage":0,"evolvesFrom":null,"hp":50,"type":"psychic","scoreAtUnlock":1,"attacks":[{"name":"Psybeam","cost":1,"damage":20,"metric":""},{"name":"Shadow Ball","cost":2,"damage":60,"metric":""}],"statsSnapshot":{"commits":1,"prsMerged":0,"issuesClosed":0,"additions":1616,"deletions":273},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":2,"rarity":"holo","stage":1,"evolvesFrom":"Boblebol (Common)","hp":90,"type":"psychic","scoreAtUnlock":30,"attacks":[{"name":"Confusion","cost":1,"damage":40,"metric":""},{"name":"Shadow Ball","cost":2,"damage":90,"metric":""}],"statsSnapshot":{"commits":6,"prsMerged":0,"issuesClosed":0,"additions":7817,"deletions":1323},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"evolvesFrom":"Boblebol (Holo)","hp":150,"type":"psychic","scoreAtUnlock":124,"attacks":[{"name":"Psybeam","cost":2,"damage":80,"metric":""},{"name":"Psychic","cost":2,"damage":120,"metric":""}],"statsSnapshot":{"commits":24,"prsMerged":0,"issuesClosed":0,"additions":32310,"deletions":5468},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null}]}}}</script>
+  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T17:07:13.480Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","bio":"Builds open-source dev tools and collectible contributor cards.","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":162,"highestRarity":"v","cards":[{"serial":1,"rarity":"common","stage":0,"evolvesFrom":null,"hp":50,"type":"psychic","scoreAtUnlock":1,"attacks":[{"name":"Psybeam","cost":1,"damage":20,"metric":""},{"name":"Shadow Ball","cost":2,"damage":60,"metric":""}],"statsSnapshot":{"commits":1,"prsMerged":0,"issuesClosed":0,"additions":1616,"deletions":273},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":2,"rarity":"holo","stage":1,"evolvesFrom":"Boblebol (Common)","hp":90,"type":"psychic","scoreAtUnlock":30,"attacks":[{"name":"Confusion","cost":1,"damage":40,"metric":""},{"name":"Shadow Ball","cost":2,"damage":90,"metric":""}],"statsSnapshot":{"commits":6,"prsMerged":0,"issuesClosed":0,"additions":7817,"deletions":1323},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"evolvesFrom":"Boblebol (Holo)","hp":150,"type":"psychic","scoreAtUnlock":124,"attacks":[{"name":"Psybeam","cost":2,"damage":80,"metric":""},{"name":"Psychic","cost":2,"damage":120,"metric":""}],"statsSnapshot":{"commits":24,"prsMerged":0,"issuesClosed":0,"additions":32310,"deletions":5468},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null}]}}}</script>
   <script>(function () {
   'use strict';
 
@@ -3167,8 +3103,20 @@ dialog.is-snapping {
     var sym = ELEMENT_SYMBOL[card.type] || '◈';
     var evo = escapeXml(getEvolutionLabel(contributor, card).slice(0, 38));
     var bio = escapeXml(getContributorBio(contributor).slice(0, 56));
-    var atk1 = (card.attacks && card.attacks[0]) || { name: 'Tackle', metric: '', damage: 20 };
-    var atk2 = (card.attacks && card.attacks[1]) || { name: 'Body Slam', metric: '', damage: 50 };
+    var typeLabel = escapeXml(ELEMENT_LABEL[card.type] || 'Colorless');
+    var stripText = 'NO.' + String(card.serial).padStart(3, '0') + ' · ' + typeLabel + ' · ' + card.scoreAtUnlock + ' pts';
+    var atk1 = (card.attacks && card.attacks[0]) || { name: 'Tackle', cost: 1, metric: '', damage: 20 };
+    var atk2 = (card.attacks && card.attacks[1]) || { name: 'Body Slam', cost: 2, metric: '', damage: 50 };
+    var atk1Cost = Math.max(1, Math.min(3, Number(atk1.cost) || 1));
+    var atk2Cost = Math.max(1, Math.min(3, Number(atk2.cost) || 2));
+
+    var renderCostOrbs = function (count, y) {
+      var orbs = [];
+      for (var i = 0; i < count; i += 1) {
+        orbs.push('  <circle cx="' + (32 + i * 16) + '" cy="' + (y - 5) + '" r="6" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="1.2"/>');
+      }
+      return orbs.join('\n');
+    };
 
     return [
       '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448">',
@@ -3184,14 +3132,18 @@ dialog.is-snapping {
       '  <circle cx="284" cy="34" r="10" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="1.5"/>',
       '  <text x="284" y="38" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="11" font-weight="900">' + sym + '</text>',
       evo ? '  <text x="26" y="53" fill="' + ink + '" fill-opacity="0.78" font-family="system-ui,sans-serif" font-size="9.5" font-style="italic" font-weight="700">' + evo + '</text>' : '',
-      '  <rect x="24" y="60" width="272" height="150" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
-      '  <circle cx="160" cy="135" r="44" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
-      '  <text x="160" y="146" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="28" font-weight="900">' + initials + '</text>',
-      '  <text x="26" y="254" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
-      '  <text x="294" y="256" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
-      '  <line x1="26" y1="274" x2="294" y2="274" stroke="' + ink + '" stroke-opacity="0.2"/>',
-      '  <text x="26" y="304" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
-      '  <text x="294" y="306" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
+      '  <rect x="24" y="60" width="272" height="146" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
+      '  <circle cx="160" cy="133" r="44" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
+      '  <text x="160" y="144" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="28" font-weight="900">' + initials + '</text>',
+      '  <rect x="24" y="212" width="272" height="20" rx="5" fill="' + (isFullArt ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.68)') + '"/>',
+      '  <text x="160" y="226" text-anchor="middle" fill="' + (isFullArt ? '#ffffff' : '#1e293b') + '" font-family="system-ui,sans-serif" font-size="10.5" font-weight="800">' + stripText + '</text>',
+      renderCostOrbs(atk1Cost, 266),
+      '  <text x="' + (34 + atk1Cost * 16) + '" y="266" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
+      '  <text x="294" y="268" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
+      '  <line x1="26" y1="284" x2="294" y2="284" stroke="' + ink + '" stroke-opacity="0.2"/>',
+      renderCostOrbs(atk2Cost, 314),
+      '  <text x="' + (34 + atk2Cost * 16) + '" y="314" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
+      '  <text x="294" y="316" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
       '  <rect x="24" y="346" width="272" height="44" rx="6" fill="' + (isFullArt ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.45)') + '" stroke="' + ink + '" stroke-opacity="0.2"/>',
       '  <text x="34" y="372" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="10.5" font-style="italic">' + bio + '</text>',
       '  <text x="26" y="418" fill="' + ink + '" fill-opacity="0.75" font-family="system-ui,sans-serif" font-size="11" font-weight="700">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
@@ -3302,6 +3254,12 @@ dialog.is-snapping {
   function renderModalCard(contributor, card, slideDir) {
     activeContributor = contributor;
     activeCard = card;
+    var matchedIdx = visibleItems.findIndex(function (it) {
+      return it.contributor.id === contributor.id && it.card.serial === card.serial;
+    });
+    if (matchedIdx !== -1) {
+      activeIndex = matchedIdx;
+    }
     activeFlipInner = null;
     modalStage.textContent = '';
     lineageStrip.textContent = '';
