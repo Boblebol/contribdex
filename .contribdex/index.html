@@ -159,22 +159,33 @@ body {
     radial-gradient(580px 380px at 50% 96%, rgba(244, 114, 182, 0.16), transparent 68%);
 }
 
-/* --- Apple Translucent Navigation Bar --- */
+
+/* --- Apple Translucent Navigation Bar (Scroll-Reactive Large Title) --- */
 .apple-nav {
   position: sticky;
   top: 0;
   z-index: 40;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: transparent;
+  border-bottom: 0.5px solid transparent;
+  transition:
+    background-color 0.24s var(--ease-out-quint),
+    border-color 0.24s var(--ease-out-quint),
+    backdrop-filter 0.24s var(--ease-out-quint);
+}
+
+html[data-scrolled="true"] .apple-nav {
   background: var(--surface-glass);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 0.5px solid var(--hairline);
+  border-bottom-color: var(--hairline);
 }
 
 .apple-nav-inner {
   max-width: 1080px;
   margin: 0 auto;
   height: 52px;
-  padding: 0 16px;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -252,6 +263,15 @@ body {
   letter-spacing: -0.02em;
   color: var(--text-strong);
   white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.22s var(--ease-out-quint), transform 0.24s var(--ease-out-quint);
+}
+
+html[data-scrolled="true"] .nav-brand-title,
+html[data-present="1"] .nav-brand-title {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .nav-actions {
@@ -303,7 +323,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
 .app-shell {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 24px 16px calc(72px + env(safe-area-inset-bottom, 0px));
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   transform-origin: center top;
   transition: transform 0.36s var(--ease-apple-sheet), opacity 0.32s var(--ease-apple-sheet), filter 0.32s var(--ease-apple-sheet);
 }
@@ -321,8 +341,12 @@ html:has(dialog[open]:not([data-closing])) {
 
   @media (max-width: 600px) {
     html:has(dialog[open]:not([data-closing])) .app-shell {
-      transform: scale(0.965) translateY(4px);
-      opacity: 0.82;
+      transform: scale(calc(0.965 + var(--sheet-drag-progress, 0) * 0.035)) translateY(calc(4px * (1 - var(--sheet-drag-progress, 0))));
+      opacity: calc(0.82 + var(--sheet-drag-progress, 0) * 0.18);
+    }
+
+    html.is-sheet-dragging .app-shell {
+      transition: none !important;
     }
   }
 }
@@ -390,6 +414,39 @@ html:has(dialog[open]:not([data-closing])) {
   font-weight: 500;
   color: var(--muted);
 }
+
+
+/* --- Footer --- */
+.contribdex-footer {
+  margin-top: 44px;
+  text-align: center;
+}
+
+.contribdex-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  border-radius: 980px;
+  background: var(--bg-elevated);
+  border: 0.5px solid var(--hairline);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: var(--shadow-xs);
+  transition: color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+}
+
+.contribdex-footer a:hover {
+  color: var(--accent-link);
+  border-color: var(--hairline-strong);
+}
+
+.contribdex-footer a:active {
+  transform: scale(0.97);
+}
+
 
 /* --- Apple Vibrancy Control Dock --- */
 .control-dock {
@@ -550,10 +607,22 @@ html[data-theme="dark"] .segmented-indicator {
   opacity: 0;
 }
 
-@media (max-width: 640px) {
+@media (pointer: coarse) {
+  .rarity-chip,
+  .sort-pill,
+  .apple-btn,
+  .lineage-btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
   .search-kbd {
     display: none;
   }
+}
+
+@media (max-width: 640px) {
   .apple-search {
     max-width: none;
   }
@@ -761,6 +830,7 @@ html[data-theme="dark"] .segmented-indicator {
   color: var(--accent-link);
   font-weight: 600;
 }
+
 
 /* --- Binder Grid --- */
 .binder-grid {
@@ -1170,190 +1240,6 @@ a.card-profile-link:active {
   --ink-muted: rgba(254, 249, 195, 0.82);
 }
 
-/* --- Multi-Layer Interactive CSS Holo Shaders --- */
-.card-shine,
-.card-sparkle,
-.card-glare {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  z-index: 4;
-}
-
-.card-shine {
-  opacity: calc(var(--o) * 0.88);
-  transition: opacity 0.25s var(--ease-out-quint);
-}
-
-.card-sparkle {
-  opacity: 0;
-  z-index: 5;
-  transition: opacity 0.28s var(--ease-out-quint);
-  background-image:
-    radial-gradient(circle at 18% 24%, rgba(255, 255, 255, 0.9) 0 1.2px, transparent 2px),
-    radial-gradient(circle at 74% 18%, rgba(254, 240, 138, 0.9) 0 1.4px, transparent 2.2px),
-    radial-gradient(circle at 42% 62%, rgba(125, 211, 252, 0.95) 0 1.3px, transparent 2.2px),
-    radial-gradient(circle at 84% 58%, rgba(244, 114, 182, 0.9) 0 1.5px, transparent 2.4px),
-    radial-gradient(circle at 26% 82%, rgba(167, 243, 208, 0.9) 0 1.2px, transparent 2px),
-    radial-gradient(circle at 64% 86%, rgba(255, 255, 255, 0.95) 0 1.1px, transparent 1.9px),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0px 2px, transparent 2px 6px);
-  background-size: 130% 130%, 140% 140%, 125% 125%, 135% 135%, 150% 150%, 120% 120%, 16px 16px;
-  background-position:
-    calc(100% - var(--posx)) calc(100% - var(--posy)),
-    var(--posx) calc(100% - var(--posy)),
-    calc(100% - var(--posx)) var(--posy),
-    var(--posx) var(--posy),
-    calc(50% + (var(--posx) - 50%) * -0.8) calc(50% + (var(--posy) - 50%) * -0.8),
-    calc(50% + (var(--posx) - 50%) * 0.9) calc(50% + (var(--posy) - 50%) * 0.9),
-    var(--posx) var(--posy);
-  mix-blend-mode: color-dodge;
-}
-
-.card-glare {
-  z-index: 6;
-  opacity: calc(var(--o) * 0.92);
-  background: radial-gradient(
-    farthest-corner circle at var(--mx) var(--my),
-    rgba(255, 255, 255, 0.68) 0%,
-    rgba(255, 255, 255, 0.28) 22%,
-    rgba(255, 255, 255, 0.0) 62%
-  );
-  mix-blend-mode: overlay;
-  transition: opacity 0.22s var(--ease-out-quint);
-}
-
-.pkmn-card[data-rarity="common"] .card-shine {
-  background: linear-gradient(
-    var(--angle),
-    transparent 24%,
-    rgba(255, 255, 255, 0.36) 48%,
-    rgba(186, 230, 253, 0.22) 54%,
-    transparent 74%
-  );
-  background-size: 240% 240%;
-  background-position: var(--posx) var(--posy);
-  mix-blend-mode: soft-light;
-}
-
-.pkmn-card[data-rarity="holo"] .card-shine {
-  opacity: max(0.24, calc(var(--o) * 0.95));
-  background:
-    repeating-linear-gradient(
-      var(--angle),
-      rgba(255, 59, 154, 0.0) 0%,
-      rgba(255, 59, 154, 0.42) 8%,
-      rgba(255, 230, 0, 0.44) 16%,
-      rgba(0, 245, 160, 0.42) 24%,
-      rgba(0, 217, 245, 0.46) 32%,
-      rgba(168, 85, 247, 0.42) 40%,
-      rgba(255, 59, 154, 0.0) 48%
-    ),
-    radial-gradient(
-      farthest-corner circle at var(--mx) var(--my),
-      rgba(255, 255, 255, 0.55) 0%,
-      rgba(255, 255, 255, 0.12) 45%,
-      transparent 75%
-    );
-  background-size: 260% 260%, 100% 100%;
-  background-position: var(--posx) var(--posy), center;
-  mix-blend-mode: color-dodge;
-  filter: brightness(calc(0.85 + var(--hyp) * 0.35)) contrast(1.25) saturate(1.35);
-}
-
-.pkmn-card[data-rarity="holo"].is-active .card-sparkle,
-.pkmn-card[data-rarity="holo"].is-foreground .card-sparkle {
-  opacity: calc(var(--o) * 0.65);
-}
-
-.pkmn-card[data-rarity="v"] .card-shine {
-  opacity: max(0.32, calc(var(--o) * 1));
-  background:
-    repeating-linear-gradient(
-      115deg,
-      rgba(255, 0, 128, 0.45) 0%,
-      rgba(0, 229, 255, 0.48) 12%,
-      rgba(255, 230, 0, 0.44) 24%,
-      rgba(74, 222, 128, 0.45) 36%,
-      rgba(168, 85, 247, 0.48) 48%
-    ),
-    repeating-linear-gradient(-55deg, transparent 0%, rgba(255, 255, 255, 0.28) 12%, transparent 24%),
-    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.68), transparent 58%);
-  background-size: 280% 280%, 220% 220%, 100% 100%;
-  background-position: var(--posx) var(--posy), calc(100% - var(--posx)) calc(100% - var(--posy)), center;
-  mix-blend-mode: color-dodge;
-  filter: brightness(calc(0.82 + var(--hyp) * 0.42)) contrast(1.35) saturate(1.5);
-}
-
-.pkmn-card[data-rarity="v"].is-active .card-sparkle,
-.pkmn-card[data-rarity="v"].is-foreground .card-sparkle {
-  opacity: calc(var(--o) * 0.85);
-}
-
-.pkmn-card[data-rarity="vmax"] .card-shine {
-  opacity: max(0.38, calc(var(--o) * 1));
-  background:
-    conic-gradient(
-      from var(--angle) at var(--mx) var(--my),
-      rgba(255, 59, 200, 0.65),
-      rgba(56, 189, 248, 0.65),
-      rgba(250, 204, 21, 0.65),
-      rgba(74, 222, 128, 0.65),
-      rgba(168, 85, 247, 0.65),
-      rgba(255, 59, 200, 0.65)
-    ),
-    repeating-linear-gradient(130deg, rgba(255, 255, 255, 0.0) 0%, rgba(255, 255, 255, 0.35) 10%, rgba(255, 255, 255, 0.0) 20%);
-  background-size: 140% 140%, 260% 260%;
-  background-position: center, var(--posx) var(--posy);
-  mix-blend-mode: color-dodge;
-  filter: brightness(calc(0.84 + var(--hyp) * 0.45)) contrast(1.4) saturate(1.65);
-}
-
-.pkmn-card[data-rarity="vmax"].is-active .card-sparkle,
-.pkmn-card[data-rarity="vmax"].is-foreground .card-sparkle {
-  opacity: calc(var(--o) * 0.95);
-}
-
-.pkmn-card[data-rarity="gold"] .card-shine {
-  opacity: max(0.4, calc(var(--o) * 1));
-  background:
-    linear-gradient(
-      var(--angle),
-      rgba(254, 240, 138, 0.06) 14%,
-      rgba(255, 251, 214, 0.78) 46%,
-      rgba(250, 204, 21, 0.58) 54%,
-      rgba(254, 240, 138, 0.06) 84%
-    ),
-    radial-gradient(circle at var(--mx) var(--my), rgba(254, 249, 195, 0.85), transparent 56%);
-  background-size: 260% 260%, 100% 100%;
-  background-position: var(--posx) var(--posy), center;
-  mix-blend-mode: color-dodge;
-  filter: brightness(calc(0.88 + var(--hyp) * 0.42)) contrast(1.35) saturate(1.45);
-}
-
-.pkmn-card[data-rarity="gold"].is-active .card-sparkle,
-.pkmn-card[data-rarity="gold"].is-foreground .card-sparkle {
-  opacity: calc(var(--o) * 0.95);
-}
-
-.pkmn-card.is-foreground {
-  --o: 0.45;
-  touch-action: none;
-}
-
-.pkmn-card.is-foreground.is-active {
-  --o: 1;
-}
-
-.pkmn-card.is-foreground .card-glare {
-  background: radial-gradient(
-    farthest-corner circle at var(--mx) var(--my),
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(255, 255, 255, 0.30) 20%,
-    rgba(56, 189, 248, 0.14) 44%,
-    transparent 72%
-  );
-}
 
 /* --- Card Content Typography & Layout --- */
 .card-head {
@@ -1628,36 +1514,192 @@ a.card-profile-link:active {
   color: var(--ink);
 }
 
-/* --- Footer --- */
-.contribdex-footer {
-  margin-top: 44px;
-  text-align: center;
+
+/* --- Multi-Layer Interactive CSS Holo Shaders --- */
+.card-shine,
+.card-sparkle,
+.card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 4;
 }
 
-.contribdex-footer a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 8px 16px;
-  border-radius: 980px;
-  background: var(--bg-elevated);
-  border: 0.5px solid var(--hairline);
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 500;
-  text-decoration: none;
-  box-shadow: var(--shadow-xs);
-  transition: color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+.card-shine {
+  opacity: calc(var(--o) * 0.88);
+  transition: opacity 0.25s var(--ease-out-quint);
 }
 
-.contribdex-footer a:hover {
-  color: var(--accent-link);
-  border-color: var(--hairline-strong);
+.card-sparkle {
+  opacity: 0;
+  z-index: 5;
+  transition: opacity 0.28s var(--ease-out-quint);
+  background-image:
+    radial-gradient(circle at 18% 24%, rgba(255, 255, 255, 0.9) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 74% 18%, rgba(254, 240, 138, 0.9) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 42% 62%, rgba(125, 211, 252, 0.95) 0 1.3px, transparent 2.2px),
+    radial-gradient(circle at 84% 58%, rgba(244, 114, 182, 0.9) 0 1.5px, transparent 2.4px),
+    radial-gradient(circle at 26% 82%, rgba(167, 243, 208, 0.9) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 64% 86%, rgba(255, 255, 255, 0.95) 0 1.1px, transparent 1.9px),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0px 2px, transparent 2px 6px);
+  background-size: 130% 130%, 140% 140%, 125% 125%, 135% 135%, 150% 150%, 120% 120%, 16px 16px;
+  background-position:
+    calc(100% - var(--posx)) calc(100% - var(--posy)),
+    var(--posx) calc(100% - var(--posy)),
+    calc(100% - var(--posx)) var(--posy),
+    var(--posx) var(--posy),
+    calc(50% + (var(--posx) - 50%) * -0.8) calc(50% + (var(--posy) - 50%) * -0.8),
+    calc(50% + (var(--posx) - 50%) * 0.9) calc(50% + (var(--posy) - 50%) * 0.9),
+    var(--posx) var(--posy);
+  mix-blend-mode: color-dodge;
 }
 
-.contribdex-footer a:active {
-  transform: scale(0.97);
+.card-glare {
+  z-index: 6;
+  opacity: calc(var(--o) * 0.92);
+  background: radial-gradient(
+    farthest-corner circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.28) 22%,
+    rgba(255, 255, 255, 0.0) 62%
+  );
+  mix-blend-mode: overlay;
+  transition: opacity 0.22s var(--ease-out-quint);
 }
+
+.pkmn-card[data-rarity="common"] .card-shine {
+  background: linear-gradient(
+    var(--angle),
+    transparent 24%,
+    rgba(255, 255, 255, 0.36) 48%,
+    rgba(186, 230, 253, 0.22) 54%,
+    transparent 74%
+  );
+  background-size: 240% 240%;
+  background-position: var(--posx) var(--posy);
+  mix-blend-mode: soft-light;
+}
+
+.pkmn-card[data-rarity="holo"] .card-shine {
+  opacity: max(0.24, calc(var(--o) * 0.95));
+  background:
+    repeating-linear-gradient(
+      var(--angle),
+      rgba(255, 59, 154, 0.0) 0%,
+      rgba(255, 59, 154, 0.42) 8%,
+      rgba(255, 230, 0, 0.44) 16%,
+      rgba(0, 245, 160, 0.42) 24%,
+      rgba(0, 217, 245, 0.46) 32%,
+      rgba(168, 85, 247, 0.42) 40%,
+      rgba(255, 59, 154, 0.0) 48%
+    ),
+    radial-gradient(
+      farthest-corner circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0.12) 45%,
+      transparent 75%
+    );
+  background-size: 260% 260%, 100% 100%;
+  background-position: var(--posx) var(--posy), center;
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc(0.85 + var(--hyp) * 0.35)) contrast(1.25) saturate(1.35);
+}
+
+.pkmn-card[data-rarity="holo"].is-active .card-sparkle,
+.pkmn-card[data-rarity="holo"].is-foreground .card-sparkle {
+  opacity: calc(var(--o) * 0.65);
+}
+
+.pkmn-card[data-rarity="v"] .card-shine {
+  opacity: max(0.32, calc(var(--o) * 1));
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 0, 128, 0.45) 0%,
+      rgba(0, 229, 255, 0.48) 12%,
+      rgba(255, 230, 0, 0.44) 24%,
+      rgba(74, 222, 128, 0.45) 36%,
+      rgba(168, 85, 247, 0.48) 48%
+    ),
+    repeating-linear-gradient(-55deg, transparent 0%, rgba(255, 255, 255, 0.28) 12%, transparent 24%),
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.68), transparent 58%);
+  background-size: 280% 280%, 220% 220%, 100% 100%;
+  background-position: var(--posx) var(--posy), calc(100% - var(--posx)) calc(100% - var(--posy)), center;
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc(0.82 + var(--hyp) * 0.42)) contrast(1.35) saturate(1.5);
+}
+
+.pkmn-card[data-rarity="v"].is-active .card-sparkle,
+.pkmn-card[data-rarity="v"].is-foreground .card-sparkle {
+  opacity: calc(var(--o) * 0.85);
+}
+
+.pkmn-card[data-rarity="vmax"] .card-shine {
+  opacity: max(0.38, calc(var(--o) * 1));
+  background:
+    conic-gradient(
+      from var(--angle) at var(--mx) var(--my),
+      rgba(255, 59, 200, 0.65),
+      rgba(56, 189, 248, 0.65),
+      rgba(250, 204, 21, 0.65),
+      rgba(74, 222, 128, 0.65),
+      rgba(168, 85, 247, 0.65),
+      rgba(255, 59, 200, 0.65)
+    ),
+    repeating-linear-gradient(130deg, rgba(255, 255, 255, 0.0) 0%, rgba(255, 255, 255, 0.35) 10%, rgba(255, 255, 255, 0.0) 20%);
+  background-size: 140% 140%, 260% 260%;
+  background-position: center, var(--posx) var(--posy);
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc(0.84 + var(--hyp) * 0.45)) contrast(1.4) saturate(1.65);
+}
+
+.pkmn-card[data-rarity="vmax"].is-active .card-sparkle,
+.pkmn-card[data-rarity="vmax"].is-foreground .card-sparkle {
+  opacity: calc(var(--o) * 0.95);
+}
+
+.pkmn-card[data-rarity="gold"] .card-shine {
+  opacity: max(0.4, calc(var(--o) * 1));
+  background:
+    linear-gradient(
+      var(--angle),
+      rgba(254, 240, 138, 0.06) 14%,
+      rgba(255, 251, 214, 0.78) 46%,
+      rgba(250, 204, 21, 0.58) 54%,
+      rgba(254, 240, 138, 0.06) 84%
+    ),
+    radial-gradient(circle at var(--mx) var(--my), rgba(254, 249, 195, 0.85), transparent 56%);
+  background-size: 260% 260%, 100% 100%;
+  background-position: var(--posx) var(--posy), center;
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc(0.88 + var(--hyp) * 0.42)) contrast(1.35) saturate(1.45);
+}
+
+.pkmn-card[data-rarity="gold"].is-active .card-sparkle,
+.pkmn-card[data-rarity="gold"].is-foreground .card-sparkle {
+  opacity: calc(var(--o) * 0.95);
+}
+
+.pkmn-card.is-foreground {
+  --o: 0.45;
+  touch-action: none;
+}
+
+.pkmn-card.is-foreground.is-active {
+  --o: 1;
+}
+
+.pkmn-card.is-foreground .card-glare {
+  background: radial-gradient(
+    farthest-corner circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.30) 20%,
+    rgba(56, 189, 248, 0.14) 44%,
+    transparent 72%
+  );
+}
+
 
 /* ==========================================================================
    Apple Sheet / Modal Dialog (Modern Web Guidance Top-Layer Animations)
@@ -1762,6 +1804,15 @@ dialog::backdrop {
 dialog.is-dragging {
   transition: none !important;
   user-select: none;
+}
+
+dialog.is-dragging::backdrop {
+  opacity: calc(1 - var(--sheet-drag-progress, 0) * 0.85);
+  transition: none !important;
+}
+
+dialog.is-snapping {
+  transition: transform 0.36s var(--ease-spring) !important;
 }
 
 .sheet-grabber {
@@ -1890,6 +1941,176 @@ dialog.is-dragging {
 .modal-stage .card-inner {
   padding: 5.5% 6.5% 5.5%;
   border-radius: 11px;
+}
+
+/* 3D Recto/Verso Card Flip */
+.card-flip-scene {
+  position: relative;
+  z-index: 2;
+  width: min(300px, 74vw);
+  aspect-ratio: 63 / 88;
+  perspective: 1200px;
+}
+
+.card-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.62s var(--ease-apple-sheet);
+}
+
+.card-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-face-front .pkmn-card {
+  width: 100%;
+  height: 100%;
+}
+
+.card-face-back {
+  transform: rotateY(180deg);
+  border-radius: 16px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(circle at 80% 12%, rgba(99, 102, 241, 0.34), transparent 52%),
+    radial-gradient(circle at 18% 88%, rgba(236, 72, 153, 0.24), transparent 55%),
+    linear-gradient(160deg, #131b2e 0%, #0b1020 100%);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+}
+
+.back-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.back-title-group {
+  min-width: 0;
+}
+
+.back-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.back-handle {
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  font-weight: 500;
+}
+
+.back-tier-pill {
+  padding: 4px 10px;
+  border-radius: 980px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  flex-shrink: 0;
+}
+
+.back-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.back-stat-tile {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.back-stat-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.back-stat-label {
+  font-size: 0.66rem;
+  color: #cbd5e1;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.back-lineage-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.back-lineage-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.back-tier-track {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.back-tier-step {
+  height: 6px;
+  border-radius: 980px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.back-tier-step.is-unlocked {
+  background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
+}
+
+.back-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.68rem;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-flip-inner {
+    transition: none;
+  }
 }
 
 .modal-holo-hint {
@@ -2059,21 +2280,25 @@ dialog.is-dragging {
   text-align: center;
 }
 
-/* --- Sonner-Inspired Floating Toast (Emil Kowalski) --- */
+
+/* --- Sonner-Inspired Stacked Floating Toasts (Emil Kowalski) --- */
 .toast-region {
   position: fixed;
   left: 50%;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 90;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  justify-items: center;
+  align-items: end;
   pointer-events: none;
 }
 
 .toast-item {
+  grid-area: 1 / 1;
+  --toast-index: 0;
+  --swipe-x: 0px;
+  --swipe-y: 0px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -2085,14 +2310,31 @@ dialog.is-dragging {
   font-weight: 600;
   letter-spacing: -0.01em;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
-  opacity: 1;
-  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  white-space: nowrap;
+  opacity: calc(1 - var(--toast-index) * 0.16);
+  transform:
+    translate3d(var(--swipe-x), calc(var(--toast-index) * -10px + var(--swipe-y)), 0)
+    scale(calc(1 - var(--toast-index) * 0.05));
+  z-index: calc(10 - var(--toast-index));
   transition: opacity 0.22s var(--ease-apple-sheet), transform 0.28s var(--ease-apple-sheet);
 
   @starting-style {
     opacity: 0;
-    transform: translateY(12px) scale(0.96);
+    transform: translate3d(0, 14px, 0) scale(0.95);
   }
+}
+
+.toast-region[data-expanded="true"] .toast-item {
+  opacity: 1;
+  transform: translate3d(var(--swipe-x), calc(var(--toast-index) * -46px + var(--swipe-y)), 0) scale(1);
+}
+
+.toast-item.is-swiping {
+  transition: none;
+  cursor: grabbing;
 }
 
 .toast-check {
@@ -2102,11 +2344,31 @@ dialog.is-dragging {
 
 .toast-item.is-leaving {
   opacity: 0;
-  transform: translateY(8px) scale(0.96);
+  transform: translate3d(var(--swipe-x), calc(10px + var(--swipe-y)), 0) scale(0.94);
+  pointer-events: none;
+}
+
+/* --- View Transitions (Card -> Modal Morph, Progressive Enhancement) --- */
+::view-transition-group(active-card) {
+  animation-duration: 0.36s;
+  animation-timing-function: var(--ease-apple-sheet);
+}
+
+::view-transition-old(active-card),
+::view-transition-new(active-card) {
+  height: 100%;
+  border-radius: var(--radius-card);
+  overflow: hidden;
 }
 
 /* Reduced Motion (WCAG & Apple HIG Rule 5.4) */
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
   dialog#card-modal,
   dialog#help-modal,
   dialog::backdrop {
@@ -2119,6 +2381,7 @@ dialog.is-dragging {
     transition: none;
   }
 }
+
 </style>
 </head>
 <body>
@@ -2295,13 +2558,14 @@ dialog.is-dragging {
     </div>
 
     <div id="modal-stage" class="modal-stage"></div>
-    <p class="modal-holo-hint">Move pointer or drag card to tilt · Arrow keys to browse</p>
+    <p class="modal-holo-hint">Move pointer to tilt · Press F or Flip for stats · Arrows to browse</p>
     <div id="lineage-strip" class="lineage-strip" aria-label="Contributor card lineage"></div>
 
     <div class="modal-actions">
       <div class="modal-nav">
         <button id="nav-prev" class="apple-btn apple-btn-secondary" type="button" aria-label="Previous card">← Prev</button>
         <button id="nav-next" class="apple-btn apple-btn-secondary" type="button" aria-label="Next card">Next →</button>
+        <button id="flip-card-btn" class="apple-btn apple-btn-secondary" type="button" aria-pressed="false" aria-label="Flip card to view stats">Flip ↻</button>
         <button id="gyro-btn" class="apple-btn apple-btn-secondary" type="button" hidden>Gyro</button>
       </div>
       <div class="modal-share">
@@ -2337,7 +2601,7 @@ dialog.is-dragging {
 
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T16:02:35.306Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":106,"highestRarity":"v","cards":[{"serial":2,"rarity":"holo","stage":1,"hp":100,"type":"psychic","scoreAtUnlock":66,"attacks":[{"name":"Psybeam","cost":1,"damage":40,"metric":"Hypnotic ray."},{"name":"Future Sight","cost":2,"damage":90,"metric":"Draw 2 cards."}],"statsSnapshot":{"commits":3,"prsMerged":0,"issuesClosed":0,"additions":3848,"deletions":46},"unlockedAt":"2026-12-12T14:44:33.754Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"hp":140,"type":"psychic","scoreAtUnlock":102,"attacks":[{"name":"Psybeam","cost":2,"damage":70,"metric":"Hypnotic ray."},{"name":"Psychic","cost":2,"damage":120,"metric":"+20 per opponent Energy."}],"statsSnapshot":{"commits":14,"prsMerged":0,"issuesClosed":0,"additions":26743,"deletions":1168},"unlockedAt":"2026-12-12T15:26:56.828Z","releaseTag":null}]}}}</script>
+  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T16:36:23.566Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":122,"highestRarity":"v","cards":[{"serial":2,"rarity":"holo","stage":1,"hp":100,"type":"psychic","scoreAtUnlock":66,"attacks":[{"name":"Psybeam","cost":1,"damage":40,"metric":"Hypnotic ray."},{"name":"Future Sight","cost":2,"damage":90,"metric":"Draw 2 cards."}],"statsSnapshot":{"commits":3,"prsMerged":0,"issuesClosed":0,"additions":3848,"deletions":46},"unlockedAt":"2026-12-12T14:44:33.754Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"hp":140,"type":"psychic","scoreAtUnlock":102,"attacks":[{"name":"Psybeam","cost":2,"damage":70,"metric":"Hypnotic ray."},{"name":"Psychic","cost":2,"damage":120,"metric":"+20 per opponent Energy."}],"statsSnapshot":{"commits":14,"prsMerged":0,"issuesClosed":0,"additions":26743,"deletions":1168},"unlockedAt":"2026-12-12T15:26:56.828Z","releaseTag":null}]}}}</script>
   <script>(function () {
   'use strict';
 
@@ -2356,52 +2620,26 @@ dialog.is-dragging {
     { key: 'rarity', label: 'Rarity' },
     { key: 'name', label: 'A–Z' },
   ];
+  var SHARED_PALETTE = {"rarities":{"common":{"label":"COMMON","stageLabel":"BASIC","pips":"◆","borderStart":"#e5e9f0","borderMid":"#c4ccd8","borderEnd":"#d8dee8","accent":"#64748b","frame":"#cfd7e2","holo":false,"fullArt":false},"holo":{"label":"HOLO","stageLabel":"STAGE 1","pips":"◆◆","borderStart":"#bae6fd","borderMid":"#f5d0fe","borderEnd":"#fde68a","accent":"#0284c7","frame":"#93c5fd","holo":true,"fullArt":false},"v":{"label":"V","stageLabel":"EX","pips":"★","borderStart":"#67e8f9","borderMid":"#c084fc","borderEnd":"#f472b6","accent":"#a855f7","frame":"#c084fc","holo":true,"fullArt":true},"vmax":{"label":"VMAX","stageLabel":"VMAX","pips":"★★","borderStart":"#fb7185","borderMid":"#facc15","borderEnd":"#38bdf8","accent":"#f43f5e","frame":"#f43f5e","holo":true,"fullArt":true},"gold":{"label":"GOLD","stageLabel":"GOLD","pips":"👑","borderStart":"#fef9c3","borderMid":"#eab308","borderEnd":"#a16207","accent":"#ca8a04","frame":"#eab308","holo":true,"fullArt":true}},"elements":{"lightning":{"label":"Lightning","symbol":"⚡","bodyA":"#fff26b","bodyB":"#f0b60c","ink":"#1f1600","artA":"#facc15","artB":"#713f12","orb":"#eab308","orbInk":"#1f1600"},"fire":{"label":"Fire","symbol":"🔥","bodyA":"#ffa468","bodyB":"#ea5d3b","ink":"#1a0602","artA":"#f97316","artB":"#7c1d12","orb":"#c2410c","orbInk":"#ffffff"},"water":{"label":"Water","symbol":"💧","bodyA":"#8de1ff","bodyB":"#47a3e0","ink":"#041726","artA":"#38bdf8","artB":"#0c4a6e","orb":"#0369a1","orbInk":"#ffffff"},"metal":{"label":"Metal","symbol":"⚙","bodyA":"#dce3ea","bodyB":"#9aa7b4","ink":"#10171f","artA":"#94a3b8","artB":"#1e293b","orb":"#475569","orbInk":"#ffffff"},"psychic":{"label":"Psychic","symbol":"✦","bodyA":"#e4b2ec","bodyB":"#b574c9","ink":"#1c0722","artA":"#a855f7","artB":"#3b0764","orb":"#7e22ce","orbInk":"#ffffff"},"fighting":{"label":"Fighting","symbol":"★","bodyA":"#f0bc74","bodyB":"#d17c38","ink":"#1c0c02","artA":"#d97706","artB":"#5c240a","orb":"#b45309","orbInk":"#ffffff"},"darkness":{"label":"Darkness","symbol":"☾","bodyA":"#4e6177","bodyB":"#222f3f","ink":"#f8fafc","artA":"#334155","artB":"#0f172a","orb":"#1e293b","orbInk":"#f8fafc"},"dragon":{"label":"Dragon","symbol":"❖","bodyA":"#e6c87e","bodyB":"#b59442","ink":"#1c1403","artA":"#ca8a04","artB":"#3f340e","orb":"#854d0e","orbInk":"#fef9c3"},"grass":{"label":"Grass","symbol":"♣","bodyA":"#b8ea6f","bodyB":"#74bf39","ink":"#102106","artA":"#4cb848","artB":"#165b28","orb":"#15803d","orbInk":"#ffffff"},"colorless":{"label":"Colorless","symbol":"◈","bodyA":"#f8fafd","bodyB":"#cfd7e3","ink":"#141a26","artA":"#94a3b8","artB":"#334155","orb":"#cbd5e1","orbInk":"#141a26"}}};
   var RARITY_RANK = { common: 1, holo: 2, v: 3, vmax: 4, gold: 5 };
-  var RARITY_STAGE = { common: 'BASIC', holo: 'STAGE 1', v: 'EX', vmax: 'VMAX', gold: 'GOLD' };
-  var RARITY_PIPS = { common: '◆', holo: '◆◆', v: '★', vmax: '★★', gold: '👑' };
-  var ELEMENT_SYMBOL = {
-    grass: '♣',
-    fire: '🔥',
-    water: '💧',
-    lightning: '⚡',
-    psychic: '✦',
-    fighting: '★',
-    darkness: '☾',
-    metal: '⚙',
-    dragon: '❖',
-    colorless: '◈',
-  };
-  var ELEMENT_LABEL = {
-    grass: 'Grass',
-    fire: 'Fire',
-    water: 'Water',
-    lightning: 'Lightning',
-    psychic: 'Psychic',
-    fighting: 'Fighting',
-    darkness: 'Darkness',
-    metal: 'Metal',
-    dragon: 'Dragon',
-    colorless: 'Colorless',
-  };
-  var ELEMENT_COLORS = {
-    grass: { a: '#b8ea6f', b: '#6ab52f', ink: '#162909', orb: '#4cb848' },
-    fire: { a: '#ff9c5c', b: '#d93f22', ink: '#240a04', orb: '#f97316' },
-    water: { a: '#86deff', b: '#2589cc', ink: '#071e32', orb: '#38bdf8' },
-    lightning: { a: '#fff26b', b: '#f0b60c', ink: '#2a2003', orb: '#facc15' },
-    psychic: { a: '#dca0e6', b: '#924ca6', ink: '#240c2b', orb: '#a855f7' },
-    fighting: { a: '#ebb162', b: '#b45b1a', ink: '#261104', orb: '#d97706' },
-    darkness: { a: '#5f738a', b: '#263445', ink: '#f8fafc', orb: '#1e293b' },
-    metal: { a: '#dce3ea', b: '#8b98a6', ink: '#141c24', orb: '#94a3b8' },
-    dragon: { a: '#dfbe6f', b: '#8e7328', ink: '#241b05', orb: '#a16207' },
-    colorless: { a: '#f8fafd', b: '#cfd7e3', ink: '#1b2230', orb: '#cbd5e1' },
-  };
-  var RARITY_FRAME = {
-    common: '#cfd7e2',
-    holo: '#93c5fd',
-    v: '#c084fc',
-    vmax: '#f43f5e',
-    gold: '#eab308',
-  };
+  var RARITY_STAGE = {};
+  var RARITY_PIPS = {};
+  var RARITY_FRAME = {};
+  Object.keys(SHARED_PALETTE.rarities || {}).forEach(function (k) {
+    var r = SHARED_PALETTE.rarities[k];
+    RARITY_STAGE[k] = r.stageLabel;
+    RARITY_PIPS[k] = r.pips;
+    RARITY_FRAME[k] = r.frame;
+  });
+  var ELEMENT_SYMBOL = {};
+  var ELEMENT_LABEL = {};
+  var ELEMENT_COLORS = {};
+  Object.keys(SHARED_PALETTE.elements || {}).forEach(function (k) {
+    var e = SHARED_PALETTE.elements[k];
+    ELEMENT_SYMBOL[k] = e.symbol;
+    ELEMENT_LABEL[k] = e.label;
+    ELEMENT_COLORS[k] = { a: e.bodyA, b: e.bodyB, ink: e.ink, orb: e.orb };
+  });
 
   var visibleItems = [];
   var activeIndex = -1;
@@ -2441,6 +2679,7 @@ dialog.is-dragging {
   var profileLink = document.getElementById('profile-link');
   var copyLinkBtn = document.getElementById('copy-link-btn');
   var exportSvgBtn = document.getElementById('export-svg-btn');
+  var flipCardBtn = document.getElementById('flip-card-btn');
   var gyroBtn = document.getElementById('gyro-btn');
   var toastRegion = document.getElementById('toast-region');
 
@@ -2512,27 +2751,21 @@ dialog.is-dragging {
     searchKbd.textContent = 'Ctrl K';
   }
 
-  function showToast(message) {
-    if (!toastRegion) return;
-    Array.prototype.forEach.call(toastRegion.children, function (prev) {
-      prev.classList.add('is-leaving');
-      setTimeout(function () {
-        if (prev.parentNode === toastRegion) prev.remove();
-      }, 220);
-    });
-    var item = el('div', 'toast-item');
-    var check = el('span', 'toast-check', '✓');
-    check.setAttribute('aria-hidden', 'true');
-    item.appendChild(check);
-    item.appendChild(el('span', '', message));
-    toastRegion.appendChild(item);
-    setTimeout(function () {
-      item.classList.add('is-leaving');
-      setTimeout(function () {
-        if (item.parentNode === toastRegion) item.remove();
-      }, 260);
-    }, 1850);
+  // --- Apple HIG Scroll-Reactive Large Title (IntersectionObserver, 0 scroll jank) ---
+  var heroTitleEl = document.getElementById('repo-title');
+  document.documentElement.setAttribute('data-scrolled', 'false');
+  if (heroTitleEl && typeof IntersectionObserver !== 'undefined') {
+    var titleObserver = new IntersectionObserver(
+      function (entries) {
+        if (!entries || !entries.length) return;
+        document.documentElement.setAttribute('data-scrolled', entries[0].isIntersecting ? 'false' : 'true');
+      },
+      { threshold: 0, rootMargin: '-52px 0px 0px 0px' }
+    );
+    titleObserver.observe(heroTitleEl);
   }
+
+
 
   function updateHash(params) {
     var sp = new URLSearchParams();
@@ -2546,6 +2779,119 @@ dialog.is-dragging {
     try {
       window.history.replaceState(null, '', url);
     } catch (_e) {}
+  }
+
+
+  // --- Sonner-Inspired Stacked Toasts (max 3 depth, hover pause, swipe-to-dismiss) ---
+  var MAX_VISIBLE_TOASTS = 3;
+  var activeToasts = [];
+  var toastsPaused = false;
+
+  if (toastRegion) {
+    toastRegion.addEventListener('pointerenter', function () {
+      toastsPaused = true;
+      toastRegion.setAttribute('data-expanded', 'true');
+      activeToasts.forEach(function (t) { t.pause(); });
+    });
+    toastRegion.addEventListener('pointerleave', function () {
+      toastsPaused = false;
+      toastRegion.removeAttribute('data-expanded');
+      activeToasts.forEach(function (t) { t.resume(); });
+    });
+  }
+
+  function layoutToasts() {
+    var total = activeToasts.length;
+    activeToasts.forEach(function (entry, i) {
+      var depth = total - 1 - i;
+      entry.node.style.setProperty('--toast-index', String(depth));
+      entry.node.setAttribute('data-depth', String(Math.min(depth, MAX_VISIBLE_TOASTS)));
+    });
+  }
+
+  function showToast(message) {
+    if (!toastRegion) return;
+
+    while (activeToasts.length >= MAX_VISIBLE_TOASTS) {
+      activeToasts[0].dismiss();
+    }
+
+    var item = el('div', 'toast-item');
+    var check = el('span', 'toast-check', '✓');
+    check.setAttribute('aria-hidden', 'true');
+    item.appendChild(check);
+    item.appendChild(el('span', '', message));
+
+    var remaining = 2400;
+    var timerId = 0;
+    var startedAt = 0;
+    var dismissed = false;
+
+    function dismiss() {
+      if (dismissed) return;
+      dismissed = true;
+      clearTimeout(timerId);
+      activeToasts = activeToasts.filter(function (t) { return t !== entry; });
+      layoutToasts();
+      item.classList.add('is-leaving');
+      setTimeout(function () {
+        if (item.parentNode === toastRegion) item.remove();
+      }, 260);
+    }
+
+    function pause() {
+      if (dismissed || !timerId) return;
+      clearTimeout(timerId);
+      timerId = 0;
+      remaining = Math.max(400, remaining - (performance.now() - startedAt));
+    }
+
+    function resume() {
+      if (dismissed || timerId || toastsPaused) return;
+      startedAt = performance.now();
+      timerId = setTimeout(dismiss, remaining);
+    }
+
+    // Swipe-to-dismiss (horizontal or downward)
+    var swipeStartX = 0;
+    var swipeStartY = 0;
+    var swiping = false;
+    item.addEventListener('pointerdown', function (e) {
+      swiping = true;
+      swipeStartX = e.clientX;
+      swipeStartY = e.clientY;
+      item.classList.add('is-swiping');
+      pause();
+    });
+    item.addEventListener('pointermove', function (e) {
+      if (!swiping) return;
+      var dx = e.clientX - swipeStartX;
+      var dy = Math.max(0, e.clientY - swipeStartY);
+      item.style.setProperty('--swipe-x', dx.toFixed(1) + 'px');
+      item.style.setProperty('--swipe-y', dy.toFixed(1) + 'px');
+    });
+    var endSwipe = function (e) {
+      if (!swiping) return;
+      swiping = false;
+      item.classList.remove('is-swiping');
+      var dx = e ? e.clientX - swipeStartX : 0;
+      var dy = e ? Math.max(0, e.clientY - swipeStartY) : 0;
+      if (Math.abs(dx) > 64 || dy > 32) {
+        dismiss();
+      } else {
+        item.style.removeProperty('--swipe-x');
+        item.style.removeProperty('--swipe-y');
+        resume();
+      }
+    };
+    item.addEventListener('pointerup', endSwipe);
+    item.addEventListener('pointercancel', endSwipe);
+
+    var entry = { node: item, dismiss: dismiss, pause: pause, resume: resume };
+    activeToasts.push(entry);
+    toastRegion.appendChild(item);
+    layoutToasts();
+    resume();
   }
 
   // --- Modern Web Guidance: Top-Layer Exit Animation Fallback (Safari/Firefox) ---
@@ -2569,8 +2915,17 @@ dialog.is-dragging {
     return Boolean(window.CSS && window.CSS.supports && window.CSS.supports('overlay', 'auto') && canTransitionDisplay());
   }
 
+  function clearSheetDragState(dialogEl) {
+    dialogEl.classList.remove('is-dragging', 'is-snapping');
+    dialogEl.style.removeProperty('--sheet-drag-progress');
+    document.documentElement.classList.remove('is-sheet-dragging');
+    document.documentElement.style.removeProperty('--sheet-drag-progress');
+  }
+
   function closeDialogAnimated(dialogEl) {
     if (!dialogEl || !dialogEl.open) return;
+    clearSheetDragState(dialogEl);
+    dialogEl.style.transform = '';
     if (supportsTopLayerExit()) {
       dialogEl.close();
       return;
@@ -2602,45 +2957,77 @@ dialog.is-dragging {
     var startTime = 0;
     var deltaY = 0;
     var dragging = false;
+    var activePointerId = null;
+
+    function setDragProgress(p) {
+      var clamped = Math.max(0, Math.min(1, p));
+      var val = clamped.toFixed(3);
+      dialogEl.style.setProperty('--sheet-drag-progress', val);
+      document.documentElement.style.setProperty('--sheet-drag-progress', val);
+    }
 
     function onStart(e) {
       if (window.innerWidth > 600) return;
       if (e.target && e.target.closest && e.target.closest('button, a')) return;
+      if (dragging) return;
       dragging = true;
-      startY = e.touches ? e.touches[0].clientY : e.clientY;
+      activePointerId = e.pointerId !== undefined ? e.pointerId : null;
+      startY = e.clientY;
       startTime = performance.now();
       deltaY = 0;
+      dialogEl.classList.remove('is-snapping');
       dialogEl.classList.add('is-dragging');
+      document.documentElement.classList.add('is-sheet-dragging');
+      setDragProgress(0);
     }
 
     function onMove(e) {
       if (!dragging) return;
-      var clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      var raw = clientY - startY;
-      deltaY = raw < 0 ? raw * 0.18 : raw;
+      if (activePointerId !== null && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+      var raw = e.clientY - startY;
+      if (raw < 0) {
+        // Non-linear iOS rubber-band damping when pulling upward
+        deltaY = -Math.min(48, Math.pow(-raw, 0.72) * 1.4);
+        setDragProgress(0);
+      } else {
+        deltaY = raw;
+        var sheetHeight = Math.max(240, (dialogEl.offsetHeight || 420) * 0.65);
+        setDragProgress(deltaY / sheetHeight);
+      }
       dialogEl.style.transform = 'translateY(' + deltaY.toFixed(1) + 'px)';
     }
 
-    function onEnd() {
+    function onEnd(e) {
       if (!dragging) return;
+      if (activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
       dragging = false;
-      dialogEl.classList.remove('is-dragging');
+      activePointerId = null;
       var elapsed = Math.max(1, performance.now() - startTime);
       var velocity = deltaY / elapsed;
-      dialogEl.style.transform = '';
+      dialogEl.classList.remove('is-dragging');
+      document.documentElement.classList.remove('is-sheet-dragging');
+
       if (deltaY > 110 || velocity > 0.55) {
+        dialogEl.style.transform = '';
+        clearSheetDragState(dialogEl);
         closeDialogAnimated(dialogEl);
+      } else {
+        // Spring snap-back to open resting position
+        dialogEl.classList.add('is-snapping');
+        setDragProgress(0);
+        dialogEl.style.transform = '';
+        setTimeout(function () {
+          clearSheetDragState(dialogEl);
+        }, 380);
       }
     }
 
     handles.forEach(function (h) {
-      h.addEventListener('touchstart', onStart, { passive: true });
       h.addEventListener('pointerdown', onStart);
     });
-    window.addEventListener('touchmove', onMove, { passive: true });
-    window.addEventListener('touchend', onEnd);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
   }
 
   function wireDialogDismiss(dialogEl) {
@@ -2666,8 +3053,8 @@ dialog.is-dragging {
     }
   }
 
-  // --- Interactive 3D Holo Engine ---
-  function applyHoloCoords(cardEl, nx, ny, maxTilt) {
+  // --- Interactive 3D Holo Engine (Interruptible Spring Physics + 0% Idle CPU) ---
+  function applyHoloCoords(cardEl, nx, ny, maxTilt, opacityVal) {
     var x = Math.max(0, Math.min(1, nx));
     var y = Math.max(0, Math.min(1, ny));
     var dx = x - 0.5;
@@ -2687,7 +3074,11 @@ dialog.is-dragging {
     cardEl.style.setProperty('--angle', angle);
     cardEl.style.setProperty('--rx', rx);
     cardEl.style.setProperty('--ry', ry);
-    cardEl.style.setProperty('--o', '1');
+    if (opacityVal !== undefined) {
+      cardEl.style.setProperty('--o', String(opacityVal));
+    } else {
+      cardEl.style.setProperty('--o', '1');
+    }
   }
 
   function resetHoloCoords(cardEl, isForeground) {
@@ -2711,6 +3102,12 @@ dialog.is-dragging {
     var maxTilt = options.maxTilt || 14;
     var isForeground = Boolean(options.foreground);
     var target = options.stageEl || cardEl;
+    var stiffness = isForeground ? 185 : 220;
+    var damping = isForeground ? 21 : 24;
+
+    var spring = { nx: 0.5, ny: 0.5, vx: 0, vy: 0, tx: 0.5, ty: 0.5, active: false };
+    var springRaf = 0;
+    var lastTime = 0;
     var demoRaf = 0;
 
     function cancelDemo() {
@@ -2720,14 +3117,64 @@ dialog.is-dragging {
       }
     }
 
+    function stopSpring() {
+      if (springRaf) {
+        cancelAnimationFrame(springRaf);
+        springRaf = 0;
+      }
+    }
+
+    function stepSpring(now) {
+      if (!lastTime) lastTime = now;
+      var dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      var ax = (spring.tx - spring.nx) * stiffness - spring.vx * damping;
+      var ay = (spring.ty - spring.ny) * stiffness - spring.vy * damping;
+      spring.vx += ax * dt;
+      spring.vy += ay * dt;
+      spring.nx += spring.vx * dt;
+      spring.ny += spring.vy * dt;
+
+      var dist = Math.abs(spring.tx - spring.nx) + Math.abs(spring.ty - spring.ny);
+      var vel = Math.abs(spring.vx) + Math.abs(spring.vy);
+
+      if (dist < 0.0008 && vel < 0.002) {
+        spring.nx = spring.tx;
+        spring.ny = spring.ty;
+        spring.vx = 0;
+        spring.vy = 0;
+        springRaf = 0;
+        lastTime = 0;
+        if (!spring.active) {
+          resetHoloCoords(cardEl, isForeground);
+        } else {
+          applyHoloCoords(cardEl, spring.nx, spring.ny, maxTilt, 1);
+        }
+        return;
+      }
+
+      var restOpacity = spring.active ? 1 : (isForeground ? 0.45 + Math.min(0.55, dist * 2) : Math.min(1, dist * 3));
+      applyHoloCoords(cardEl, spring.nx, spring.ny, maxTilt, restOpacity.toFixed(3));
+      springRaf = requestAnimationFrame(stepSpring);
+    }
+
+    function ensureSpringRunning() {
+      if (!springRaf) {
+        lastTime = 0;
+        springRaf = requestAnimationFrame(stepSpring);
+      }
+    }
+
     function updateFromClient(clientX, clientY) {
       cancelDemo();
       var rect = cardEl.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      var nx = (clientX - rect.left) / rect.width;
-      var ny = (clientY - rect.top) / rect.height;
+      spring.tx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      spring.ty = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      spring.active = true;
       cardEl.classList.add('is-active', 'is-interacting');
-      applyHoloCoords(cardEl, nx, ny, maxTilt);
+      ensureSpringRunning();
     }
 
     function onPointerMove(e) {
@@ -2748,7 +3195,11 @@ dialog.is-dragging {
 
     function onReset() {
       cancelDemo();
-      resetHoloCoords(cardEl, isForeground);
+      spring.active = false;
+      spring.tx = 0.5;
+      spring.ty = 0.5;
+      cardEl.classList.remove('is-interacting');
+      ensureSpringRunning();
     }
 
     target.addEventListener('pointermove', onPointerMove);
@@ -2762,25 +3213,31 @@ dialog.is-dragging {
 
       var start = performance.now();
       var duration = 1100;
-      var step = function (now) {
+      var demoStep = function (now) {
         var t = (now - start) / duration;
         if (t >= 1) {
           demoRaf = 0;
-          resetHoloCoords(cardEl, true);
+          spring.tx = 0.5;
+          spring.ty = 0.5;
+          spring.active = false;
+          ensureSpringRunning();
           return;
         }
         var ease = Math.sin(t * Math.PI);
-        var nx = 0.5 + Math.sin(t * Math.PI * 2) * 0.24 * ease;
-        var ny = 0.5 + Math.cos(t * Math.PI * 2) * 0.16 * ease;
+        spring.nx = 0.5 + Math.sin(t * Math.PI * 2) * 0.24 * ease;
+        spring.ny = 0.5 + Math.cos(t * Math.PI * 2) * 0.16 * ease;
+        spring.tx = spring.nx;
+        spring.ty = spring.ny;
         cardEl.classList.add('is-active');
-        applyHoloCoords(cardEl, nx, ny, maxTilt * 0.52);
-        demoRaf = requestAnimationFrame(step);
+        applyHoloCoords(cardEl, spring.nx, spring.ny, maxTilt * 0.52, 1);
+        demoRaf = requestAnimationFrame(demoStep);
       };
-      demoRaf = requestAnimationFrame(step);
+      demoRaf = requestAnimationFrame(demoStep);
     }
 
     return function cleanup() {
       cancelDemo();
+      stopSpring();
       target.removeEventListener('pointermove', onPointerMove);
       target.removeEventListener('pointerdown', onPointerDown);
       target.removeEventListener('pointerleave', onReset);
@@ -2924,21 +3381,107 @@ dialog.is-dragging {
 
   function openModal(index, slideDir) {
     if (index < 0 || index >= visibleItems.length) return;
-    if (!modal.open) {
+    var wasOpen = modal.open;
+    if (!wasOpen) {
       lastFocusedBeforeModal = document.activeElement;
     }
     activeIndex = index;
     var item = visibleItems[index];
-    renderModalCard(item.contributor, item.card, slideDir || 0);
-    modal.removeAttribute('data-closing');
-    if (typeof modal.showModal === 'function' && !modal.open) {
-      modal.showModal();
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var sourceCardEl = !wasOpen && lastFocusedBeforeModal && lastFocusedBeforeModal.classList && lastFocusedBeforeModal.classList.contains('pkmn-card')
+      ? lastFocusedBeforeModal
+      : null;
+
+    var doOpen = function () {
+      renderModalCard(item.contributor, item.card, slideDir || 0);
+      modal.removeAttribute('data-closing');
+      if (typeof modal.showModal === 'function' && !modal.open) {
+        modal.showModal();
+      }
+    };
+
+    if (!wasOpen && sourceCardEl && typeof document.startViewTransition === 'function' && !reduced) {
+      sourceCardEl.style.viewTransitionName = 'active-card';
+      var transition = document.startViewTransition(function () {
+        sourceCardEl.style.viewTransitionName = '';
+        doOpen();
+        var stageCard = modalStage.querySelector('.pkmn-card');
+        if (stageCard) stageCard.style.viewTransitionName = 'active-card';
+      });
+      transition.finished.finally(function () {
+        sourceCardEl.style.viewTransitionName = '';
+        var stageCard = modalStage.querySelector('.pkmn-card');
+        if (stageCard) stageCard.style.viewTransitionName = '';
+      });
+    } else {
+      doOpen();
     }
+  }
+
+  var activeFlipInner = null;
+
+  function setModalCardFlipped(flipped) {
+    if (!activeFlipInner) return;
+    activeFlipInner.classList.toggle('is-flipped', Boolean(flipped));
+    if (flipCardBtn) {
+      flipCardBtn.setAttribute('aria-pressed', String(Boolean(flipped)));
+    }
+  }
+
+  function buildCardBackElement(contributor, card) {
+    var back = el('div', 'card-face card-face-back');
+    back.setAttribute('aria-label', 'Card statistics breakdown');
+
+    var header = el('div', 'back-header');
+    var titleGroup = el('div', 'back-title-group');
+    titleGroup.appendChild(el('div', 'back-name', contributor.name || contributor.login));
+    titleGroup.appendChild(el('div', 'back-handle', '@' + contributor.login + ' · ' + (ELEMENT_LABEL[card.type] || card.type)));
+    header.appendChild(titleGroup);
+    header.appendChild(el('span', 'back-tier-pill', (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + card.scoreSnapshot + ' pts'));
+    back.appendChild(header);
+
+    var stats = card.statsSnapshot || {};
+    var gridEl = el('div', 'back-stats-grid');
+    var tiles = [
+      { label: 'Commits', value: String(stats.commits || 0) },
+      { label: 'PRs Merged', value: String(stats.prsMerged || 0) },
+      { label: 'Issues Closed', value: String(stats.issuesClosed || 0) },
+      { label: 'Lines ±', value: '+' + (stats.additions || 0) + ' / -' + (stats.deletions || 0) },
+    ];
+    tiles.forEach(function (t) {
+      var tile = el('div', 'back-stat-tile');
+      tile.appendChild(el('span', 'back-stat-value', t.value));
+      tile.appendChild(el('span', 'back-stat-label', t.label));
+      gridEl.appendChild(tile);
+    });
+    back.appendChild(gridEl);
+
+    var lineageBox = el('div', 'back-lineage-section');
+    var rank = RARITY_RANK[contributor.highestRarity] || 1;
+    var lineageLabel = el('div', 'back-lineage-label');
+    lineageLabel.appendChild(el('span', '', 'Evolution Lineage'));
+    lineageLabel.appendChild(el('span', '', rank + ' / 5 Tiers'));
+    lineageBox.appendChild(lineageLabel);
+    var track = el('div', 'back-tier-track');
+    for (var i = 1; i <= 5; i += 1) {
+      track.appendChild(el('span', i <= rank ? 'back-tier-step is-unlocked' : 'back-tier-step'));
+    }
+    lineageBox.appendChild(track);
+    back.appendChild(lineageBox);
+
+    var unlockedDate = card.unlockedAt ? String(card.unlockedAt).slice(0, 10) : '—';
+    var footer = el('div', 'back-footer');
+    footer.appendChild(el('span', '', 'NO.' + String(card.serial).padStart(3, '0') + ' · ' + (card.primaryLanguage || 'Code')));
+    footer.appendChild(el('span', '', 'Unlocked ' + unlockedDate));
+    back.appendChild(footer);
+
+    return back;
   }
 
   function renderModalCard(contributor, card, slideDir) {
     activeContributor = contributor;
     activeCard = card;
+    activeFlipInner = null;
     modalStage.textContent = '';
     lineageStrip.textContent = '';
     modalTitle.textContent = (contributor.name || contributor.login) + ' · #' + String(card.serial).padStart(3, '0');
@@ -2955,11 +3498,26 @@ dialog.is-dragging {
     modalStage.setAttribute('data-type', card.type);
     modalStage.setAttribute('data-rarity', card.rarity);
 
+    var scene = el('div', 'card-flip-scene');
+    var flipInner = el('div', 'card-flip-inner');
+    var frontFace = el('div', 'card-face card-face-front');
     var bigCard = buildCardElement(contributor, card, { foreground: true, skipBindTilt: true });
     if (slideDir) {
       bigCard.style.setProperty('--slide-x', (slideDir > 0 ? 22 : -22) + 'px');
     }
-    modalStage.appendChild(bigCard);
+    frontFace.appendChild(bigCard);
+    var backFace = buildCardBackElement(contributor, card);
+    flipInner.appendChild(frontFace);
+    flipInner.appendChild(backFace);
+    scene.appendChild(flipInner);
+    modalStage.appendChild(scene);
+    activeFlipInner = flipInner;
+    setModalCardFlipped(false);
+
+    scene.addEventListener('dblclick', function () {
+      setModalCardFlipped(!flipInner.classList.contains('is-flipped'));
+    });
+
     modalStageCleanup = bindTilt(bigCard, { maxTilt: 24, foreground: true, stageEl: modalStage });
 
     if (contributor.profileUrl) {
@@ -3244,6 +3802,12 @@ dialog.is-dragging {
   document.getElementById('nav-next').addEventListener('click', function () {
     if (visibleItems.length) openModal((activeIndex + 1) % visibleItems.length, 1);
   });
+  if (flipCardBtn) {
+    flipCardBtn.addEventListener('click', function () {
+      if (!activeFlipInner) return;
+      setModalCardFlipped(!activeFlipInner.classList.contains('is-flipped'));
+    });
+  }
 
   if (copyLinkBtn) {
     copyLinkBtn.addEventListener('click', function () {
@@ -3273,8 +3837,11 @@ dialog.is-dragging {
     });
   }
 
-  // Keyboard shortcuts: Cmd+K / Ctrl+K / "/" for search; Left/Right inside modal
+  // Keyboard shortcuts: Cmd+K / Ctrl+K / "/" for search; Esc clears search; "?" opens help; Arrows in grid & modal; F flips card
   document.addEventListener('keydown', function (e) {
+    var activeEl = document.activeElement;
+    var isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.isContentEditable);
+
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       if (searchInput && !modal.open) {
         e.preventDefault();
@@ -3283,16 +3850,52 @@ dialog.is-dragging {
       }
       return;
     }
-    if (e.key === '/' && document.activeElement !== searchInput && !modal.open && !(helpModal && helpModal.open)) {
+
+    if (e.key === 'Escape' && activeEl === searchInput && searchInput.value) {
+      e.preventDefault();
+      searchInput.value = '';
+      searchQuery = '';
+      renderGrid();
+      return;
+    }
+
+    if (e.key === '/' && !isTyping && !modal.open && !(helpModal && helpModal.open)) {
       if (searchInput) {
         e.preventDefault();
         searchInput.focus();
       }
       return;
     }
+
+    if (e.key === '?' && !isTyping && !modal.open && helpModal && !helpModal.open) {
+      e.preventDefault();
+      if (typeof helpModal.showModal === 'function') {
+        helpModal.removeAttribute('data-closing');
+        helpModal.showModal();
+      }
+      return;
+    }
+
+    if (!modal.open && !(helpModal && helpModal.open) && !isTyping) {
+      if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && activeEl && activeEl.classList && activeEl.classList.contains('pkmn-card') && grid) {
+        var cards = Array.prototype.slice.call(grid.querySelectorAll('.pkmn-card'));
+        var idx = cards.indexOf(activeEl);
+        if (idx >= 0 && cards.length > 1) {
+          e.preventDefault();
+          var nextIdx = e.key === 'ArrowRight' ? (idx + 1) % cards.length : (idx - 1 + cards.length) % cards.length;
+          cards[nextIdx].focus();
+        }
+      }
+      return;
+    }
+
     if (!modal.open) return;
     if (e.key === 'ArrowLeft' && visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length, -1);
     if (e.key === 'ArrowRight' && visibleItems.length) openModal((activeIndex + 1) % visibleItems.length, 1);
+    if (e.key.toLowerCase() === 'f' && activeFlipInner) {
+      e.preventDefault();
+      setModalCardFlipped(!activeFlipInner.classList.contains('is-flipped'));
+    }
   });
 
   if (window.DeviceOrientationEvent) {
@@ -3323,7 +3926,7 @@ dialog.is-dragging {
   renderGrid();
   applyHashRoute();
   window.addEventListener('hashchange', applyHashRoute);
-})();
-</script>
+
+})();</script>
 </body>
 </html>
