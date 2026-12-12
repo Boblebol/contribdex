@@ -59,8 +59,8 @@ describe('Core Engine — card-builder', () => {
     assert.equal(attacks.length, 2);
     assert.equal(attacks[0].damage % 10, 0);
     assert.equal(attacks[1].damage % 10, 0);
-    assert.ok(['Ember', 'Flame Charge', 'Fire Fang'].includes(attacks[0].name));
-    assert.ok(['Flamethrower', 'Fire Spin', 'Inferno'].includes(attacks[1].name));
+    assert.ok(['Ember', 'Fire Fang'].includes(attacks[0].name));
+    assert.ok(['Flamethrower', 'Fire Blast'].includes(attacks[1].name));
   });
 
   it('clamps HP between 50 and 340 rounded to tens', () => {
@@ -211,6 +211,61 @@ describe('Core Engine — lineage & non-regression', () => {
     assert.ok(state2.contributors['github:10797812']);
     assert.equal(state2.contributors['git:abc123'], undefined);
     assert.equal(state2.contributors['github:10797812'].cards.length, 1);
+  });
+
+  it('applies config type/description overrides and sets evolvesFrom on rarity evolution', () => {
+    const config = {
+      types: { alice: 'fire' as const },
+      descriptions: { alice: 'Builds fast CLI tools.' },
+    };
+
+    const s1 = mergePokedexState({
+      previousState: null,
+      repo: MOCK_REPO,
+      config,
+      rawContributors: [
+        {
+          id: 'github:42',
+          login: 'alice',
+          name: 'Alice',
+          avatarUrl: null,
+          profileUrl: null,
+          commits: 2,
+          prsMerged: 0,
+          issuesClosed: 0,
+          additions: 10,
+          deletions: 2,
+        },
+      ],
+    });
+
+    const s2 = mergePokedexState({
+      previousState: s1,
+      repo: MOCK_REPO,
+      config,
+      rawContributors: [
+        {
+          id: 'github:42',
+          login: 'alice',
+          name: 'Alice',
+          avatarUrl: null,
+          profileUrl: null,
+          commits: 20,
+          prsMerged: 5,
+          issuesClosed: 2,
+          additions: 1000,
+          deletions: 100,
+        },
+      ],
+    });
+
+    const alice = s2.contributors['github:42'];
+    assert.equal(alice.bio, 'Builds fast CLI tools.');
+    assert.equal(alice.cards.length, 2);
+    assert.equal(alice.cards[0].type, 'fire');
+    assert.equal(alice.cards[0].evolvesFrom, null);
+    assert.equal(alice.cards[1].type, 'fire');
+    assert.equal(alice.cards[1].evolvesFrom, 'Alice (Common)');
   });
 
   it('rejects non-https URLs', () => {

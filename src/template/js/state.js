@@ -4,35 +4,34 @@
 
   var state = JSON.parse(dataEl.textContent || '{}');
   var contributors = Object.values(state.contributors || {});
-  var showAllCards = false;
   var searchQuery = '';
   var rarityFilter = 'all';
-  var sortModeIndex = 0;
-  var SORT_MODES = [
-    { key: 'score', label: 'Score' },
-    { key: 'serial', label: '# Serial' },
-    { key: 'rarity', label: 'Rarity' },
-    { key: 'name', label: 'A–Z' },
-  ];
+
   var SHARED_PALETTE = /* CONTRIBDEX_PALETTE */;
   var RARITY_RANK = { common: 1, holo: 2, v: 3, vmax: 4, gold: 5 };
   var RARITY_STAGE = {};
   var RARITY_PIPS = {};
   var RARITY_FRAME = {};
+  var RARITY_LABEL = {};
   Object.keys(SHARED_PALETTE.rarities || {}).forEach(function (k) {
     var r = SHARED_PALETTE.rarities[k];
     RARITY_STAGE[k] = r.stageLabel;
     RARITY_PIPS[k] = r.pips;
     RARITY_FRAME[k] = r.frame;
+    RARITY_LABEL[k] = r.label;
   });
   var ELEMENT_SYMBOL = {};
   var ELEMENT_LABEL = {};
   var ELEMENT_COLORS = {};
+  var ELEMENT_WEAKNESS = {};
+  var ELEMENT_RETREAT = {};
   Object.keys(SHARED_PALETTE.elements || {}).forEach(function (k) {
     var e = SHARED_PALETTE.elements[k];
     ELEMENT_SYMBOL[k] = e.symbol;
     ELEMENT_LABEL[k] = e.label;
-    ELEMENT_COLORS[k] = { a: e.bodyA, b: e.bodyB, ink: e.ink, orb: e.orb };
+    ELEMENT_COLORS[k] = { a: e.bodyA, b: e.bodyB, ink: e.ink, orb: e.orb, orbInk: e.orbInk };
+    ELEMENT_WEAKNESS[k] = e.weakness || 'fighting';
+    ELEMENT_RETREAT[k] = e.retreat || 1;
   });
 
   var visibleItems = [];
@@ -41,27 +40,14 @@
   var activeCard = null;
   var modalStageCleanup = null;
   var lastFocusedBeforeModal = null;
-  var rarityOpen = false;
 
   var grid = document.getElementById('binder-grid');
   var repoPill = document.getElementById('repo-pill');
   var repoNameEl = document.getElementById('repo-name');
   var repoSubtitle = document.getElementById('repo-subtitle');
-  var cardCountEl = document.getElementById('card-count');
-  var contribCountEl = document.getElementById('contrib-count');
   var searchInput = document.getElementById('search-input');
   var searchKbd = document.getElementById('search-kbd');
-  var raritySelect = document.getElementById('rarity-filter');
-  var rarityDrawer = document.getElementById('rarity-drawer');
-  var rarityStrip = document.getElementById('rarity-strip');
-  var toggleModeBtn = document.getElementById('toggle-mode');
   var themeToggleBtn = document.getElementById('theme-toggle');
-  var segIndicator = document.getElementById('seg-indicator');
-  var tabBinders = document.getElementById('tab-binders');
-  var tabAll = document.getElementById('tab-all');
-  var tabRarity = document.getElementById('tab-rarity');
-  var sortFab = document.getElementById('sort-fab');
-  var sortLabel = document.getElementById('sort-label');
   var helpBtn = document.getElementById('help-btn');
   var helpModal = document.getElementById('help-modal');
   var helpClose = document.getElementById('help-close');
@@ -110,9 +96,6 @@
   }
 
   var totalCards = contributors.reduce(function (acc, c) { return acc + c.cards.length; }, 0);
-  if (contribCountEl) {
-    contribCountEl.textContent = String(contributors.length);
-  }
   if (state.repo) {
     document.title = 'ContribDex — ' + state.repo.fullName;
     if (repoPill && repoNameEl) {
@@ -159,8 +142,6 @@
     titleObserver.observe(heroTitleEl);
   }
 
-
-
   function updateHash(params) {
     var sp = new URLSearchParams();
     Object.keys(params).forEach(function (k) {
@@ -174,4 +155,3 @@
       window.history.replaceState(null, '', url);
     } catch (_e) {}
   }
-

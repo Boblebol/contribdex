@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { buildDemoPokedexState } from './demo.js';
+import { loadContribDexConfig } from './config.js';
 import { mergePokedexState } from './engine/lineage.js';
 import { detectLocalGitRemote } from './providers/git.js';
 import { resolveProvider } from './providers/index.js';
@@ -194,6 +195,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
       provider: { type: 'string' },
       token: { type: 'string' },
       state: { type: 'string' },
+      config: { type: 'string' },
       out: { type: 'string', default: 'dist' },
       'pages-url': { type: 'string' },
       'update-readme': { type: 'boolean', default: false },
@@ -237,10 +239,12 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
     }),
   ]);
 
+  const config = loadContribDexConfig(values.config);
   const nextState = mergePokedexState({
     previousState,
     repo: snapshot.repo,
     rawContributors: snapshot.contributors,
+    config,
   });
 
   const { htmlPath } = writeArtifacts(nextState, outDir, {

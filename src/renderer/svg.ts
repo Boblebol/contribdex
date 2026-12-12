@@ -65,6 +65,14 @@ function renderCardInner(
   const initials = escapeXml((entry.login || '?').slice(0, 2).toUpperCase());
   const hp = latest?.hp ?? 60;
   const serial = latest ? `#${String(latest.serial).padStart(3, '0')}` : '#001';
+  const evoRaw = latest?.evolvesFrom
+    ? `Evolves from ${latest.evolvesFrom}`
+    : (latest?.stage ?? 0) > 0
+      ? `Evolves from ${entry.name || entry.login}`
+      : '';
+  const evoLine = escapeXml(evoRaw.slice(0, 28));
+  const bioRaw = entry.bio && entry.bio.trim() ? entry.bio.trim() : `Contributor · ${entry.currentScore} pts`;
+  const bioLine = escapeXml(bioRaw.slice(0, 32) + (bioRaw.length > 32 ? '…' : ''));
   const atk1 = latest?.attacks?.[0];
   const atk2 = latest?.attacks?.[1];
   const atk1Name = escapeXml((atk1?.name ?? 'Tackle').slice(0, 14));
@@ -102,13 +110,14 @@ function renderCardInner(
   const pad = 6;
   const artX = 11;
   const artW = w - 22;
-  const artH = Math.round(h * 0.37);
-  const artY = 30;
+  const artH = Math.round(h * 0.34);
+  const artY = evoLine ? 34 : 28;
   const cx = w / 2;
   const artCy = artY + artH / 2;
   const stripY = artY + artH + 4;
-  const atk1Y = stripY + 26;
-  const atk2Y = atk1Y + 26;
+  const atk1Y = stripY + 23;
+  const atk2Y = atk1Y + 21;
+  const bioY = h - 38;
 
   const renderOrbs = (count: number, y: number): string =>
     Array.from({ length: count })
@@ -119,29 +128,34 @@ function renderCardInner(
     ? `    <rect x="${pad}" y="${pad}" width="${w - pad * 2}" height="${h - pad * 2}" rx="8" fill="url(#${sheenGradId})"/>`
     : '';
 
+  const evoEl = evoLine
+    ? `    <text x="12" y="30" fill="${inkMuted}" font-family="system-ui,sans-serif" font-size="6.4" font-style="italic" font-weight="700">${evoLine}</text>\n`
+    : '';
+
   const body = `    <rect width="${w}" height="${h}" rx="12" fill="url(#${frameGradId})"/>
     <rect x="${pad}" y="${pad}" width="${w - pad * 2}" height="${h - pad * 2}" rx="8" fill="url(#${bodyGradId})"/>
-    <rect x="10" y="11" width="38" height="12" rx="6" fill="#ffffff" fill-opacity="0.92"/>
-    <text x="29" y="19.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="6.8" font-weight="900">${rStyle.stageLabel}</text>
-    <text x="52" y="20.5" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">${displayName}</text>
-    <text x="${w - 25}" y="20.5" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.8" font-weight="900">HP ${hp}</text>
-    <circle cx="${w - 15}" cy="17" r="6.5" fill="${el.orb}" stroke="#ffffff" stroke-width="1"/>
-    <text x="${w - 15}" y="20" text-anchor="middle" fill="${el.orbInk}" font-family="system-ui,sans-serif" font-size="7.5" font-weight="900">${el.symbol}</text>
-    <rect x="${artX}" y="${artY}" width="${artW}" height="${artH}" rx="5" fill="url(#${artGradId})" stroke="#e2e8f0" stroke-width="2"/>
-    <circle cx="${cx}" cy="${artCy}" r="26" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.8"/>
-    <circle cx="${cx}" cy="${artCy}" r="18" fill="#ffffff" fill-opacity="0.95"/>
-    <text x="${cx}" y="${artCy + 5.5}" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="14" font-weight="900">${initials}</text>
-    <rect x="${artX}" y="${stripY}" width="${artW}" height="12" rx="3" fill="${rStyle.fullArt ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.68)'}"/>
-    <text x="${cx}" y="${stripY + 8.5}" text-anchor="middle" fill="${rStyle.fullArt ? '#ffffff' : '#1e293b'}" font-family="system-ui,sans-serif" font-size="7" font-weight="800">${serial} · ${rStyle.label} · ${entry.currentScore} pts</text>
+    <rect x="10" y="10" width="40" height="12" rx="6" fill="#ffffff" fill-opacity="0.92"/>
+    <text x="30" y="18.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="6.5" font-weight="900">${rStyle.stageLabel}</text>
+    <text x="54" y="19.5" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">${displayName}</text>
+    <text x="${w - 25}" y="19.5" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.6" font-weight="900">HP ${hp}</text>
+    <circle cx="${w - 15}" cy="16" r="6.5" fill="${el.orb}" stroke="#ffffff" stroke-width="1"/>
+    <text x="${w - 15}" y="19" text-anchor="middle" fill="${el.orbInk}" font-family="system-ui,sans-serif" font-size="7.5" font-weight="900">${el.symbol}</text>
+${evoEl}    <rect x="${artX}" y="${artY}" width="${artW}" height="${artH}" rx="5" fill="url(#${artGradId})" stroke="#e2e8f0" stroke-width="2"/>
+    <circle cx="${cx}" cy="${artCy}" r="24" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.8"/>
+    <circle cx="${cx}" cy="${artCy}" r="16" fill="#ffffff" fill-opacity="0.95"/>
+    <text x="${cx}" y="${artCy + 5}" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="13" font-weight="900">${initials}</text>
+    <rect x="${artX}" y="${stripY}" width="${artW}" height="11" rx="3" fill="${rStyle.fullArt ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.68)'}"/>
+    <text x="${cx}" y="${stripY + 8}" text-anchor="middle" fill="${rStyle.fullArt ? '#ffffff' : '#1e293b'}" font-family="system-ui,sans-serif" font-size="6.8" font-weight="800">${serial} · ${el.label} · ${entry.currentScore} pts</text>
 ${renderOrbs(atk1Cost, atk1Y)}
-    <text x="${18 + atk1Cost * 10}" y="${atk1Y}" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.8" font-weight="800">${atk1Name}</text>
-    <text x="${w - 12}" y="${atk1Y}" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">${atk1Dmg}</text>
-    <line x1="12" y1="${atk1Y + 8}" x2="${w - 12}" y2="${atk1Y + 8}" stroke="${ink}" stroke-opacity="0.16" stroke-width="0.9"/>
+    <text x="${18 + atk1Cost * 10}" y="${atk1Y}" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800">${atk1Name}</text>
+    <text x="${w - 12}" y="${atk1Y}" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.2" font-weight="900">${atk1Dmg}</text>
+    <line x1="12" y1="${atk1Y + 6}" x2="${w - 12}" y2="${atk1Y + 6}" stroke="${ink}" stroke-opacity="0.16" stroke-width="0.9"/>
 ${renderOrbs(atk2Cost, atk2Y)}
-    <text x="${18 + atk2Cost * 10}" y="${atk2Y}" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.8" font-weight="800">${atk2Name}</text>
-    <text x="${w - 12}" y="${atk2Y}" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">${atk2Dmg}</text>
-    <path d="M 0 ${h - 19} L ${Math.round(w * 0.36)} ${h - 19} L ${Math.round(w * 0.44)} ${h} L 12 ${h} Q 0 ${h} 0 ${h - 12} Z" fill="#5d687e"/>
-    <text x="${Math.round(w * 0.19)}" y="${h - 6}" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">${entry.cards.length}</text>
+    <text x="${18 + atk2Cost * 10}" y="${atk2Y}" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800">${atk2Name}</text>
+    <text x="${w - 12}" y="${atk2Y}" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.2" font-weight="900">${atk2Dmg}</text>
+    <rect x="${artX}" y="${bioY}" width="${artW}" height="16" rx="3" fill="${rStyle.fullArt ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.46)'}" stroke="${ink}" stroke-opacity="0.18" stroke-width="0.8"/>
+    <text x="${cx}" y="${bioY + 10.5}" text-anchor="middle" fill="${ink}" font-family="system-ui,sans-serif" font-size="6.3" font-style="italic">${bioLine}</text>
+    <text x="12" y="${h - 9}" fill="${inkMuted}" font-family="system-ui,sans-serif" font-size="7" font-weight="800">${serial} · ${rStyle.label}</text>
     <text x="${w - 11}" y="${h - 9}" text-anchor="end" fill="${inkMuted}" font-family="system-ui,sans-serif" font-size="8.5" font-weight="900">${rStyle.pips}</text>
 ${holoOverlay}`;
 

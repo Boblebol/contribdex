@@ -39,7 +39,7 @@ describe('Template & UI Quality Gate (Apple HIG / Emil Kowalski / WCAG AA)', () 
     assert.doesNotThrow(() => new Function(scriptMatch[1]));
   });
 
-  it('includes Apple HIG, Emil Kowalski motion, flip 3D, and a11y primitives', () => {
+  it('includes Apple HIG, Emil Kowalski motion, flip 3D, official TCG layout, and a11y primitives', () => {
     const html = renderHtmlBundle(buildDemoPokedexState());
 
     assert.match(html, /IntersectionObserver/);
@@ -48,8 +48,14 @@ describe('Template & UI Quality Gate (Apple HIG / Emil Kowalski / WCAG AA)', () 
     assert.match(html, /MAX_VISIBLE_TOASTS/);
     assert.match(html, /id="flip-card-btn"/);
     assert.match(html, /card-flip-scene/);
+    assert.match(html, /card-evolves/);
+    assert.match(html, /card-wr-bar/);
+    assert.match(html, /card-bio-box/);
     assert.match(html, /prefers-reduced-motion:\s*reduce/);
     assert.match(html, /env\(safe-area-inset-bottom/);
+    // Simplified controls: only name search + rarity filter, no segmented tabs or sort fab
+    assert.equal(html.includes('id="tab-binders"'), false);
+    assert.equal(html.includes('id="sort-fab"'), false);
   });
 
   it('enforces WCAG AA contrast (>= 4.5:1) across all 10 card element palettes', () => {

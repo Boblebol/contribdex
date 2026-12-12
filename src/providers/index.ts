@@ -62,6 +62,7 @@ export function mergeGitAndForgeSnapshots(
       }
       if (!target.avatarUrl && gc.avatarUrl) target.avatarUrl = gc.avatarUrl;
       if (!target.profileUrl && gc.profileUrl) target.profileUrl = gc.profileUrl;
+      if (!target.bio && gc.bio) target.bio = gc.bio;
     } else {
       byId.set(gc.id, { ...gc });
     }

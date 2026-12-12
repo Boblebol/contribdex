@@ -47,6 +47,11 @@ interface GhIssueOrPr {
   } | null;
 }
 
+interface GhUserProfile {
+  name: string | null;
+  bio: string | null;
+}
+
 export function isBotAccount(login: string, type?: string): boolean {
   return type === 'Bot' || /\[bot\]$/i.test(login);
 }
@@ -194,9 +199,33 @@ export const githubProvider: RepoProvider = {
       if (entry) entry.issuesClosed += 1;
     }
 
+    // 3. Best-effort profile bio & display name enrichment (capped to avoid rate-limit spikes)
+    const contributorsList = Array.from(byId.values());
+    const topForProfiles = contributorsList.slice(0, 20);
+    await Promise.all(
+      topForProfiles.map(async (entry) => {
+        try {
+          const profileRes = await httpGetJson<GhUserProfile>(
+            `${baseUrl}/users/${encodeURIComponent(entry.login)}`,
+            { headers, fetchFn },
+          );
+          if (profileRes.data) {
+            if (profileRes.data.name && profileRes.data.name.trim()) {
+              entry.name = profileRes.data.name.trim();
+            }
+            if (profileRes.data.bio && profileRes.data.bio.trim()) {
+              entry.bio = profileRes.data.bio.trim();
+            }
+          }
+        } catch {
+          // Graceful fallback if rate-limited or endpoint unavailable
+        }
+      }),
+    );
+
     return {
       repo: repoMeta,
-      contributors: Array.from(byId.values()),
+      contributors: contributorsList,
     };
   },
 };

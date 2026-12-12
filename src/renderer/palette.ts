@@ -16,6 +16,8 @@ export interface RarityStyle {
 export interface ElementStyle {
   label: string;
   symbol: string;
+  weakness: ElementType;
+  retreat: number;
   bodyA: string;
   bodyB: string;
   ink: string;
@@ -52,7 +54,7 @@ export const RARITY_STYLE: Record<Rarity, RarityStyle> = {
   },
   v: {
     label: 'V',
-    stageLabel: 'EX',
+    stageLabel: 'STAGE 2',
     pips: '★',
     borderStart: '#67e8f9',
     borderMid: '#c084fc',
@@ -89,16 +91,16 @@ export const RARITY_STYLE: Record<Rarity, RarityStyle> = {
 };
 
 export const ELEMENT_STYLE: Record<ElementType, ElementStyle> = {
-  lightning: { label: 'Lightning', symbol: '⚡', bodyA: '#fff26b', bodyB: '#f0b60c', ink: '#1f1600', artA: '#facc15', artB: '#713f12', orb: '#eab308', orbInk: '#1f1600' },
-  fire:      { label: 'Fire',      symbol: '🔥', bodyA: '#ffa468', bodyB: '#ea5d3b', ink: '#1a0602', artA: '#f97316', artB: '#7c1d12', orb: '#c2410c', orbInk: '#ffffff' },
-  water:     { label: 'Water',     symbol: '💧', bodyA: '#8de1ff', bodyB: '#47a3e0', ink: '#041726', artA: '#38bdf8', artB: '#0c4a6e', orb: '#0369a1', orbInk: '#ffffff' },
-  metal:     { label: 'Metal',     symbol: '⚙',  bodyA: '#dce3ea', bodyB: '#9aa7b4', ink: '#10171f', artA: '#94a3b8', artB: '#1e293b', orb: '#475569', orbInk: '#ffffff' },
-  psychic:   { label: 'Psychic',   symbol: '✦',  bodyA: '#e4b2ec', bodyB: '#b574c9', ink: '#1c0722', artA: '#a855f7', artB: '#3b0764', orb: '#7e22ce', orbInk: '#ffffff' },
-  fighting:  { label: 'Fighting',  symbol: '★',  bodyA: '#f0bc74', bodyB: '#d17c38', ink: '#1c0c02', artA: '#d97706', artB: '#5c240a', orb: '#b45309', orbInk: '#ffffff' },
-  darkness:  { label: 'Darkness',  symbol: '☾',  bodyA: '#4e6177', bodyB: '#222f3f', ink: '#f8fafc', artA: '#334155', artB: '#0f172a', orb: '#1e293b', orbInk: '#f8fafc' },
-  dragon:    { label: 'Dragon',    symbol: '❖',  bodyA: '#e6c87e', bodyB: '#b59442', ink: '#1c1403', artA: '#ca8a04', artB: '#3f340e', orb: '#854d0e', orbInk: '#fef9c3' },
-  grass:     { label: 'Grass',     symbol: '♣',  bodyA: '#b8ea6f', bodyB: '#74bf39', ink: '#102106', artA: '#4cb848', artB: '#165b28', orb: '#15803d', orbInk: '#ffffff' },
-  colorless: { label: 'Colorless', symbol: '◈',  bodyA: '#f8fafd', bodyB: '#cfd7e3', ink: '#141a26', artA: '#94a3b8', artB: '#334155', orb: '#cbd5e1', orbInk: '#141a26' },
+  lightning: { label: 'Lightning', symbol: '⚡', weakness: 'fighting',  retreat: 1, bodyA: '#fff26b', bodyB: '#f0b60c', ink: '#1f1600', artA: '#facc15', artB: '#713f12', orb: '#eab308', orbInk: '#1f1600' },
+  fire:      { label: 'Fire',      symbol: '🔥', weakness: 'water',     retreat: 2, bodyA: '#ffa468', bodyB: '#ea5d3b', ink: '#1a0602', artA: '#f97316', artB: '#7c1d12', orb: '#c2410c', orbInk: '#ffffff' },
+  water:     { label: 'Water',     symbol: '💧', weakness: 'lightning', retreat: 1, bodyA: '#8de1ff', bodyB: '#47a3e0', ink: '#041726', artA: '#38bdf8', artB: '#0c4a6e', orb: '#0369a1', orbInk: '#ffffff' },
+  metal:     { label: 'Metal',     symbol: '⚙',  weakness: 'fire',      retreat: 2, bodyA: '#dce3ea', bodyB: '#9aa7b4', ink: '#10171f', artA: '#94a3b8', artB: '#1e293b', orb: '#475569', orbInk: '#ffffff' },
+  psychic:   { label: 'Psychic',   symbol: '✦',  weakness: 'darkness',  retreat: 1, bodyA: '#e4b2ec', bodyB: '#b574c9', ink: '#1c0722', artA: '#a855f7', artB: '#3b0764', orb: '#7e22ce', orbInk: '#ffffff' },
+  fighting:  { label: 'Fighting',  symbol: '★',  weakness: 'psychic',   retreat: 2, bodyA: '#f0bc74', bodyB: '#d17c38', ink: '#1c0c02', artA: '#d97706', artB: '#5c240a', orb: '#b45309', orbInk: '#ffffff' },
+  darkness:  { label: 'Darkness',  symbol: '☾',  weakness: 'grass',     retreat: 1, bodyA: '#4e6177', bodyB: '#222f3f', ink: '#f8fafc', artA: '#334155', artB: '#0f172a', orb: '#1e293b', orbInk: '#f8fafc' },
+  dragon:    { label: 'Dragon',    symbol: '❖',  weakness: 'dragon',    retreat: 2, bodyA: '#e6c87e', bodyB: '#b59442', ink: '#1c1403', artA: '#ca8a04', artB: '#3f340e', orb: '#854d0e', orbInk: '#fef9c3' },
+  grass:     { label: 'Grass',     symbol: '♣',  weakness: 'fire',      retreat: 1, bodyA: '#b8ea6f', bodyB: '#74bf39', ink: '#102106', artA: '#4cb848', artB: '#165b28', orb: '#15803d', orbInk: '#ffffff' },
+  colorless: { label: 'Colorless', symbol: '◈',  weakness: 'fighting',  retreat: 1, bodyA: '#f8fafd', bodyB: '#cfd7e3', ink: '#141a26', artA: '#94a3b8', artB: '#334155', orb: '#cbd5e1', orbInk: '#141a26' },
 };
 
 export const SHARED_PALETTE_PAYLOAD = {

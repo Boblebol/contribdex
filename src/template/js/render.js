@@ -1,3 +1,17 @@
+  function getContributorBio(contributor) {
+    if (contributor.bio && String(contributor.bio).trim()) {
+      return String(contributor.bio).trim();
+    }
+    var repoName = (state.repo && state.repo.fullName) ? state.repo.fullName : 'this repository';
+    return 'Contributor on ' + repoName + '.';
+  }
+
+  function getEvolutionLabel(contributor, card) {
+    if (card.evolvesFrom) return 'Evolves from ' + card.evolvesFrom;
+    if (card.stage > 0) return 'Evolves from ' + (contributor.name || contributor.login);
+    return '';
+  }
+
   function buildCardElement(contributor, card, opts) {
     var options = opts || {};
     var cardEl = el('article', 'pkmn-card' + (options.foreground ? ' is-foreground' : ''));
@@ -12,6 +26,7 @@
 
     var inner = el('div', 'card-inner');
 
+    // 1. Official Top Header: [STAGE] Name | HP + Energy Orb
     var head = el('div', 'card-head');
     var titleGroup = el('div', 'card-title-group');
     titleGroup.appendChild(el('span', 'stage-pill', RARITY_STAGE[card.rarity] || 'BASIC'));
@@ -25,6 +40,13 @@
     head.appendChild(hpGroup);
     inner.appendChild(head);
 
+    // 2. Official Evolution Line (for evolved cards)
+    var evoText = getEvolutionLabel(contributor, card);
+    if (evoText) {
+      inner.appendChild(el('div', 'card-evolves', evoText));
+    }
+
+    // 3. Framed Artwork Window
     var artFrame = el('div', 'card-art-frame');
     var art = el('div', 'card-art');
     var fallback = el('div', 'avatar-fallback', (contributor.login || '?').slice(0, 2).toUpperCase());
@@ -45,12 +67,14 @@
     artFrame.appendChild(art);
     inner.appendChild(artFrame);
 
+    // 4. Official Pokédex Metallic Info Strip
     var serialStr = 'NO.' + String(card.serial).padStart(3, '0');
     var typeName = ELEMENT_LABEL[card.type] || 'Colorless';
     inner.appendChild(
       el('div', 'card-caption-bar', serialStr + ' · ' + typeName + ' · ' + card.scoreAtUnlock + ' pts')
     );
 
+    // 5. Classic Simple Pokémon Attacks
     var attacks = el('div', 'card-attacks');
     (card.attacks || []).forEach(function (atk) {
       var row = el('div', 'attack-row');
@@ -63,7 +87,9 @@
 
       var info = el('div', 'attack-info');
       info.appendChild(el('div', 'attack-title', atk.name));
-      info.appendChild(el('div', 'attack-meta', atk.metric));
+      if (atk.metric && String(atk.metric).trim()) {
+        info.appendChild(el('div', 'attack-meta', atk.metric));
+      }
       row.appendChild(info);
 
       row.appendChild(el('span', 'attack-dmg', atk.damage));
@@ -71,8 +97,37 @@
     });
     inner.appendChild(attacks);
 
+    // 6. Official Weakness / Retreat Strip
+    var wrBar = el('div', 'card-wr-bar');
+    var weakType = ELEMENT_WEAKNESS[card.type] || 'fighting';
+    var weakColors = ELEMENT_COLORS[weakType] || ELEMENT_COLORS.colorless;
+    var weakItem = el('span', 'wr-item');
+    weakItem.appendChild(el('span', '', 'Weakness'));
+    var weakOrb = el('span', 'wr-orb', ELEMENT_SYMBOL[weakType] || '◈');
+    weakOrb.style.background = weakColors.orb;
+    weakOrb.style.color = weakColors.orbInk || '#ffffff';
+    weakItem.appendChild(weakOrb);
+    weakItem.appendChild(el('span', '', '×2'));
+    wrBar.appendChild(weakItem);
+
+    var retreatItem = el('span', 'wr-item');
+    retreatItem.appendChild(el('span', '', 'Retreat'));
+    var retreatCount = Math.max(1, Math.min(3, Number(ELEMENT_RETREAT[card.type]) || 1));
+    for (var r = 0; r < retreatCount; r++) {
+      var retOrb = el('span', 'wr-orb', '◈');
+      retOrb.style.background = '#e2e8f0';
+      retOrb.style.color = '#1e293b';
+      retreatItem.appendChild(retOrb);
+    }
+    wrBar.appendChild(retreatItem);
+    inner.appendChild(wrBar);
+
+    // 7. Official Pokédex Flavor Box (User Description / Bio)
+    inner.appendChild(el('div', 'card-bio-box', getContributorBio(contributor)));
+
+    // 8. Official Micro-Footer (Serial · Rarity + Pips)
     var foot = el('div', 'card-foot');
-    foot.appendChild(el('span', '', '#' + String(card.serial).padStart(3, '0') + ' · ' + (card.releaseTag || 'main')));
+    foot.appendChild(el('span', '', '#' + String(card.serial).padStart(3, '0') + ' · ' + (RARITY_LABEL[card.rarity] || card.rarity.toUpperCase())));
     foot.appendChild(el('span', 'rarity-pips', RARITY_PIPS[card.rarity] || '◆'));
     inner.appendChild(foot);
 
@@ -95,8 +150,10 @@
     var serial = '#' + String(card.serial).padStart(3, '0');
     var stage = RARITY_STAGE[card.rarity] || 'BASIC';
     var sym = ELEMENT_SYMBOL[card.type] || '◈';
-    var atk1 = (card.attacks && card.attacks[0]) || { name: 'Commit', metric: '', damage: 10 };
-    var atk2 = (card.attacks && card.attacks[1]) || { name: 'Merge', metric: '', damage: 20 };
+    var evo = escapeXml(getEvolutionLabel(contributor, card).slice(0, 38));
+    var bio = escapeXml(getContributorBio(contributor).slice(0, 56));
+    var atk1 = (card.attacks && card.attacks[0]) || { name: 'Tackle', metric: '', damage: 20 };
+    var atk2 = (card.attacks && card.attacks[1]) || { name: 'Body Slam', metric: '', damage: 50 };
 
     return [
       '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448">',
@@ -105,26 +162,27 @@
       '  </defs>',
       '  <rect x="4" y="4" width="312" height="440" rx="18" fill="' + border + '"/>',
       '  <rect x="14" y="14" width="292" height="420" rx="12" fill="url(#bg)"/>',
-      '  <rect x="24" y="24" width="54" height="18" rx="9" fill="#ffffff" fill-opacity="0.9"/>',
-      '  <text x="51" y="36.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="10" font-weight="900">' + stage + '</text>',
-      '  <text x="86" y="39" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="17" font-weight="900">' + name + '</text>',
-      '  <text x="268" y="39" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="900">HP ' + card.hp + '</text>',
+      '  <rect x="24" y="24" width="56" height="18" rx="9" fill="#ffffff" fill-opacity="0.9"/>',
+      '  <text x="52" y="36.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">' + stage + '</text>',
+      '  <text x="86" y="39" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="16" font-weight="900">' + name + '</text>',
+      '  <text x="268" y="39" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="14" font-weight="900">HP ' + card.hp + '</text>',
       '  <circle cx="284" cy="34" r="10" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="1.5"/>',
-      '  <text x="284" y="38" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11" font-weight="900">' + sym + '</text>',
-      '  <rect x="24" y="54" width="272" height="162" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
-      '  <circle cx="160" cy="135" r="46" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
-      '  <text x="160" y="147" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="30" font-weight="900">' + initials + '</text>',
-      '  <text x="26" y="260" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
-      '  <text x="26" y="278" fill="' + ink + '" fill-opacity="0.72" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk1.metric) + '</text>',
-      '  <text x="294" y="266" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
-      '  <line x1="26" y1="296" x2="294" y2="296" stroke="' + ink + '" stroke-opacity="0.2"/>',
-      '  <text x="26" y="326" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
-      '  <text x="26" y="344" fill="' + ink + '" fill-opacity="0.72" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk2.metric) + '</text>',
-      '  <text x="294" y="332" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
+      '  <text x="284" y="38" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="11" font-weight="900">' + sym + '</text>',
+      evo ? '  <text x="26" y="53" fill="' + ink + '" fill-opacity="0.78" font-family="system-ui,sans-serif" font-size="9.5" font-style="italic" font-weight="700">' + evo + '</text>' : '',
+      '  <rect x="24" y="60" width="272" height="150" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
+      '  <circle cx="160" cy="135" r="44" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
+      '  <text x="160" y="146" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="28" font-weight="900">' + initials + '</text>',
+      '  <text x="26" y="254" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
+      '  <text x="294" y="256" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
+      '  <line x1="26" y1="274" x2="294" y2="274" stroke="' + ink + '" stroke-opacity="0.2"/>',
+      '  <text x="26" y="304" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
+      '  <text x="294" y="306" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
+      '  <rect x="24" y="346" width="272" height="44" rx="6" fill="' + (isFullArt ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.45)') + '" stroke="' + ink + '" stroke-opacity="0.2"/>',
+      '  <text x="34" y="372" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="10.5" font-style="italic">' + bio + '</text>',
       '  <text x="26" y="418" fill="' + ink + '" fill-opacity="0.75" font-family="system-ui,sans-serif" font-size="11" font-weight="700">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
       '  <text x="294" y="418" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="12" font-weight="800">' + (RARITY_PIPS[card.rarity] || '◆') + '</text>',
       '</svg>',
-    ].join('\n');
+    ].filter(Boolean).join('\n');
   }
 
   function openModal(index, slideDir) {
@@ -185,7 +243,7 @@
     titleGroup.appendChild(el('div', 'back-name', contributor.name || contributor.login));
     titleGroup.appendChild(el('div', 'back-handle', '@' + contributor.login + ' · ' + (ELEMENT_LABEL[card.type] || card.type)));
     header.appendChild(titleGroup);
-    header.appendChild(el('span', 'back-tier-pill', (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + card.scoreSnapshot + ' pts'));
+    header.appendChild(el('span', 'back-tier-pill', (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + card.scoreAtUnlock + ' pts'));
     back.appendChild(header);
 
     var stats = card.statsSnapshot || {};
@@ -219,7 +277,7 @@
 
     var unlockedDate = card.unlockedAt ? String(card.unlockedAt).slice(0, 10) : '—';
     var footer = el('div', 'back-footer');
-    footer.appendChild(el('span', '', 'NO.' + String(card.serial).padStart(3, '0') + ' · ' + (card.primaryLanguage || 'Code')));
+    footer.appendChild(el('span', '', 'NO.' + String(card.serial).padStart(3, '0') + ' · ' + (ELEMENT_LABEL[card.type] || card.type)));
     footer.appendChild(el('span', '', 'Unlocked ' + unlockedDate));
     back.appendChild(footer);
 
@@ -234,7 +292,8 @@
     lineageStrip.textContent = '';
     modalTitle.textContent = (contributor.name || contributor.login) + ' · #' + String(card.serial).padStart(3, '0');
     if (modalSubtitle) {
-      modalSubtitle.textContent = (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + contributor.currentScore + ' pts · ' + contributor.cards.length + ' card(s)';
+      var evo = getEvolutionLabel(contributor, card);
+      modalSubtitle.textContent = (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + (evo ? ' · ' + evo : '') + ' · ' + contributor.currentScore + ' pts';
     }
 
     updateHash({ card: contributor.login, serial: card.serial });
@@ -275,8 +334,9 @@
       profileLink.hidden = true;
     }
 
-    contributor.cards.forEach(function (c) {
-      var btn = el('button', 'lineage-btn', '#' + String(c.serial).padStart(3, '0') + ' ' + (RARITY_STAGE[c.rarity] || c.rarity.toUpperCase()));
+    contributor.cards.forEach(function (c, idx) {
+      var prefix = idx > 0 ? '→ ' : '';
+      var btn = el('button', 'lineage-btn', prefix + '#' + String(c.serial).padStart(3, '0') + ' ' + (RARITY_STAGE[c.rarity] || c.rarity.toUpperCase()));
       btn.type = 'button';
       if (c.serial === card.serial) btn.setAttribute('aria-current', 'true');
       btn.addEventListener('click', function () {
@@ -287,67 +347,29 @@
     });
   }
 
-  function syncTabsAndSwitch() {
-    if (toggleModeBtn) {
-      toggleModeBtn.setAttribute('aria-pressed', String(showAllCards));
-    }
-    if (rarityDrawer) {
-      rarityDrawer.setAttribute('data-open', String(rarityOpen));
-    }
-    if (tabBinders && tabAll) {
-      var activeIdx = rarityOpen ? 2 : showAllCards ? 1 : 0;
-      var tabs = [tabBinders, tabAll, tabRarity].filter(Boolean);
-      tabs.forEach(function (t, i) {
-        var selected = i === activeIdx;
-        t.setAttribute('aria-selected', String(selected));
-        t.setAttribute('tabindex', selected ? '0' : '-1');
-      });
-      if (segIndicator) {
-        segIndicator.style.transform = 'translateX(' + (activeIdx * 100) + '%)';
-      }
-    }
-  }
-
-  function sortItems(items) {
-    var mode = SORT_MODES[sortModeIndex].key;
-    return items.slice().sort(function (a, b) {
-      if (mode === 'serial') return a.card.serial - b.card.serial;
-      if (mode === 'rarity') {
-        var diff = (RARITY_RANK[b.card.rarity] || 0) - (RARITY_RANK[a.card.rarity] || 0);
-        return diff !== 0 ? diff : b.contributor.currentScore - a.contributor.currentScore;
-      }
-      if (mode === 'name') {
-        return (a.contributor.name || a.contributor.login).localeCompare(b.contributor.name || b.contributor.login);
-      }
-      return b.contributor.currentScore - a.contributor.currentScore || b.card.serial - a.card.serial;
-    });
-  }
-
   function renderGrid() {
     grid.textContent = '';
     visibleItems = [];
 
-    contributors.forEach(function (c) {
+    var sortedContributors = contributors.slice().sort(function (a, b) {
+      return b.currentScore - a.currentScore;
+    });
+
+    sortedContributors.forEach(function (c) {
       var q = searchQuery.trim().toLowerCase();
       if (q && c.login.toLowerCase().indexOf(q) === -1 && (c.name || '').toLowerCase().indexOf(q) === -1) {
         return;
       }
 
-      var cardsToShow = showAllCards ? c.cards : [c.cards[c.cards.length - 1]];
-      cardsToShow.forEach(function (card) {
+      (c.cards || []).forEach(function (card) {
         if (!card) return;
         if (rarityFilter !== 'all' && card.rarity !== rarityFilter) return;
         visibleItems.push({ contributor: c, card: card });
       });
     });
 
-    visibleItems = sortItems(visibleItems);
-    if (cardCountEl) {
-      cardCountEl.textContent = String(visibleItems.length);
-    }
-
     if (visibleItems.length === 0) {
-      grid.appendChild(el('div', 'empty-state', 'No cards match this filter. Try clearing the search or selecting All rarities.'));
+      grid.appendChild(el('div', 'empty-state', 'No cards match this filter.'));
       return;
     }
 
@@ -366,9 +388,6 @@
         }
       });
       frameWrap.appendChild(cardEl);
-
-      var countValue = showAllCards ? 1 : item.contributor.cards.length;
-      frameWrap.appendChild(el('span', 'card-count-tab', String(countValue)));
       slot.appendChild(frameWrap);
 
       var label = '@' + item.contributor.login;
@@ -391,7 +410,6 @@
 
   function setRarityFilter(value) {
     rarityFilter = value || 'all';
-    if (raritySelect) raritySelect.value = rarityFilter;
     document.querySelectorAll('.rarity-chip').forEach(function (chip) {
       chip.setAttribute('aria-pressed', String(chip.getAttribute('data-rarity') === rarityFilter));
     });
@@ -415,68 +433,21 @@
     if (targetLogin) {
       var targetSerial = sp.get('serial') ? Number(sp.get('serial')) : null;
       var foundIdx = visibleItems.findIndex(function (it) {
-        return it.contributor.login.toLowerCase() === targetLogin.toLowerCase();
+        if (it.contributor.login.toLowerCase() !== targetLogin.toLowerCase()) return false;
+        return targetSerial ? it.card.serial === targetSerial : true;
       });
+      if (foundIdx === -1) {
+        foundIdx = visibleItems.findIndex(function (it) {
+          return it.contributor.login.toLowerCase() === targetLogin.toLowerCase();
+        });
+      }
       if (foundIdx !== -1) {
         openModal(foundIdx);
-        if (targetSerial) {
-          var exact = visibleItems[foundIdx].contributor.cards.find(function (c) { return c.serial === targetSerial; });
-          if (exact) renderModalCard(visibleItems[foundIdx].contributor, exact);
-        }
       }
     }
   }
 
-  // --- Controls Wiring ---
-  var segTabs = [tabBinders, tabAll, tabRarity].filter(Boolean);
-  segTabs.forEach(function (tab, i) {
-    tab.addEventListener('keydown', function (e) {
-      var nextIdx = -1;
-      if (e.key === 'ArrowRight') nextIdx = (i + 1) % segTabs.length;
-      else if (e.key === 'ArrowLeft') nextIdx = (i - 1 + segTabs.length) % segTabs.length;
-      else if (e.key === 'Home') nextIdx = 0;
-      else if (e.key === 'End') nextIdx = segTabs.length - 1;
-      if (nextIdx !== -1) {
-        e.preventDefault();
-        segTabs[nextIdx].focus();
-        segTabs[nextIdx].click();
-      }
-    });
-  });
-
-  if (tabBinders) {
-    tabBinders.addEventListener('click', function () {
-      showAllCards = false;
-      rarityOpen = false;
-      syncTabsAndSwitch();
-      renderGrid();
-    });
-  }
-
-  if (tabAll) {
-    tabAll.addEventListener('click', function () {
-      showAllCards = true;
-      rarityOpen = false;
-      syncTabsAndSwitch();
-      renderGrid();
-    });
-  }
-
-  if (tabRarity) {
-    tabRarity.addEventListener('click', function () {
-      rarityOpen = !rarityOpen;
-      syncTabsAndSwitch();
-    });
-  }
-
-  if (toggleModeBtn) {
-    toggleModeBtn.addEventListener('click', function () {
-      showAllCards = !showAllCards;
-      syncTabsAndSwitch();
-      renderGrid();
-    });
-  }
-
+  // --- Controls Wiring (Name Search + Rarity Pills) ---
   if (searchInput) {
     searchInput.addEventListener('input', function (e) {
       searchQuery = e.target.value || '';
@@ -494,25 +465,11 @@
     });
   }
 
-  if (raritySelect) {
-    raritySelect.addEventListener('change', function (e) {
-      setRarityFilter(e.target.value || 'all');
-    });
-  }
-
   document.querySelectorAll('.rarity-chip').forEach(function (chip) {
     chip.addEventListener('click', function () {
       setRarityFilter(chip.getAttribute('data-rarity') || 'all');
     });
   });
-
-  if (sortFab && sortLabel) {
-    sortFab.addEventListener('click', function () {
-      sortModeIndex = (sortModeIndex + 1) % SORT_MODES.length;
-      sortLabel.textContent = SORT_MODES[sortModeIndex].label;
-      renderGrid();
-    });
-  }
 
   if (helpBtn && helpModal) {
     helpBtn.addEventListener('click', function () {
@@ -585,7 +542,7 @@
     });
   }
 
-  // Keyboard shortcuts: Cmd+K / Ctrl+K / "/" for search; Esc clears search; "?" opens help; Arrows in grid & modal; F flips card
+  // Keyboard shortcuts: Cmd+K / "/" for search; Esc clears search; "?" opens help; Arrows in grid & modal; F flips card
   document.addEventListener('keydown', function (e) {
     var activeEl = document.activeElement;
     var isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.isContentEditable);
@@ -599,15 +556,7 @@
       return;
     }
 
-    if (e.key === 'Escape' && activeEl === searchInput && searchInput.value) {
-      e.preventDefault();
-      searchInput.value = '';
-      searchQuery = '';
-      renderGrid();
-      return;
-    }
-
-    if (e.key === '/' && !isTyping && !modal.open && !(helpModal && helpModal.open)) {
+    if (!modal.open && !isTyping && e.key === '/') {
       if (searchInput) {
         e.preventDefault();
         searchInput.focus();
@@ -615,62 +564,73 @@
       return;
     }
 
-    if (e.key === '?' && !isTyping && !modal.open && helpModal && !helpModal.open) {
+    if (!modal.open && !isTyping && e.key === '?' && helpModal && !helpModal.open) {
       e.preventDefault();
-      if (typeof helpModal.showModal === 'function') {
-        helpModal.removeAttribute('data-closing');
-        helpModal.showModal();
-      }
+      helpModal.removeAttribute('data-closing');
+      if (typeof helpModal.showModal === 'function') helpModal.showModal();
       return;
     }
 
-    if (!modal.open && !(helpModal && helpModal.open) && !isTyping) {
-      if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && activeEl && activeEl.classList && activeEl.classList.contains('pkmn-card') && grid) {
-        var cards = Array.prototype.slice.call(grid.querySelectorAll('.pkmn-card'));
-        var idx = cards.indexOf(activeEl);
-        if (idx >= 0 && cards.length > 1) {
-          e.preventDefault();
-          var nextIdx = e.key === 'ArrowRight' ? (idx + 1) % cards.length : (idx - 1 + cards.length) % cards.length;
-          cards[nextIdx].focus();
-        }
+    if (!modal.open && !isTyping && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('.pkmn-card'));
+      var focusedIdx = cards.indexOf(activeEl);
+      if (focusedIdx !== -1 && cards.length > 1) {
+        e.preventDefault();
+        var nextCardIdx = e.key === 'ArrowRight'
+          ? (focusedIdx + 1) % cards.length
+          : (focusedIdx - 1 + cards.length) % cards.length;
+        cards[nextCardIdx].focus();
       }
       return;
     }
 
     if (!modal.open) return;
-    if (e.key === 'ArrowLeft' && visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length, -1);
-    if (e.key === 'ArrowRight' && visibleItems.length) openModal((activeIndex + 1) % visibleItems.length, 1);
-    if (e.key.toLowerCase() === 'f' && activeFlipInner) {
+    if (e.key === 'ArrowLeft' && visibleItems.length) {
       e.preventDefault();
-      setModalCardFlipped(!activeFlipInner.classList.contains('is-flipped'));
+      openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length, -1);
+    } else if (e.key === 'ArrowRight' && visibleItems.length) {
+      e.preventDefault();
+      openModal((activeIndex + 1) % visibleItems.length, 1);
+    } else if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      if (activeFlipInner) {
+        setModalCardFlipped(!activeFlipInner.classList.contains('is-flipped'));
+      }
     }
   });
 
-  if (window.DeviceOrientationEvent) {
+  // Mobile gyro support on iOS/Android
+  if (gyroBtn && typeof DeviceOrientationEvent !== 'undefined') {
     gyroBtn.hidden = false;
     gyroBtn.addEventListener('click', function () {
-      var req = window.DeviceOrientationEvent.requestPermission;
-      var startGyro = function () {
+      var attach = function () {
         window.addEventListener('deviceorientation', function (ev) {
-          var card = modalStage.querySelector('.pkmn-card');
-          if (!card || ev.gamma === null || ev.beta === null) return;
-          var nx = Math.max(0, Math.min(1, 0.5 + ev.gamma / 50));
-          var ny = Math.max(0, Math.min(1, 0.5 + (ev.beta - 45) / 50));
-          card.classList.add('is-active', 'is-interacting');
-          applyHoloCoords(card, nx, ny, 22);
+          var activeCardEl = modalStage.querySelector('.pkmn-card');
+          if (!activeCardEl || !modal.open) return;
+          var rx = Math.max(-24, Math.min(24, ((ev.beta || 0) - 45) * 0.6));
+          var ry = Math.max(-24, Math.min(24, (ev.gamma || 0) * 0.6));
+          var px = Math.max(0, Math.min(100, 50 + ry * 2));
+          var py = Math.max(0, Math.min(100, 50 - rx * 2));
+          activeCardEl.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+          activeCardEl.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+          activeCardEl.style.setProperty('--mx', px.toFixed(1) + '%');
+          activeCardEl.style.setProperty('--my', py.toFixed(1) + '%');
+          activeCardEl.style.setProperty('--posx', px.toFixed(1) + '%');
+          activeCardEl.style.setProperty('--posy', py.toFixed(1) + '%');
+          activeCardEl.style.setProperty('--o', '1');
         });
+        gyroBtn.textContent = 'Gyro On';
         gyroBtn.disabled = true;
-        showToast('Gyroscope enabled');
       };
-      if (typeof req === 'function') {
-        req().then(function (res) { if (res === 'granted') startGyro(); }).catch(function () {});
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (res) {
+          if (res === 'granted') attach();
+        }).catch(function () {});
       } else {
-        startGyro();
+        attach();
       }
     });
   }
 
-  syncTabsAndSwitch();
   renderGrid();
   applyHashRoute();
-  window.addEventListener('hashchange', applyHashRoute);

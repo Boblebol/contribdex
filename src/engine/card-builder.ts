@@ -1,4 +1,12 @@
-import { Card, CardAttack, ElementType, Rarity, StatsSnapshot } from '../types.js';
+import {
+  AttackDefinition,
+  Card,
+  CardAttack,
+  ContribDexConfig,
+  ElementType,
+  Rarity,
+  StatsSnapshot,
+} from '../types.js';
 import { rarityStage } from './score.js';
 
 export const CLASSIC_TYPES: readonly ElementType[] = [
@@ -38,130 +46,111 @@ const LANGUAGE_TO_ELEMENT: Record<string, ElementType> = {
   scala: 'dragon',
 };
 
-interface AttackTemplate {
-  name: string;
-  effect: string;
-}
-
-const CLASSIC_ATTACKS: Record<ElementType, { fast: readonly AttackTemplate[]; heavy: readonly AttackTemplate[] }> = {
+/**
+ * Simple, iconic real Pokémon TCG moves for every official type.
+ */
+export const CLASSIC_ATTACKS: Record<
+  ElementType,
+  { fast: readonly AttackDefinition[]; heavy: readonly AttackDefinition[] }
+> = {
   grass: {
     fast: [
-      { name: 'Vine Whip', effect: 'Quick lash.' },
-      { name: 'Razor Leaf', effect: 'High crit chance.' },
-      { name: 'Bullet Seed', effect: 'Flip 2 coins: 20× heads.' },
+      { name: 'Vine Whip', effect: '' },
+      { name: 'Razor Leaf', effect: '' },
     ],
     heavy: [
-      { name: 'Solar Beam', effect: 'Pure sunlight burst.' },
-      { name: 'Leaf Storm', effect: 'Heal 20 damage.' },
-      { name: 'Giga Drain', effect: 'Restores 20 HP.' },
+      { name: 'Solar Beam', effect: '' },
+      { name: 'Giga Drain', effect: 'Heal 20 HP.' },
     ],
   },
   fire: {
     fast: [
-      { name: 'Ember', effect: 'Discard 1 Fire Energy.' },
-      { name: 'Flame Charge', effect: 'Powers up next turn.' },
-      { name: 'Fire Fang', effect: 'May Burn the target.' },
+      { name: 'Ember', effect: '' },
+      { name: 'Fire Fang', effect: '' },
     ],
     heavy: [
-      { name: 'Flamethrower', effect: 'Scorches the bench.' },
-      { name: 'Fire Spin', effect: 'Intense vortex blast.' },
-      { name: 'Inferno', effect: 'Opponent is now Burned.' },
+      { name: 'Flamethrower', effect: '' },
+      { name: 'Fire Blast', effect: '' },
     ],
   },
   water: {
     fast: [
-      { name: 'Water Gun', effect: 'Steady hydro jet.' },
-      { name: 'Bubble Beam', effect: 'Flip a coin for +20.' },
-      { name: 'Aqua Jet', effect: 'Strikes first.' },
+      { name: 'Water Gun', effect: '' },
+      { name: 'Bubble', effect: '' },
     ],
     heavy: [
-      { name: 'Surf', effect: 'Crashes across the field.' },
-      { name: 'Hydro Pump', effect: '+20 per extra Energy.' },
-      { name: 'Aqua Tail', effect: 'Heavy tidal sweep.' },
+      { name: 'Surf', effect: '' },
+      { name: 'Hydro Pump', effect: '' },
     ],
   },
   lightning: {
     fast: [
-      { name: 'Thunder Shock', effect: 'Flip a coin: Paralyze.' },
-      { name: 'Spark', effect: '10 damage to bench.' },
-      { name: 'Electro Ball', effect: 'Charged bolt.' },
+      { name: 'Thunder Shock', effect: '' },
+      { name: 'Spark', effect: '' },
     ],
     heavy: [
-      { name: 'Thunderbolt', effect: 'High-voltage strike.' },
-      { name: 'Volt Tackle', effect: 'All-out electric dash.' },
-      { name: 'Wild Charge', effect: 'Crackling surge.' },
+      { name: 'Thunderbolt', effect: '' },
+      { name: 'Thunder', effect: '' },
     ],
   },
   psychic: {
     fast: [
-      { name: 'Confusion', effect: 'May Confuse target.' },
-      { name: 'Psybeam', effect: 'Hypnotic ray.' },
-      { name: 'Zen Headbutt', effect: 'Focused mind strike.' },
+      { name: 'Confusion', effect: '' },
+      { name: 'Psybeam', effect: '' },
     ],
     heavy: [
-      { name: 'Psychic', effect: '+20 per opponent Energy.' },
-      { name: 'Shadow Ball', effect: 'Ignores Resistance.' },
-      { name: 'Future Sight', effect: 'Draw 2 cards.' },
+      { name: 'Psychic', effect: '' },
+      { name: 'Shadow Ball', effect: '' },
     ],
   },
   fighting: {
     fast: [
-      { name: 'Karate Chop', effect: 'Clean martial strike.' },
-      { name: 'Low Kick', effect: 'Sweeps the target.' },
-      { name: 'Mach Punch', effect: 'Blinding speed.' },
+      { name: 'Karate Chop', effect: '' },
+      { name: 'Low Kick', effect: '' },
     ],
     heavy: [
-      { name: 'Brick Break', effect: 'Ignores shields.' },
-      { name: 'Close Combat', effect: 'All-out brawl.' },
-      { name: 'Seismic Toss', effect: 'Earth-shaking throw.' },
+      { name: 'Seismic Toss', effect: '' },
+      { name: 'Brick Break', effect: '' },
     ],
   },
   darkness: {
     fast: [
-      { name: 'Bite', effect: 'Sharp ambush.' },
-      { name: 'Feint Attack', effect: 'Never misses.' },
-      { name: 'Pursuit', effect: 'Catches retreating foes.' },
+      { name: 'Bite', effect: '' },
+      { name: 'Pursuit', effect: '' },
     ],
     heavy: [
-      { name: 'Dark Pulse', effect: 'Shadow shockwave.' },
-      { name: 'Night Slash', effect: 'Critical shadow cut.' },
-      { name: 'Crunch', effect: 'Discard 1 opponent Energy.' },
+      { name: 'Crunch', effect: '' },
+      { name: 'Dark Pulse', effect: '' },
     ],
   },
   metal: {
     fast: [
-      { name: 'Metal Claw', effect: 'Hardens defense.' },
-      { name: 'Bullet Punch', effect: 'Flip a coin: +20.' },
-      { name: 'Steel Wing', effect: '-20 damage next turn.' },
+      { name: 'Metal Claw', effect: '' },
+      { name: 'Steel Wing', effect: '' },
     ],
     heavy: [
-      { name: 'Flash Cannon', effect: 'Blinding steel beam.' },
-      { name: 'Iron Tail', effect: 'Heavy metallic slam.' },
-      { name: 'Meteor Mash', effect: 'Starlight impact.' },
+      { name: 'Iron Tail', effect: '' },
+      { name: 'Flash Cannon', effect: '' },
     ],
   },
   dragon: {
     fast: [
-      { name: 'Twister', effect: 'Swirling gale.' },
-      { name: 'Dragon Breath', effect: 'Ancient flame.' },
-      { name: 'Dragon Tail', effect: 'Forces a switch.' },
+      { name: 'Twister', effect: '' },
+      { name: 'Dragon Breath', effect: '' },
     ],
     heavy: [
-      { name: 'Dragon Claw', effect: 'Rending slash.' },
-      { name: 'Outrage', effect: '+10 per damage counter.' },
-      { name: 'Draco Meteor', effect: 'Celestial barrage.' },
+      { name: 'Dragon Claw', effect: '' },
+      { name: 'Outrage', effect: '' },
     ],
   },
   colorless: {
     fast: [
-      { name: 'Tackle', effect: 'Classic charge.' },
-      { name: 'Quick Attack', effect: 'Flip a coin: +20.' },
-      { name: 'Slash', effect: 'Clean strike.' },
+      { name: 'Tackle', effect: '' },
+      { name: 'Quick Attack', effect: '' },
     ],
     heavy: [
-      { name: 'Body Slam', effect: 'May Paralyze target.' },
-      { name: 'Hyper Beam', effect: 'Discard 1 opponent Energy.' },
-      { name: 'Giga Impact', effect: 'Massive collision.' },
+      { name: 'Body Slam', effect: '' },
+      { name: 'Hyper Beam', effect: '' },
     ],
   },
 };
@@ -180,13 +169,29 @@ function roundToTen(value: number, min: number, max: number): number {
   return Math.round(clamped / 10) * 10;
 }
 
-export function resolveElementType(primaryLanguage: string | null, seed?: string): ElementType {
-  if (seed && seed.trim()) {
-    const idx = hashSeed(seed.trim().toLowerCase()) % CLASSIC_TYPES.length;
+export function resolveElementType(
+  primaryLanguage: string | null,
+  seed?: string,
+  config?: ContribDexConfig | null,
+): ElementType {
+  const normalizedSeed = seed?.trim().toLowerCase();
+  if (normalizedSeed && config?.types?.[normalizedSeed]) {
+    return config.types[normalizedSeed];
+  }
+  if (primaryLanguage) {
+    const langKey = primaryLanguage.trim().toLowerCase();
+    if (config?.languageTypes?.[langKey]) {
+      return config.languageTypes[langKey];
+    }
+    if (!normalizedSeed && LANGUAGE_TO_ELEMENT[langKey]) {
+      return LANGUAGE_TO_ELEMENT[langKey];
+    }
+  }
+  if (normalizedSeed) {
+    const idx = hashSeed(normalizedSeed) % CLASSIC_TYPES.length;
     return CLASSIC_TYPES[idx];
   }
-  if (!primaryLanguage) return 'colorless';
-  return LANGUAGE_TO_ELEMENT[primaryLanguage.toLowerCase()] ?? 'colorless';
+  return config?.defaultType ?? 'colorless';
 }
 
 export function computeHp(score: number, rarity: Rarity): number {
@@ -199,13 +204,18 @@ export function buildAttacks(
   type: ElementType = 'colorless',
   rarity: Rarity = 'common',
   seed = '',
+  config?: ContribDexConfig | null,
 ): [CardAttack, CardAttack] {
-  const pool = CLASSIC_ATTACKS[type] ?? CLASSIC_ATTACKS.colorless;
+  const basePool = CLASSIC_ATTACKS[type] ?? CLASSIC_ATTACKS.colorless;
+  const customPool = config?.attacks?.[type];
+  const fastPool = customPool?.fast && customPool.fast.length > 0 ? customPool.fast : basePool.fast;
+  const heavyPool = customPool?.heavy && customPool.heavy.length > 0 ? customPool.heavy : basePool.heavy;
+
   const stage = rarityStage(rarity);
   const h = hashSeed(`${seed}:${type}:${stage}`);
 
-  const fastTpl = pool.fast[h % pool.fast.length];
-  const heavyTpl = pool.heavy[(h >>> 3) % pool.heavy.length];
+  const fastTpl = fastPool[h % fastPool.length];
+  const heavyTpl = heavyPool[(h >>> 3) % heavyPool.length];
 
   const fastDamage = roundToTen(20 + stage * 10 + Math.min(40, stats.commits * 2), 10, 90);
   const heavyRaw =
@@ -219,14 +229,14 @@ export function buildAttacks(
     name: fastTpl.name,
     cost: fastDamage >= 50 ? 2 : 1,
     damage: fastDamage,
-    metric: fastTpl.effect,
+    metric: fastTpl.effect ?? '',
   };
 
   const attack2: CardAttack = {
     name: heavyTpl.name,
     cost: heavyDamage >= 130 ? 3 : 2,
     damage: heavyDamage,
-    metric: heavyTpl.effect,
+    metric: heavyTpl.effect ?? '',
   };
 
   return [attack1, attack2];
@@ -241,16 +251,25 @@ export function buildCard(params: {
   unlockedAt: string;
   releaseTag: string | null;
   seed?: string;
+  evolvesFrom?: string | null;
+  config?: ContribDexConfig | null;
 }): Card {
-  const type = resolveElementType(params.primaryLanguage, params.seed);
+  const type = resolveElementType(params.primaryLanguage, params.seed, params.config);
   return {
     serial: params.serial,
     rarity: params.rarity,
     stage: rarityStage(params.rarity),
+    evolvesFrom: params.evolvesFrom ?? null,
     hp: computeHp(params.score, params.rarity),
     type,
     scoreAtUnlock: params.score,
-    attacks: buildAttacks(params.stats, type, params.rarity, params.seed ?? String(params.serial)),
+    attacks: buildAttacks(
+      params.stats,
+      type,
+      params.rarity,
+      params.seed ?? String(params.serial),
+      params.config,
+    ),
     statsSnapshot: { ...params.stats },
     unlockedAt: params.unlockedAt,
     releaseTag: params.releaseTag,

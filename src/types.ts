@@ -41,6 +41,7 @@ export interface Card {
   serial: number;
   rarity: Rarity;
   stage: number;
+  evolvesFrom?: string | null;
   hp: number;
   type: ElementType;
   scoreAtUnlock: number;
@@ -54,6 +55,7 @@ export interface ContributorEntry {
   id: string;
   login: string;
   name: string;
+  bio?: string | null;
   avatarUrl: string | null;
   profileUrl: string | null;
   currentScore: number;
@@ -83,6 +85,7 @@ export interface RawContributor {
   id: string;
   login: string;
   name: string;
+  bio?: string | null;
   avatarUrl: string | null;
   profileUrl: string | null;
   commits: number;
@@ -91,4 +94,24 @@ export interface RawContributor {
   additions: number;
   deletions: number;
   isBot?: boolean;
+}
+
+export interface AttackDefinition {
+  name: string;
+  effect?: string;
+}
+
+export interface ContribDexConfig {
+  /** Fallback Pokémon type when no contributor or language mapping matches. */
+  defaultType?: ElementType;
+  /** Per-contributor Pokémon type overrides keyed by login (case-insensitive). */
+  types?: Record<string, ElementType>;
+  /** Language-to-Pokémon-type overrides (e.g. { "typescript": "lightning" }). */
+  languageTypes?: Record<string, ElementType>;
+  /** Optional custom short card descriptions (flavor text) keyed by login (case-insensitive). */
+  descriptions?: Record<string, string>;
+  /** Optional custom attack pools per Pokémon type. */
+  attacks?: Partial<Record<ElementType, { fast?: AttackDefinition[]; heavy?: AttackDefinition[] }>>;
+  /** Optional custom rarity score thresholds. */
+  thresholds?: Partial<RarityThresholds>;
 }

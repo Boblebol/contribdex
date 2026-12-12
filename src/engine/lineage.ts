@@ -1,11 +1,13 @@
 import {
+  ContribDexConfig,
   ContributorEntry,
   PokedexState,
+  Rarity,
   RarityThresholds,
   RawContributor,
   RepoMeta,
 } from '../types.js';
-import { buildCard } from './card-builder.js';
+import { buildCard, resolveElementType } from './card-builder.js';
 import {
   computeScore,
   DEFAULT_THRESHOLDS,
@@ -14,10 +16,25 @@ import {
   resolveRarity,
 } from './score.js';
 
+const RARITY_DISPLAY: Record<Rarity, string> = {
+  common: 'Common',
+  holo: 'Holo',
+  v: 'V',
+  vmax: 'VMAX',
+  gold: 'Gold',
+};
+
 export function sanitizeHttpsUrl(url: string | null | undefined): string | null {
   if (!url || typeof url !== 'string') return null;
   const trimmed = url.trim();
   return trimmed.startsWith('https://') ? trimmed : null;
+}
+
+export function sanitizeBio(bio: string | null | undefined): string | null {
+  if (!bio || typeof bio !== 'string') return null;
+  const cleaned = bio.replace(/\s+/g, ' ').trim();
+  if (!cleaned) return null;
+  return cleaned.length > 120 ? `${cleaned.slice(0, 117)}...` : cleaned;
 }
 
 export interface MergeOptions {
@@ -25,6 +42,7 @@ export interface MergeOptions {
   repo: RepoMeta;
   rawContributors: RawContributor[];
   thresholds?: RarityThresholds;
+  config?: ContribDexConfig | null;
   now?: string;
 }
 
@@ -32,16 +50,22 @@ export interface MergeOptions {
  * Merges incoming contributor stats with previous PokedexState.
  * - Preserves immutable contributor IDs & existing cards (append-only).
  * - Never regresses highestRarity or deletes cards if score drops.
- * - Unlocks a new card whenever a contributor reaches a higher rarity tier.
+ * - Each new card for the same contributor is an explicit evolution in rarity.
  */
 export function mergePokedexState(options: MergeOptions): PokedexState {
   const {
     previousState,
     repo,
     rawContributors,
-    thresholds = DEFAULT_THRESHOLDS,
+    config,
     now = new Date().toISOString(),
   } = options;
+
+  const thresholds: RarityThresholds = {
+    ...DEFAULT_THRESHOLDS,
+    ...(config?.thresholds ?? {}),
+    ...(options.thresholds ?? {}),
+  };
 
   let nextSerial = previousState?.nextSerial ?? 1;
   const contributors: Record<string, ContributorEntry> = {};
@@ -96,6 +120,10 @@ export function mergePokedexState(options: MergeOptions): PokedexState {
     const existing = contributors[raw.id];
     const avatarUrl = sanitizeHttpsUrl(raw.avatarUrl);
     const profileUrl = sanitizeHttpsUrl(raw.profileUrl);
+    const loginLc = raw.login.toLowerCase();
+    const configBio = sanitizeBio(config?.descriptions?.[loginLc]);
+    const resolvedBio = configBio ?? sanitizeBio(raw.bio) ?? existing?.bio ?? null;
+    const displayName = raw.name || raw.login;
 
     if (!existing) {
       const card = buildCard({
@@ -107,12 +135,15 @@ export function mergePokedexState(options: MergeOptions): PokedexState {
         unlockedAt: now,
         releaseTag: repo.latestRelease,
         seed: raw.login,
+        evolvesFrom: null,
+        config,
       });
 
       contributors[raw.id] = {
         id: raw.id,
         login: raw.login,
-        name: raw.name || raw.login,
+        name: displayName,
+        bio: resolvedBio,
         avatarUrl,
         profileUrl,
         currentScore: score,
@@ -123,15 +154,36 @@ export function mergePokedexState(options: MergeOptions): PokedexState {
     }
 
     existing.login = raw.login;
-    existing.name = raw.name || raw.login;
+    existing.name = displayName;
+    existing.bio = resolvedBio;
     existing.avatarUrl = avatarUrl ?? existing.avatarUrl;
     existing.profileUrl = profileUrl ?? existing.profileUrl;
     existing.currentScore = score;
+
+    // Apply explicit per-contributor config type override across existing lineage cards
+    if (config?.types?.[loginLc]) {
+      const configuredType = resolveElementType(repo.primaryLanguage, raw.login, config);
+      for (const c of existing.cards) {
+        c.type = configuredType;
+      }
+    }
+
+    // Backfill evolvesFrom on existing multi-card lineages
+    for (let i = 1; i < existing.cards.length; i++) {
+      if (!existing.cards[i].evolvesFrom) {
+        const prev = existing.cards[i - 1];
+        existing.cards[i].evolvesFrom = `${displayName} (${RARITY_DISPLAY[prev.rarity]})`;
+      }
+    }
 
     const prevStage = rarityStage(existing.highestRarity);
     const newStage = rarityStage(unlockedRarity);
 
     if (newStage > prevStage) {
+      const prevCard = existing.cards[existing.cards.length - 1];
+      const evolvesFrom = prevCard
+        ? `${displayName} (${RARITY_DISPLAY[prevCard.rarity]})`
+        : null;
       const card = buildCard({
         serial: nextSerial++,
         rarity: unlockedRarity,
@@ -141,6 +193,8 @@ export function mergePokedexState(options: MergeOptions): PokedexState {
         unlockedAt: now,
         releaseTag: repo.latestRelease,
         seed: raw.login,
+        evolvesFrom,
+        config,
       });
       existing.cards.push(card);
       existing.highestRarity = maxRarity(existing.highestRarity, unlockedRarity);
