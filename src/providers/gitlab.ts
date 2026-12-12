@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { RawContributor, RepoMeta } from '../types.js';
+import { isGitBot } from './git.js';
 import { httpGetJson, httpGetPaginated } from './http.js';
 import { ProviderFetchOptions, RepoProvider, RepoSnapshot } from './index.js';
 
@@ -25,6 +26,7 @@ interface GlMergeRequest {
     name: string;
     avatar_url: string | null;
     web_url: string;
+    bot?: boolean;
   };
 }
 
@@ -35,7 +37,14 @@ interface GlIssue {
     name: string;
     avatar_url: string | null;
     web_url: string;
+    bot?: boolean;
   };
+}
+
+function isGitLabBot(username: string, name: string, bot?: boolean): boolean {
+  if (bot) return true;
+  if (/^project_\d+_bot/i.test(username) || /^group_\d+_bot/i.test(username)) return true;
+  return isGitBot(username, '') || isGitBot(name, '');
 }
 
 export const gitlabProvider: RepoProvider = {
@@ -46,6 +55,7 @@ export const gitlabProvider: RepoProvider = {
       repo,
       token,
       maxPages = 5,
+      includeBots = false,
       baseUrl = 'https://gitlab.com/api/v4',
       fetchFn,
     } = options;
@@ -90,7 +100,10 @@ export const gitlabProvider: RepoProvider = {
     const byId = new Map<string, RawContributor>();
     const nameToId = new Map<string, string>();
 
-    const ensureUser = (user: GlMergeRequest['author']): RawContributor => {
+    const ensureUser = (user: GlMergeRequest['author']): RawContributor | null => {
+      const bot = isGitLabBot(user.username, user.name, user.bot);
+      if (bot && !includeBots) return null;
+
       const key = `gitlab:${user.id}`;
       nameToId.set(user.name.toLowerCase(), key);
       nameToId.set(user.username.toLowerCase(), key);
@@ -108,6 +121,7 @@ export const gitlabProvider: RepoProvider = {
           issuesClosed: 0,
           additions: 0,
           deletions: 0,
+          isBot: bot,
         };
         byId.set(key, entry);
       }
@@ -116,15 +130,20 @@ export const gitlabProvider: RepoProvider = {
 
     for (const mr of mrs) {
       if (!mr.author) continue;
-      ensureUser(mr.author).prsMerged += 1;
+      const entry = ensureUser(mr.author);
+      if (entry) entry.prsMerged += 1;
     }
 
     for (const issue of issues) {
       if (!issue.author) continue;
-      ensureUser(issue.author).issuesClosed += 1;
+      const entry = ensureUser(issue.author);
+      if (entry) entry.issuesClosed += 1;
     }
 
     for (const c of repoContribs) {
+      const bot = isGitBot(c.name, c.email || '');
+      if (bot && !includeBots) continue;
+
       const matchedId = nameToId.get(c.name.toLowerCase());
       if (matchedId && byId.has(matchedId)) {
         const entry = byId.get(matchedId)!;
@@ -132,20 +151,28 @@ export const gitlabProvider: RepoProvider = {
         entry.additions += c.additions ?? 0;
         entry.deletions += c.deletions ?? 0;
       } else {
-        const hash = createHash('sha256').update(c.email || c.name).digest('hex').slice(0, 12);
-        const key = `anon:${hash}`;
-        byId.set(key, {
-          id: key,
-          login: c.name,
-          name: c.name,
-          avatarUrl: null,
-          profileUrl: null,
-          commits: c.commits,
-          prsMerged: 0,
-          issuesClosed: 0,
-          additions: c.additions ?? 0,
-          deletions: c.deletions ?? 0,
-        });
+        const hash = createHash('sha256').update((c.email || c.name).toLowerCase()).digest('hex').slice(0, 12);
+        const key = `git:${hash}`;
+        const existing = byId.get(key);
+        if (existing) {
+          existing.commits += c.commits;
+          existing.additions += c.additions ?? 0;
+          existing.deletions += c.deletions ?? 0;
+        } else {
+          byId.set(key, {
+            id: key,
+            login: c.name,
+            name: c.name,
+            avatarUrl: null,
+            profileUrl: null,
+            commits: c.commits,
+            prsMerged: 0,
+            issuesClosed: 0,
+            additions: c.additions ?? 0,
+            deletions: c.deletions ?? 0,
+            isBot: bot,
+          });
+        }
       }
     }
 
