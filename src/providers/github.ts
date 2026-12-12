@@ -199,9 +199,11 @@ export const githubProvider: RepoProvider = {
       if (entry) entry.issuesClosed += 1;
     }
 
-    // 3. Best-effort profile bio & display name enrichment (capped to avoid rate-limit spikes)
+    // 3. Best-effort profile bio & display name enrichment (top 20 most active to avoid rate-limit spikes)
     const contributorsList = Array.from(byId.values());
-    const topForProfiles = contributorsList.slice(0, 20);
+    const topForProfiles = [...contributorsList]
+      .sort((a, b) => (b.commits + b.prsMerged * 5) - (a.commits + a.prsMerged * 5))
+      .slice(0, 20);
     await Promise.all(
       topForProfiles.map(async (entry) => {
         try {
