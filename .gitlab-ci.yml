@@ -1,0 +1,10 @@
+pages:
+  image: node:20-alpine
+  script:
+    - npx contribdex --provider gitlab --repo "$CI_PROJECT_PATH" --out public --state "$CI_PAGES_URL/pokedex.json"
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
+    - tags

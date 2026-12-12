@@ -1,0 +1,64 @@
+name: CI & ContribDex
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+  contribdex:
+    name: Generate ContribDex Binder
+    needs: test
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run ContribDex Action
+        uses: ./
+        with:
+          repo: ${{ github.repository }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          out: dist
+
+      - name: Verify generated artifacts
+        run: |
+          test -s dist/index.html
+          test -s dist/pokedex.json
+          test -s dist/readme-preview-dark.svg
+          test -s dist/readme-preview-light.svg
+          ls -lh dist/
+
+      - name: Upload ContribDex bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: contribdex-bundle
+          path: dist/
+          retention-days: 30

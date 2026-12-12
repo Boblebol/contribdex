@@ -1,0 +1,165 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { computeScore, resolveRarity } from '../engine/score.js';
+import { buildAttacks, computeHp, resolveElementType } from '../engine/card-builder.js';
+import { mergePokedexState, sanitizeHttpsUrl } from '../engine/lineage.js';
+import { RepoMeta } from '../types.js';
+
+const MOCK_REPO: RepoMeta = {
+  provider: 'github',
+  fullName: 'Boblebol/contribdex',
+  description: 'Test repo',
+  primaryLanguage: 'TypeScript',
+  stars: 42,
+  url: 'https://github.com/Boblebol/contribdex',
+  latestRelease: 'v1.0.0',
+};
+
+describe('Core Engine — score & rarity', () => {
+  it('returns 0 score and null rarity when all stats are 0', () => {
+    const score = computeScore({ commits: 0, prsMerged: 0, issuesClosed: 0, additions: 0, deletions: 0 });
+    assert.equal(score, 0);
+    assert.equal(resolveRarity(score), null);
+  });
+
+  it('caps diff volume logarithmically so lockfiles do not explode score', () => {
+    const smallDiff = computeScore({ commits: 1, prsMerged: 0, issuesClosed: 0, additions: 100, deletions: 20 });
+    const hugeDiff = computeScore({ commits: 1, prsMerged: 0, issuesClosed: 0, additions: 100000, deletions: 50000 });
+    assert.ok(hugeDiff - smallDiff < 60, `Expected log-capped diff, got ${smallDiff} vs ${hugeDiff}`);
+  });
+
+  it('resolves all 5 rarity tiers accurately', () => {
+    assert.equal(resolveRarity(1), 'common');
+    assert.equal(resolveRarity(30), 'holo');
+    assert.equal(resolveRarity(100), 'v');
+    assert.equal(resolveRarity(300), 'vmax');
+    assert.equal(resolveRarity(800), 'gold');
+  });
+});
+
+describe('Core Engine — card-builder', () => {
+  it('maps languages to element types with colorless fallback', () => {
+    assert.equal(resolveElementType('TypeScript'), 'lightning');
+    assert.equal(resolveElementType('Python'), 'water');
+    assert.equal(resolveElementType('Rust'), 'fire');
+    assert.equal(resolveElementType(null), 'colorless');
+  });
+
+  it('always builds 2 deterministic attacks even when PRs and issues are 0', () => {
+    const attacks = buildAttacks({ commits: 5, prsMerged: 0, issuesClosed: 0, additions: 120, deletions: 0 });
+    assert.equal(attacks.length, 2);
+    assert.equal(attacks[0].name, 'Commit Burst');
+    assert.equal(attacks[1].name, 'Code Surge');
+  });
+
+  it('clamps HP between 50 and 340 rounded to tens', () => {
+    assert.equal(computeHp(1, 'common') % 10, 0);
+    assert.ok(computeHp(1, 'common') >= 50);
+    assert.ok(computeHp(99999, 'gold') <= 340);
+  });
+});
+
+describe('Core Engine — lineage & non-regression', () => {
+  it('preserves existing cards on rename and appends new card on tier-up', () => {
+    const state1 = mergePokedexState({
+      previousState: null,
+      repo: MOCK_REPO,
+      now: '2026-12-12T10:00:00Z',
+      rawContributors: [
+        {
+          id: 'github:123',
+          login: 'old_login',
+          name: 'Alex',
+          avatarUrl: 'https://avatars.githubusercontent.com/u/123',
+          profileUrl: 'https://github.com/old_login',
+          commits: 1,
+          prsMerged: 0,
+          issuesClosed: 0,
+          additions: 10,
+          deletions: 2,
+        },
+      ],
+    });
+
+    assert.equal(state1.contributors['github:123'].cards.length, 1);
+    assert.equal(state1.contributors['github:123'].cards[0].rarity, 'common');
+    assert.equal(state1.contributors['github:123'].cards[0].serial, 1);
+
+    const state2 = mergePokedexState({
+      previousState: state1,
+      repo: { ...MOCK_REPO, latestRelease: 'v1.1.0' },
+      now: '2026-12-12T12:00:00Z',
+      rawContributors: [
+        {
+          id: 'github:123',
+          login: 'new_login',
+          name: 'Alex',
+          avatarUrl: 'https://avatars.githubusercontent.com/u/123',
+          profileUrl: 'https://github.com/new_login',
+          commits: 20,
+          prsMerged: 8,
+          issuesClosed: 2,
+          additions: 500,
+          deletions: 100,
+        },
+      ],
+    });
+
+    const entry = state2.contributors['github:123'];
+    assert.equal(entry.login, 'new_login');
+    assert.equal(entry.cards.length, 2);
+    assert.equal(entry.cards[0].rarity, 'common');
+    assert.equal(entry.cards[1].rarity, 'v');
+    assert.equal(entry.cards[1].serial, 2);
+    assert.equal(entry.highestRarity, 'v');
+  });
+
+  it('never regresses highestRarity or deletes cards when score drops', () => {
+    const state1 = mergePokedexState({
+      previousState: null,
+      repo: MOCK_REPO,
+      rawContributors: [
+        {
+          id: 'github:456',
+          login: 'bob',
+          name: 'Bob',
+          avatarUrl: null,
+          profileUrl: null,
+          commits: 50,
+          prsMerged: 10,
+          issuesClosed: 0,
+          additions: 100,
+          deletions: 50,
+        },
+      ],
+    });
+
+    const state2 = mergePokedexState({
+      previousState: state1,
+      repo: MOCK_REPO,
+      rawContributors: [
+        {
+          id: 'github:456',
+          login: 'bob',
+          name: 'Bob',
+          avatarUrl: null,
+          profileUrl: null,
+          commits: 1,
+          prsMerged: 0,
+          issuesClosed: 0,
+          additions: 5,
+          deletions: 0,
+        },
+      ],
+    });
+
+    assert.equal(state2.contributors['github:456'].cards.length, 1);
+    assert.equal(state2.contributors['github:456'].highestRarity, 'v');
+  });
+
+  it('rejects non-https URLs', () => {
+    assert.equal(sanitizeHttpsUrl('javascript:alert(1)'), null);
+    assert.equal(sanitizeHttpsUrl('http://example.com/a.png'), null);
+    assert.equal(sanitizeHttpsUrl('https://example.com/a.png'), 'https://example.com/a.png');
+  });
+});

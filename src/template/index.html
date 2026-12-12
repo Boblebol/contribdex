@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContribDex — Classeur des Contributeurs</title>
+  <style>/* CONTRIBDEX_CSS */</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="repo-title">ContribDex</h1>
+      <p id="repo-subtitle">Chargement du classeur...</p>
+    </div>
+    <div class="topbar-actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Basculer le thème">☀️ Clair</button>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Filtres du classeur">
+    <input id="search-input" type="search" placeholder="Rechercher un contributeur..." aria-label="Rechercher un contributeur" />
+    <select id="rarity-filter" aria-label="Filtrer par rareté">
+      <option value="all">Toutes raretés</option>
+      <option value="gold">Gold Secret</option>
+      <option value="vmax">VMAX</option>
+      <option value="v">V / Full Art</option>
+      <option value="holo">Holo</option>
+      <option value="common">Common</option>
+    </select>
+    <button id="toggle-mode" type="button" aria-pressed="false">Meilleure carte</button>
+  </section>
+
+  <main id="binder-grid" class="binder-grid" aria-live="polite"></main>
+
+  <dialog id="card-modal" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <strong id="modal-title">Inspection</strong>
+      <button id="modal-close" type="button" aria-label="Fermer">✕</button>
+    </div>
+    <div id="modal-stage" class="modal-stage"></div>
+    <div id="lineage-strip" class="lineage-strip"></div>
+    <div class="modal-actions">
+      <div class="modal-nav">
+        <button id="nav-prev" type="button">← Précédent</button>
+        <button id="nav-next" type="button">Suivant →</button>
+        <button id="gyro-btn" type="button" hidden>Gyroscope</button>
+      </div>
+      <div class="modal-share">
+        <button id="copy-link-btn" type="button">🔗 Lien</button>
+        <button id="export-svg-btn" type="button">⬇ SVG</button>
+        <a id="profile-link" href="#" target="_blank" rel="noopener noreferrer">Profil ↗</a>
+      </div>
+    </div>
+  </dialog>
+
+  <script id="pokedex-data" type="application/json">/* CONTRIBDEX_DATA */</script>
+  <script>/* CONTRIBDEX_JS */</script>
+</body>
+</html>

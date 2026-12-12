@@ -1,0 +1,30 @@
+{
+  "name": "contribdex",
+  "version": "1.0.0",
+  "description": "Interactive 3D holographic Pokémon-style contributor binder generator for GitHub & GitLab",
+  "type": "module",
+  "bin": {
+    "contribdex": "./dist-cli/cli.js"
+  },
+  "scripts": {
+    "build": "tsc && rm -rf dist-cli/template && cp -r src/template dist-cli/template",
+    "test": "npm run build && node --test dist-cli/test/*.test.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "pokemon",
+    "contributors",
+    "github-action",
+    "gitlab-ci",
+    "pokedex",
+    "css-3d"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
