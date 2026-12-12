@@ -119,29 +119,6 @@ a.card-profile-link:active {
   opacity: 0.74;
 }
 
-.card-count-tab {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  min-width: 40%;
-  height: 22px;
-  padding: 0 13px 0 9px;
-  background: var(--count-tab-bg);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #ffffff;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.74rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  clip-path: polygon(0 0, 82% 0, 100% 100%, 0 100%);
-  border-bottom-left-radius: 12px;
-  pointer-events: none;
-  z-index: 6;
-}
-
 /* --- Authentic Colorful Pokémon TCG Card Shell --- */
 .pkmn-card {
   --mx: 50%;

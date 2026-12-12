@@ -92,9 +92,7 @@
     transition-duration: 0.1s;
   }
 
-  .pkmn-card,
-  .segmented-indicator,
-  .switch-thumb {
+  .pkmn-card {
     transition: none;
   }
 }

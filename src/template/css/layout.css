@@ -222,38 +222,6 @@ html:has(dialog[open]:not([data-closing])) {
   letter-spacing: -0.014em;
 }
 
-.hero-metrics {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.metric-pill {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 980px;
-  background: var(--bg-elevated);
-  border: 0.5px solid var(--hairline);
-  box-shadow: var(--shadow-xs);
-}
-
-.metric-num {
-  font-variant-numeric: tabular-nums;
-  font-size: 0.96rem;
-  font-weight: 700;
-  color: var(--text-strong);
-  letter-spacing: -0.02em;
-}
-
-.metric-label {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-
 /* --- Footer --- */
 .contribdex-footer {
   margin-top: 44px;
