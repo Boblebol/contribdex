@@ -1,5 +1,5 @@
 import { PokedexState } from '../types.js';
-import { sanitizeBadgeFilename } from './svg.js';
+import { escapeXml, sanitizeBadgeFilename } from './svg.js';
 
 const START_TAG = '<!-- CONTRIBDEX:START -->';
 const END_TAG = '<!-- CONTRIBDEX:END -->';
@@ -36,11 +36,11 @@ export function updateReadmeContent(
   if (lightSvgPath) {
     const picture = [
       '<picture>',
-      `  <source media="(prefers-color-scheme: dark)" srcset="${darkSvgPath}" />`,
-      `  <img alt="ContribDex" src="${lightSvgPath}" />`,
+      `  <source media="(prefers-color-scheme: dark)" srcset="${escapeXml(darkSvgPath)}" />`,
+      `  <img alt="ContribDex" src="${escapeXml(lightSvgPath)}" />`,
       '</picture>',
     ].join('\n');
-    body = pagesUrl ? `<a href="${pagesUrl}">\n${picture}\n</a>` : picture;
+    body = pagesUrl ? `<a href="${escapeXml(pagesUrl)}">\n${picture}\n</a>` : picture;
   } else {
     const img = `![ContribDex](${darkSvgPath})`;
     body = pagesUrl ? `[${img}](${pagesUrl})` : img;
@@ -71,17 +71,17 @@ export function updateReadmeBadgesContent(
     const file = `${cleanDir}/${sanitizeBadgeFilename(c.login)}.svg`;
     const latest = c.cards[c.cards.length - 1];
     const serial = latest ? latest.serial : 1;
-    const alt = `${c.name || c.login} (${c.highestRarity.toUpperCase()} · ${c.currentScore} pts)`.replace(/"/g, '&quot;');
+    const alt = escapeXml(`${c.name || c.login} (${c.highestRarity.toUpperCase()} · ${c.currentScore} pts)`);
     const href = basePages
       ? `${basePages}#card=${encodeURIComponent(c.login)}&serial=${serial}`
       : c.profileUrl;
-    const img = `<img src="${file}" width="160" alt="${alt}" />`;
-    return href ? `  <a href="${href}">${img}</a>` : `  ${img}`;
+    const img = `<img src="${escapeXml(file)}" width="160" alt="${alt}" />`;
+    return href ? `  <a href="${escapeXml(href)}">${img}</a>` : `  ${img}`;
   });
 
   const profileLinks = entries
     .filter((c) => Boolean(c.profileUrl))
-    .map((c) => `<a href="${c.profileUrl}">@${c.login}</a>`)
+    .map((c) => `<a href="${escapeXml(c.profileUrl!)}">@${escapeXml(c.login)}</a>`)
     .join(' · ');
 
   const profileRow = profileLinks ? `\n<p align="center"><sub>${profileLinks}</sub></p>` : '';
