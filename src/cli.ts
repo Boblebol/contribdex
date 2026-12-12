@@ -63,7 +63,6 @@ export function writeArtifacts(
   const htmlPath = join(outDir, 'index.html');
   const darkSvgPath = join(outDir, 'readme-preview-dark.svg');
   const lightSvgPath = join(outDir, 'readme-preview-light.svg');
-  const legacySvgPath = join(outDir, 'readme-preview.svg');
   const badgeDarkPath = join(outDir, 'badge-dark.svg');
   const badgeLightPath = join(outDir, 'badge-light.svg');
 
@@ -74,7 +73,6 @@ export function writeArtifacts(
   writeFileSync(htmlPath, renderHtmlBundle(state), 'utf8');
   writeFileSync(darkSvgPath, darkSvg, 'utf8');
   writeFileSync(lightSvgPath, lightSvg, 'utf8');
-  writeFileSync(legacySvgPath, darkSvg, 'utf8');
   writeFileSync(badgeDarkPath, renderRepoBadgeSvg(state, 'dark'), 'utf8');
   writeFileSync(badgeLightPath, renderRepoBadgeSvg(state, 'light'), 'utf8');
 

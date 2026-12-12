@@ -22,30 +22,6 @@ export const CLASSIC_TYPES: readonly ElementType[] = [
   'colorless',
 ];
 
-const LANGUAGE_TO_ELEMENT: Record<string, ElementType> = {
-  typescript: 'lightning',
-  javascript: 'lightning',
-  python: 'water',
-  go: 'water',
-  rust: 'fire',
-  ruby: 'fire',
-  swift: 'fire',
-  c: 'metal',
-  'c++': 'metal',
-  'c#': 'metal',
-  java: 'fighting',
-  kotlin: 'fighting',
-  php: 'psychic',
-  elixir: 'psychic',
-  html: 'grass',
-  css: 'grass',
-  vue: 'grass',
-  svelte: 'grass',
-  shell: 'darkness',
-  zig: 'dragon',
-  scala: 'dragon',
-};
-
 /**
  * Simple, iconic real Pokémon TCG moves for every official type.
  */
@@ -182,9 +158,6 @@ export function resolveElementType(
     const langKey = primaryLanguage.trim().toLowerCase();
     if (config?.languageTypes?.[langKey]) {
       return config.languageTypes[langKey];
-    }
-    if (!normalizedSeed && LANGUAGE_TO_ELEMENT[langKey]) {
-      return LANGUAGE_TO_ELEMENT[langKey];
     }
   }
   if (normalizedSeed) {

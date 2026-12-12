@@ -38,10 +38,11 @@ describe('Core Engine — score & rarity', () => {
 });
 
 describe('Core Engine — card-builder', () => {
-  it('maps languages to element types with classic seeded variety', () => {
-    assert.equal(resolveElementType('TypeScript'), 'lightning');
-    assert.equal(resolveElementType('Python'), 'water');
-    assert.equal(resolveElementType('Rust'), 'fire');
+  it('resolves element types from config overrides, seeded variety, and fallback', () => {
+    const cfg = { languageTypes: { typescript: 'lightning' as const, rust: 'fire' as const }, defaultType: 'water' as const };
+    assert.equal(resolveElementType('TypeScript', undefined, cfg), 'lightning');
+    assert.equal(resolveElementType('Rust', undefined, cfg), 'fire');
+    assert.equal(resolveElementType(null, undefined, cfg), 'water');
     assert.equal(resolveElementType(null), 'colorless');
 
     const types = new Set(['alexandre', 'sara-dev', 'marcus-ops', 'nina-ui', 'leo-first'].map((u) => resolveElementType('TypeScript', u)));
