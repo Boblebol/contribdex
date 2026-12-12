@@ -73,6 +73,7 @@
   var repoNameEl = document.getElementById('repo-name');
   var repoSubtitle = document.getElementById('repo-subtitle');
   var cardCountEl = document.getElementById('card-count');
+  var contribCountEl = document.getElementById('contrib-count');
   var searchInput = document.getElementById('search-input');
   var searchToggleBtn = document.getElementById('search-toggle');
   var searchDrawer = document.getElementById('search-drawer');
@@ -131,7 +132,11 @@
   }
 
   var totalCards = contributors.reduce(function (acc, c) { return acc + c.cards.length; }, 0);
+  if (contribCountEl) {
+    contribCountEl.textContent = String(contributors.length);
+  }
   if (state.repo) {
+    document.title = 'ContribDex — ' + state.repo.fullName;
     if (repoPill && repoNameEl) {
       repoNameEl.textContent = state.repo.fullName;
       if (state.repo.url) repoPill.href = state.repo.url;
@@ -172,41 +177,144 @@
     } catch (_e) {}
   }
 
-  function bindTilt(cardEl) {
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+  var modalStageCleanup = null;
 
-    function updatePointer(clientX, clientY) {
-      var rect = cardEl.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      var x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      var y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-      var rx = ((0.5 - y) * 18).toFixed(2) + 'deg';
-      var ry = ((x - 0.5) * 18).toFixed(2) + 'deg';
-      cardEl.style.setProperty('--pointer-x', (x * 100).toFixed(1) + '%');
-      cardEl.style.setProperty('--pointer-y', (y * 100).toFixed(1) + '%');
-      cardEl.style.setProperty('--rx', rx);
-      cardEl.style.setProperty('--ry', ry);
-      cardEl.classList.add('is-active');
-    }
+  function applyHoloCoords(cardEl, nx, ny, maxTilt) {
+    var x = Math.max(0, Math.min(1, nx));
+    var y = Math.max(0, Math.min(1, ny));
+    var dx = x - 0.5;
+    var dy = y - 0.5;
+    var hyp = Math.min(1, Math.sqrt(dx * dx + dy * dy) * 2);
+    var rx = ((-dy) * maxTilt * 2).toFixed(2) + 'deg';
+    var ry = (dx * maxTilt * 2).toFixed(2) + 'deg';
+    var posx = (50 + dx * 60).toFixed(1) + '%';
+    var posy = (50 + dy * 60).toFixed(1) + '%';
+    var angle = (125 + dx * 45 - dy * 25).toFixed(1) + 'deg';
 
-    function resetPointer() {
-      cardEl.style.setProperty('--rx', '0deg');
-      cardEl.style.setProperty('--ry', '0deg');
-      cardEl.classList.remove('is-active');
-    }
-
-    cardEl.addEventListener('pointermove', function (e) { updatePointer(e.clientX, e.clientY); });
-    cardEl.addEventListener('pointerleave', resetPointer);
+    cardEl.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+    cardEl.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    cardEl.style.setProperty('--posx', posx);
+    cardEl.style.setProperty('--posy', posy);
+    cardEl.style.setProperty('--hyp', hyp.toFixed(3));
+    cardEl.style.setProperty('--angle', angle);
+    cardEl.style.setProperty('--rx', rx);
+    cardEl.style.setProperty('--ry', ry);
+    cardEl.style.setProperty('--o', '1');
   }
 
-  function buildCardElement(contributor, card) {
-    var cardEl = el('article', 'pkmn-card');
+  function resetHoloCoords(cardEl, isForeground) {
+    cardEl.style.setProperty('--mx', '50%');
+    cardEl.style.setProperty('--my', '50%');
+    cardEl.style.setProperty('--posx', '50%');
+    cardEl.style.setProperty('--posy', '50%');
+    cardEl.style.setProperty('--hyp', '0');
+    cardEl.style.setProperty('--angle', '130deg');
+    cardEl.style.setProperty('--rx', '0deg');
+    cardEl.style.setProperty('--ry', '0deg');
+    cardEl.style.setProperty('--o', isForeground ? '0.45' : '0');
+    cardEl.classList.remove('is-active', 'is-interacting');
+  }
+
+  function bindTilt(cardEl, opts) {
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return null;
+
+    var options = opts || {};
+    var maxTilt = options.maxTilt || 14;
+    var isForeground = Boolean(options.foreground);
+    var target = options.stageEl || cardEl;
+    var demoRaf = 0;
+
+    function cancelDemo() {
+      if (demoRaf) {
+        cancelAnimationFrame(demoRaf);
+        demoRaf = 0;
+      }
+    }
+
+    function updateFromClient(clientX, clientY) {
+      cancelDemo();
+      var rect = cardEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var nx = (clientX - rect.left) / rect.width;
+      var ny = (clientY - rect.top) / rect.height;
+      cardEl.classList.add('is-active', 'is-interacting');
+      applyHoloCoords(cardEl, nx, ny, maxTilt);
+    }
+
+    function onPointerMove(e) {
+      updateFromClient(e.clientX, e.clientY);
+    }
+
+    function onPointerDown(e) {
+      if (isForeground) {
+        updateFromClient(e.clientX, e.clientY);
+      }
+    }
+
+    function onTouchMove(e) {
+      if (!isForeground || !e.touches || !e.touches.length) return;
+      e.preventDefault();
+      updateFromClient(e.touches[0].clientX, e.touches[0].clientY);
+    }
+
+    function onReset() {
+      cancelDemo();
+      resetHoloCoords(cardEl, isForeground);
+    }
+
+    target.addEventListener('pointermove', onPointerMove);
+    target.addEventListener('pointerdown', onPointerDown);
+    target.addEventListener('pointerleave', onReset);
+    target.addEventListener('pointercancel', onReset);
+    if (isForeground) {
+      target.addEventListener('pointerup', onReset);
+      cardEl.addEventListener('touchmove', onTouchMove, { passive: false });
+      cardEl.addEventListener('touchend', onReset);
+
+      // Gentle entrance holo shimmer sweep so foreground foil is immediately alive
+      var start = performance.now();
+      var duration = 1150;
+      var step = function (now) {
+        var t = (now - start) / duration;
+        if (t >= 1) {
+          demoRaf = 0;
+          resetHoloCoords(cardEl, true);
+          return;
+        }
+        var ease = Math.sin(t * Math.PI);
+        var nx = 0.5 + Math.sin(t * Math.PI * 2) * 0.24 * ease;
+        var ny = 0.5 + Math.cos(t * Math.PI * 2) * 0.16 * ease;
+        cardEl.classList.add('is-active');
+        applyHoloCoords(cardEl, nx, ny, maxTilt * 0.55);
+        demoRaf = requestAnimationFrame(step);
+      };
+      demoRaf = requestAnimationFrame(step);
+    }
+
+    return function cleanup() {
+      cancelDemo();
+      target.removeEventListener('pointermove', onPointerMove);
+      target.removeEventListener('pointerdown', onPointerDown);
+      target.removeEventListener('pointerleave', onReset);
+      target.removeEventListener('pointercancel', onReset);
+      if (isForeground) {
+        target.removeEventListener('pointerup', onReset);
+        cardEl.removeEventListener('touchmove', onTouchMove);
+        cardEl.removeEventListener('touchend', onReset);
+      }
+    };
+  }
+
+  function buildCardElement(contributor, card, opts) {
+    var options = opts || {};
+    var cardEl = el('article', 'pkmn-card' + (options.foreground ? ' is-foreground' : ''));
     cardEl.setAttribute('data-rarity', card.rarity);
     cardEl.setAttribute('data-type', card.type);
     cardEl.setAttribute('tabindex', '0');
 
     cardEl.appendChild(el('div', 'card-shine'));
+    cardEl.appendChild(el('div', 'card-sparkle'));
     cardEl.appendChild(el('div', 'card-glare'));
 
     var inner = el('div', 'card-inner');
@@ -279,7 +387,9 @@
     inner.appendChild(foot);
 
     cardEl.appendChild(inner);
-    bindTilt(cardEl);
+    if (!options.skipBindTilt) {
+      bindTilt(cardEl, { maxTilt: 14, foreground: false });
+    }
     return cardEl;
   }
 
@@ -349,8 +459,16 @@
 
     updateHash({ card: contributor.login, serial: card.serial });
 
-    var bigCard = buildCardElement(contributor, card);
+    if (modalStageCleanup) {
+      modalStageCleanup();
+      modalStageCleanup = null;
+    }
+    modalStage.setAttribute('data-type', card.type);
+    modalStage.setAttribute('data-rarity', card.rarity);
+
+    var bigCard = buildCardElement(contributor, card, { foreground: true, skipBindTilt: true });
     modalStage.appendChild(bigCard);
+    modalStageCleanup = bindTilt(bigCard, { maxTilt: 24, foreground: true, stageEl: modalStage });
 
     if (contributor.profileUrl) {
       profileLink.href = contributor.profileUrl;
@@ -427,6 +545,7 @@
 
     visibleItems.forEach(function (item, idx) {
       var slot = el('div', 'card-slot');
+      slot.setAttribute('data-type', item.card.type);
       var frameWrap = el('div', 'card-frame-wrap');
       var cardEl = buildCardElement(item.contributor, item.card);
       cardEl.addEventListener('click', function () { openModal(idx); });
@@ -587,8 +706,24 @@
   });
 
   modal.addEventListener('close', function () {
+    if (modalStageCleanup) {
+      modalStageCleanup();
+      modalStageCleanup = null;
+    }
     updateHash({});
   });
+
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) {
+      modal.close();
+    }
+  });
+
+  if (helpModal) {
+    helpModal.addEventListener('click', function (e) {
+      if (e.target === helpModal) helpModal.close();
+    });
+  }
 
   document.getElementById('nav-prev').addEventListener('click', function () {
     if (visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length);
@@ -639,10 +774,10 @@
         window.addEventListener('deviceorientation', function (ev) {
           var card = modalStage.querySelector('.pkmn-card');
           if (!card || ev.gamma === null || ev.beta === null) return;
-          var rx = Math.max(-15, Math.min(15, (ev.beta - 45) * 0.4)).toFixed(2) + 'deg';
-          var ry = Math.max(-15, Math.min(15, ev.gamma * 0.4)).toFixed(2) + 'deg';
-          card.style.setProperty('--rx', rx);
-          card.style.setProperty('--ry', ry);
+          var nx = Math.max(0, Math.min(1, 0.5 + ev.gamma / 50));
+          var ny = Math.max(0, Math.min(1, 0.5 + (ev.beta - 45) / 50));
+          card.classList.add('is-active', 'is-interacting');
+          applyHoloCoords(card, nx, ny, 22);
         });
         gyroBtn.disabled = true;
       };
