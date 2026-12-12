@@ -170,6 +170,20 @@
     searchKbd.textContent = 'Ctrl K';
   }
 
+  // --- Apple HIG Scroll-Reactive Large Title (IntersectionObserver, 0 scroll jank) ---
+  var heroTitleEl = document.getElementById('repo-title');
+  document.documentElement.setAttribute('data-scrolled', 'false');
+  if (heroTitleEl && typeof IntersectionObserver !== 'undefined') {
+    var titleObserver = new IntersectionObserver(
+      function (entries) {
+        if (!entries || !entries.length) return;
+        document.documentElement.setAttribute('data-scrolled', entries[0].isIntersecting ? 'false' : 'true');
+      },
+      { threshold: 0, rootMargin: '-52px 0px 0px 0px' }
+    );
+    titleObserver.observe(heroTitleEl);
+  }
+
 
 
   function updateHash(params) {
