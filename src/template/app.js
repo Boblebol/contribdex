@@ -9,46 +9,90 @@
   var showAllCards = false;
   var searchQuery = '';
   var rarityFilter = 'all';
+  var sortModeIndex = 0;
+  var SORT_MODES = [
+    { key: 'score', label: 'Score' },
+    { key: 'serial', label: '# Serial' },
+    { key: 'rarity', label: 'Rarity' },
+    { key: 'name', label: 'A–Z' },
+  ];
+  var RARITY_RANK = { common: 1, holo: 2, v: 3, vmax: 4, gold: 5 };
+  var RARITY_STAGE = { common: 'BASIC', holo: 'STAGE 1', v: 'EX', vmax: 'VMAX', gold: 'GOLD' };
+  var RARITY_PIPS = { common: '◆', holo: '◆◆', v: '★', vmax: '★★', gold: '👑' };
+  var ELEMENT_SYMBOL = {
+    grass: '♣',
+    fire: '🔥',
+    water: '💧',
+    lightning: '⚡',
+    psychic: '✦',
+    fighting: '★',
+    metal: '⚙',
+    colorless: '◈',
+  };
+  var ELEMENT_COLORS = {
+    grass: { a: '#b8ea6f', b: '#6ab52f', ink: '#162909', orb: '#4cb848' },
+    fire: { a: '#ff9c5c', b: '#d93f22', ink: '#240a04', orb: '#f97316' },
+    water: { a: '#86deff', b: '#2589cc', ink: '#071e32', orb: '#38bdf8' },
+    lightning: { a: '#fff26b', b: '#f0b60c', ink: '#2a2003', orb: '#facc15' },
+    psychic: { a: '#dca0e6', b: '#924ca6', ink: '#240c2b', orb: '#a855f7' },
+    fighting: { a: '#ebb162', b: '#b45b1a', ink: '#261104', orb: '#d97706' },
+    metal: { a: '#dce3ea', b: '#8b98a6', ink: '#141c24', orb: '#94a3b8' },
+    colorless: { a: '#f8fafd', b: '#cfd7e3', ink: '#1b2230', orb: '#cbd5e1' },
+  };
+  var RARITY_FRAME = {
+    common: '#cfd7e2',
+    holo: '#93c5fd',
+    v: '#c084fc',
+    vmax: '#f43f5e',
+    gold: '#eab308',
+  };
+
   var visibleItems = [];
   var activeIndex = -1;
   var activeContributor = null;
   var activeCard = null;
 
-  var RARITY_HEX = {
-    common: '#94a3b8',
-    holo: '#3b82f6',
-    v: '#a855f7',
-    vmax: '#f43f5e',
-    gold: '#eab308',
-  };
-
   var grid = document.getElementById('binder-grid');
-  var repoTitle = document.getElementById('repo-title');
+  var repoPill = document.getElementById('repo-pill');
+  var repoNameEl = document.getElementById('repo-name');
   var repoSubtitle = document.getElementById('repo-subtitle');
+  var cardCountEl = document.getElementById('card-count');
   var searchInput = document.getElementById('search-input');
+  var searchToggleBtn = document.getElementById('search-toggle');
+  var searchDrawer = document.getElementById('search-drawer');
   var raritySelect = document.getElementById('rarity-filter');
+  var rarityStrip = document.getElementById('rarity-strip');
   var toggleModeBtn = document.getElementById('toggle-mode');
   var themeToggleBtn = document.getElementById('theme-toggle');
+  var tabBinders = document.getElementById('tab-binders');
+  var tabAll = document.getElementById('tab-all');
+  var tabRarity = document.getElementById('tab-rarity');
+  var sortFab = document.getElementById('sort-fab');
+  var sortLabel = document.getElementById('sort-label');
+  var helpBtn = document.getElementById('help-btn');
+  var helpModal = document.getElementById('help-modal');
+  var helpClose = document.getElementById('help-close');
   var modal = document.getElementById('card-modal');
   var modalStage = document.getElementById('modal-stage');
   var modalTitle = document.getElementById('modal-title');
+  var modalSubtitle = document.getElementById('modal-subtitle');
   var lineageStrip = document.getElementById('lineage-strip');
   var profileLink = document.getElementById('profile-link');
   var copyLinkBtn = document.getElementById('copy-link-btn');
   var exportSvgBtn = document.getElementById('export-svg-btn');
   var gyroBtn = document.getElementById('gyro-btn');
 
-  // --- Theme & Presentation Runtime (?theme=dark|light&present=1) ---
+  // --- Theme & Presentation Runtime (?theme=light|dark&present=1) ---
   var queryParams = new URLSearchParams(window.location.search);
   if (queryParams.get('present') === '1') {
     document.documentElement.setAttribute('data-present', '1');
   }
 
   function applyTheme(theme) {
-    var resolved = theme === 'light' ? 'light' : 'dark';
+    var resolved = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', resolved);
     if (themeToggleBtn) {
-      themeToggleBtn.textContent = resolved === 'dark' ? '☀️ Light' : '🌙 Dark';
+      themeToggleBtn.textContent = resolved === 'dark' ? '☀️' : '🌙';
     }
     try {
       window.localStorage.setItem('contribdex-theme', resolved);
@@ -61,10 +105,7 @@
       initialTheme = window.localStorage.getItem('contribdex-theme');
     } catch (_e) {}
   }
-  if (!initialTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-    initialTheme = 'light';
-  }
-  applyTheme(initialTheme || 'dark');
+  applyTheme(initialTheme || 'light');
 
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', function () {
@@ -73,10 +114,16 @@
     });
   }
 
+  var totalCards = contributors.reduce(function (acc, c) { return acc + c.cards.length; }, 0);
   if (state.repo) {
-    repoTitle.textContent = 'ContribDex · ' + state.repo.fullName;
-    var totalCards = contributors.reduce(function (acc, c) { return acc + c.cards.length; }, 0);
-    repoSubtitle.textContent = contributors.length + ' contributors · ' + totalCards + ' unlocked cards';
+    if (repoPill && repoNameEl) {
+      repoNameEl.textContent = state.repo.fullName;
+      if (state.repo.url) repoPill.href = state.repo.url;
+      repoPill.hidden = false;
+    }
+    if (repoSubtitle) {
+      repoSubtitle.textContent = state.repo.fullName + ' · ' + contributors.length + ' contributors · ' + totalCards + ' cards';
+    }
   }
 
   function el(tag, className, text) {
@@ -146,11 +193,24 @@
     cardEl.appendChild(el('div', 'card-shine'));
     cardEl.appendChild(el('div', 'card-glare'));
 
-    var head = el('div', 'card-head');
-    head.appendChild(el('span', 'card-name', contributor.name || contributor.login));
-    head.appendChild(el('span', 'card-hp', 'HP ' + card.hp));
-    cardEl.appendChild(head);
+    var inner = el('div', 'card-inner');
 
+    // Header: Stage + Name + HP + Energy Orb
+    var head = el('div', 'card-head');
+    var titleGroup = el('div', 'card-title-group');
+    titleGroup.appendChild(el('span', 'stage-pill', RARITY_STAGE[card.rarity] || 'BASIC'));
+    titleGroup.appendChild(el('span', 'card-name', contributor.name || contributor.login));
+    head.appendChild(titleGroup);
+
+    var hpGroup = el('div', 'card-hp-group');
+    hpGroup.appendChild(el('span', 'card-hp-label', 'HP'));
+    hpGroup.appendChild(el('span', 'card-hp', card.hp));
+    hpGroup.appendChild(el('span', 'energy-orb', ELEMENT_SYMBOL[card.type] || '◈'));
+    head.appendChild(hpGroup);
+    inner.appendChild(head);
+
+    // Framed Illustration Box
+    var artFrame = el('div', 'card-art-frame');
     var art = el('div', 'card-art');
     var fallback = el('div', 'avatar-fallback', (contributor.login || '?').slice(0, 2).toUpperCase());
     if (contributor.avatarUrl) {
@@ -165,56 +225,88 @@
     } else {
       art.appendChild(fallback);
     }
-    cardEl.appendChild(art);
+    artFrame.appendChild(art);
+    inner.appendChild(artFrame);
 
+    // Metallic Caption Strip
+    var serialStr = 'NO.' + String(card.serial).padStart(3, '0');
+    var lang = (state.repo && state.repo.primaryLanguage) || 'Git';
+    inner.appendChild(
+      el('div', 'card-caption-bar', serialStr + ' · ' + lang + ' · ' + card.scoreAtUnlock + ' pts')
+    );
+
+    // Attacks with Energy Cost Orbs
     var attacks = el('div', 'card-attacks');
     (card.attacks || []).forEach(function (atk) {
       var row = el('div', 'attack-row');
-      var left = el('div');
-      left.appendChild(el('div', 'attack-title', atk.name));
-      left.appendChild(el('div', 'attack-meta', atk.metric));
-      row.appendChild(left);
+      var costWrap = el('div', 'attack-cost');
+      var costCount = Math.max(1, Math.min(4, Number(atk.cost) || 1));
+      for (var i = 0; i < costCount; i++) {
+        costWrap.appendChild(el('span', 'cost-orb'));
+      }
+      row.appendChild(costWrap);
+
+      var info = el('div', 'attack-info');
+      info.appendChild(el('div', 'attack-title', atk.name));
+      info.appendChild(el('div', 'attack-meta', atk.metric));
+      row.appendChild(info);
+
       row.appendChild(el('span', 'attack-dmg', atk.damage));
       attacks.appendChild(row);
     });
-    cardEl.appendChild(attacks);
+    inner.appendChild(attacks);
 
+    // Footer
     var foot = el('div', 'card-foot');
-    foot.appendChild(el('span', '', '#' + String(card.serial).padStart(3, '0') + ' · ' + card.rarity.toUpperCase()));
-    foot.appendChild(el('span', '', card.releaseTag || 'main'));
-    cardEl.appendChild(foot);
+    foot.appendChild(el('span', '', '#' + String(card.serial).padStart(3, '0') + ' · ' + (card.releaseTag || 'main')));
+    foot.appendChild(el('span', 'rarity-pips', RARITY_PIPS[card.rarity] || '◆'));
+    inner.appendChild(foot);
 
+    cardEl.appendChild(inner);
     bindTilt(cardEl);
     return cardEl;
   }
 
   function buildStandaloneCardSvg(contributor, card) {
-    var border = RARITY_HEX[card.rarity] || '#94a3b8';
-    var name = escapeXml((contributor.name || contributor.login).slice(0, 22));
+    var border = RARITY_FRAME[card.rarity] || '#cfd7e2';
+    var palette = ELEMENT_COLORS[card.type] || ELEMENT_COLORS.colorless;
+    var isFullArt = card.rarity === 'v' || card.rarity === 'vmax' || card.rarity === 'gold';
+    var bgA = card.rarity === 'gold' ? '#b48212' : isFullArt ? palette.orb : palette.a;
+    var bgB = card.rarity === 'gold' ? '#3f2804' : isFullArt ? '#0f172a' : palette.b;
+    var ink = isFullArt ? '#ffffff' : palette.ink;
+    var name = escapeXml((contributor.name || contributor.login).slice(0, 20));
     var initials = escapeXml((contributor.login || '?').slice(0, 2).toUpperCase());
     var serial = '#' + String(card.serial).padStart(3, '0');
-    var repoName = escapeXml((state.repo && state.repo.fullName) || 'ContribDex');
+    var stage = RARITY_STAGE[card.rarity] || 'BASIC';
+    var sym = ELEMENT_SYMBOL[card.type] || '◈';
     var atk1 = (card.attacks && card.attacks[0]) || { name: 'Commit', metric: '', damage: 10 };
     var atk2 = (card.attacks && card.attacks[1]) || { name: 'Merge', metric: '', damage: 20 };
 
     return [
       '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448">',
-      '  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1f2937"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>',
-      '  <rect x="6" y="6" width="308" height="436" rx="18" fill="url(#bg)" stroke="' + border + '" stroke-width="8"/>',
-      '  <text x="24" y="40" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="18" font-weight="700">' + name + '</text>',
-      '  <text x="296" y="40" text-anchor="end" fill="' + border + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">HP ' + card.hp + '</text>',
-      '  <rect x="24" y="56" width="272" height="164" rx="12" fill="#0b1220" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>',
-      '  <circle cx="160" cy="138" r="46" fill="' + border + '"/>',
-      '  <text x="160" y="150" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="30" font-weight="800">' + initials + '</text>',
-      '  <text x="24" y="256" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="14" font-weight="700">' + escapeXml(atk1.name) + '</text>',
-      '  <text x="24" y="274" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk1.metric) + '</text>',
-      '  <text x="296" y="262" text-anchor="end" fill="' + border + '" font-family="system-ui,sans-serif" font-size="16" font-weight="800">' + atk1.damage + '</text>',
-      '  <line x1="24" y1="292" x2="296" y2="292" stroke="rgba(255,255,255,0.12)"/>',
-      '  <text x="24" y="320" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="14" font-weight="700">' + escapeXml(atk2.name) + '</text>',
-      '  <text x="24" y="338" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk2.metric) + '</text>',
-      '  <text x="296" y="326" text-anchor="end" fill="' + border + '" font-family="system-ui,sans-serif" font-size="16" font-weight="800">' + atk2.damage + '</text>',
-      '  <text x="24" y="418" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
-      '  <text x="296" y="418" text-anchor="end" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">' + repoName + '</text>',
+      '  <defs>',
+      '    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bgA + '"/><stop offset="100%" stop-color="' + bgB + '"/></linearGradient>',
+      '  </defs>',
+      '  <rect x="4" y="4" width="312" height="440" rx="18" fill="' + border + '"/>',
+      '  <rect x="14" y="14" width="292" height="420" rx="12" fill="url(#bg)"/>',
+      '  <rect x="24" y="24" width="54" height="18" rx="9" fill="#ffffff" fill-opacity="0.9"/>',
+      '  <text x="51" y="36.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="10" font-weight="900">' + stage + '</text>',
+      '  <text x="86" y="39" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="17" font-weight="900">' + name + '</text>',
+      '  <text x="268" y="39" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="900">HP ' + card.hp + '</text>',
+      '  <circle cx="284" cy="34" r="10" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="1.5"/>',
+      '  <text x="284" y="38" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11" font-weight="900">' + sym + '</text>',
+      '  <rect x="24" y="54" width="272" height="162" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
+      '  <circle cx="160" cy="135" r="46" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
+      '  <text x="160" y="147" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="30" font-weight="900">' + initials + '</text>',
+      '  <text x="26" y="260" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
+      '  <text x="26" y="278" fill="' + ink + '" fill-opacity="0.72" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk1.metric) + '</text>',
+      '  <text x="294" y="266" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
+      '  <line x1="26" y1="296" x2="294" y2="296" stroke="' + ink + '" stroke-opacity="0.2"/>',
+      '  <text x="26" y="326" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
+      '  <text x="26" y="344" fill="' + ink + '" fill-opacity="0.72" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk2.metric) + '</text>',
+      '  <text x="294" y="332" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
+      '  <text x="26" y="418" fill="' + ink + '" fill-opacity="0.75" font-family="system-ui,sans-serif" font-size="11" font-weight="700">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
+      '  <text x="294" y="418" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="12" font-weight="800">' + (RARITY_PIPS[card.rarity] || '◆') + '</text>',
       '</svg>',
     ].join('\n');
   }
@@ -235,6 +327,9 @@
     modalStage.textContent = '';
     lineageStrip.textContent = '';
     modalTitle.textContent = (contributor.name || contributor.login) + ' · #' + String(card.serial).padStart(3, '0');
+    if (modalSubtitle) {
+      modalSubtitle.textContent = (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + contributor.currentScore + ' pts · ' + contributor.cards.length + ' card(s) in lineage';
+    }
 
     updateHash({ card: contributor.login, serial: card.serial });
 
@@ -249,13 +344,40 @@
     }
 
     contributor.cards.forEach(function (c) {
-      var btn = el('button', 'lineage-btn', '#' + String(c.serial).padStart(3, '0') + ' ' + c.rarity.toUpperCase());
+      var btn = el('button', 'lineage-btn', '#' + String(c.serial).padStart(3, '0') + ' ' + (RARITY_STAGE[c.rarity] || c.rarity.toUpperCase()));
       btn.type = 'button';
       if (c.serial === card.serial) btn.setAttribute('aria-current', 'true');
       btn.addEventListener('click', function () {
         renderModalCard(contributor, c);
       });
       lineageStrip.appendChild(btn);
+    });
+  }
+
+  function syncTabsAndSwitch() {
+    if (toggleModeBtn) {
+      toggleModeBtn.setAttribute('aria-pressed', String(showAllCards));
+    }
+    if (tabBinders && tabAll) {
+      var rarityOpen = rarityStrip && !rarityStrip.hidden;
+      tabBinders.setAttribute('aria-selected', String(!showAllCards && !rarityOpen));
+      tabAll.setAttribute('aria-selected', String(showAllCards && !rarityOpen));
+      if (tabRarity) tabRarity.setAttribute('aria-selected', String(rarityOpen));
+    }
+  }
+
+  function sortItems(items) {
+    var mode = SORT_MODES[sortModeIndex].key;
+    return items.slice().sort(function (a, b) {
+      if (mode === 'serial') return a.card.serial - b.card.serial;
+      if (mode === 'rarity') {
+        var diff = (RARITY_RANK[b.card.rarity] || 0) - (RARITY_RANK[a.card.rarity] || 0);
+        return diff !== 0 ? diff : b.contributor.currentScore - a.contributor.currentScore;
+      }
+      if (mode === 'name') {
+        return (a.contributor.name || a.contributor.login).localeCompare(b.contributor.name || b.contributor.login);
+      }
+      return b.contributor.currentScore - a.contributor.currentScore || b.card.serial - a.card.serial;
     });
   }
 
@@ -277,6 +399,11 @@
       });
     });
 
+    visibleItems = sortItems(visibleItems);
+    if (cardCountEl) {
+      cardCountEl.textContent = String(visibleItems.length);
+    }
+
     if (visibleItems.length === 0) {
       grid.appendChild(el('div', 'empty-state', 'No cards match this filter.'));
       return;
@@ -294,11 +421,20 @@
       });
       slot.appendChild(cardEl);
 
-      if (!showAllCards && item.contributor.cards.length > 1) {
-        slot.appendChild(el('span', 'badge-count', '×' + item.contributor.cards.length));
-      }
+      var countValue = showAllCards ? 1 : item.contributor.cards.length;
+      slot.appendChild(el('span', 'card-count-tab', String(countValue)));
       grid.appendChild(slot);
     });
+  }
+
+  function setRarityFilter(value) {
+    rarityFilter = value || 'all';
+    if (raritySelect) raritySelect.value = rarityFilter;
+    var chips = document.querySelectorAll('.rarity-chip');
+    chips.forEach(function (chip) {
+      chip.setAttribute('aria-pressed', String(chip.getAttribute('data-rarity') === rarityFilter));
+    });
+    renderGrid();
   }
 
   function applyHashRoute() {
@@ -306,12 +442,13 @@
     if (!raw) return;
     var sp = new URLSearchParams(raw);
     if (sp.get('rarity')) {
-      rarityFilter = sp.get('rarity');
-      raritySelect.value = rarityFilter;
+      setRarityFilter(sp.get('rarity'));
     }
     if (sp.get('q')) {
       searchQuery = sp.get('q');
       searchInput.value = searchQuery;
+      if (searchDrawer) searchDrawer.hidden = false;
+      if (searchToggleBtn) searchToggleBtn.setAttribute('aria-expanded', 'true');
     }
     renderGrid();
 
@@ -331,22 +468,85 @@
     }
   }
 
-  searchInput.addEventListener('input', function (e) {
-    searchQuery = e.target.value || '';
-    renderGrid();
+  // --- Controls Wiring ---
+  if (tabBinders) {
+    tabBinders.addEventListener('click', function () {
+      showAllCards = false;
+      if (rarityStrip) rarityStrip.hidden = true;
+      syncTabsAndSwitch();
+      renderGrid();
+    });
+  }
+
+  if (tabAll) {
+    tabAll.addEventListener('click', function () {
+      showAllCards = true;
+      if (rarityStrip) rarityStrip.hidden = true;
+      syncTabsAndSwitch();
+      renderGrid();
+    });
+  }
+
+  if (tabRarity) {
+    tabRarity.addEventListener('click', function () {
+      if (rarityStrip) rarityStrip.hidden = !rarityStrip.hidden;
+      syncTabsAndSwitch();
+    });
+  }
+
+  if (toggleModeBtn) {
+    toggleModeBtn.addEventListener('click', function () {
+      showAllCards = !showAllCards;
+      syncTabsAndSwitch();
+      renderGrid();
+    });
+  }
+
+  if (searchToggleBtn && searchDrawer) {
+    searchToggleBtn.addEventListener('click', function () {
+      var open = searchDrawer.hidden;
+      searchDrawer.hidden = !open;
+      searchToggleBtn.setAttribute('aria-expanded', String(open));
+      if (open && searchInput) searchInput.focus();
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function (e) {
+      searchQuery = e.target.value || '';
+      renderGrid();
+    });
+  }
+
+  if (raritySelect) {
+    raritySelect.addEventListener('change', function (e) {
+      setRarityFilter(e.target.value || 'all');
+    });
+  }
+
+  document.querySelectorAll('.rarity-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      setRarityFilter(chip.getAttribute('data-rarity') || 'all');
+    });
   });
 
-  raritySelect.addEventListener('change', function (e) {
-    rarityFilter = e.target.value || 'all';
-    renderGrid();
-  });
+  if (sortFab && sortLabel) {
+    sortFab.addEventListener('click', function () {
+      sortModeIndex = (sortModeIndex + 1) % SORT_MODES.length;
+      sortLabel.textContent = SORT_MODES[sortModeIndex].label;
+      renderGrid();
+    });
+  }
 
-  toggleModeBtn.addEventListener('click', function () {
-    showAllCards = !showAllCards;
-    toggleModeBtn.setAttribute('aria-pressed', String(showAllCards));
-    toggleModeBtn.textContent = showAllCards ? 'All cards' : 'Best card';
-    renderGrid();
-  });
+  if (helpBtn && helpModal) {
+    helpBtn.addEventListener('click', function () {
+      if (typeof helpModal.showModal === 'function') helpModal.showModal();
+    });
+  }
+
+  if (helpClose && helpModal) {
+    helpClose.addEventListener('click', function () { helpModal.close(); });
+  }
 
   document.getElementById('modal-close').addEventListener('click', function () {
     modal.close();
@@ -421,6 +621,7 @@
     });
   }
 
+  syncTabsAndSwitch();
   renderGrid();
   applyHashRoute();
   window.addEventListener('hashchange', applyHashRoute);

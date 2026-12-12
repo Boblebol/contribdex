@@ -1,41 +1,66 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ContribDex — Contributor Card Binder</title>
+  <title>ContribDex — My Cards</title>
   <style>:root,
-html[data-theme="dark"] {
-  --bg: #0b0e17;
-  --bg-glow: #1a2238;
-  --surface: #141927;
-  --surface-2: #1d2438;
-  --text: #f3f6fc;
-  --muted: #93a1be;
-  --border: rgba(255, 255, 255, 0.1);
-  --accent: #facc15;
-  --modal-bg: rgba(15, 23, 42, 0.96);
-  --radius: 16px;
-}
-
 html[data-theme="light"] {
-  --bg: #f1f5f9;
-  --bg-glow: #e2e8f0;
+  --bg: #eef2f8;
+  --bg-top: #f7f9fd;
   --surface: #ffffff;
-  --surface-2: #f8fafc;
-  --text: #0f172a;
-  --muted: #475569;
-  --border: rgba(15, 23, 42, 0.14);
-  --accent: #ca8a04;
-  --modal-bg: rgba(255, 255, 255, 0.98);
+  --surface-soft: #f3f6fb;
+  --panel-grad-a: #e3e7f7;
+  --panel-grad-b: #edf1fc;
+  --text: #2a3142;
+  --text-strong: #1b2232;
+  --muted: #6e7a90;
+  --border: rgba(100, 116, 148, 0.16);
+  --shadow-sm: 0 3px 10px rgba(71, 85, 115, 0.10);
+  --shadow-md: 0 10px 28px rgba(71, 85, 115, 0.14);
+  --shadow-card: 0 8px 20px rgba(30, 41, 66, 0.22);
+  --shadow-card-hover: 0 18px 36px rgba(30, 41, 66, 0.34);
+  --accent: #38bdf8;
+  --accent-strong: #0284c7;
+  --switch-track: #d9e2ef;
+  --switch-track-on: #38bdf8;
+  --count-tab-bg: #5d687e;
+  --modal-bg: rgba(248, 250, 254, 0.97);
+  --modal-backdrop: rgba(15, 23, 42, 0.62);
 }
 
-html[data-present="1"] .topbar,
-html[data-present="1"] .controls {
+html[data-theme="dark"] {
+  --bg: #0f1420;
+  --bg-top: #151c2c;
+  --surface: #1b2336;
+  --surface-soft: #232d45;
+  --panel-grad-a: #222c46;
+  --panel-grad-b: #1c253b;
+  --text: #eef2fb;
+  --text-strong: #ffffff;
+  --muted: #93a2be;
+  --border: rgba(255, 255, 255, 0.1);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 10px 24px rgba(0, 0, 0, 0.5);
+  --shadow-card-hover: 0 20px 42px rgba(0, 0, 0, 0.68);
+  --accent: #38bdf8;
+  --accent-strong: #7dd3fc;
+  --switch-track: #2e3b56;
+  --switch-track-on: #38bdf8;
+  --count-tab-bg: #475569;
+  --modal-bg: rgba(20, 27, 45, 0.97);
+  --modal-backdrop: rgba(4, 8, 18, 0.8);
+}
+
+html[data-present="1"] .pocket-header,
+html[data-present="1"] .pocket-panel,
+html[data-present="1"] .sub-meta,
+html[data-present="1"] .sort-fab {
   display: none;
 }
 
-html[data-present="1"] .binder-grid {
+html[data-present="1"] .pocket-shell {
   padding-top: 24px;
 }
 
@@ -45,170 +70,690 @@ html[data-present="1"] .binder-grid {
 
 body {
   margin: 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: radial-gradient(circle at 20% 0%, var(--bg-glow) 0%, var(--bg) 55%);
+  font-family: "SF Pro Rounded", "Nunito", ui-rounded, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 280px, var(--bg) 100%);
   color: var(--text);
   min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-.topbar-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.icon-btn {
+/* --- Pokémon TCG Pocket Top Header --- */
+.pocket-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 0.85rem;
-  cursor: pointer;
+  box-shadow: 0 2px 14px rgba(30, 41, 66, 0.06);
 }
 
-.topbar {
-  max-width: 1200px;
+.pocket-header-inner {
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 28px 20px 16px;
+  height: 58px;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-spacer {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+
+.repo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+@media (max-width: 640px) {
+  .repo-pill {
+    display: none;
+  }
+}
+
+.repo-pill:hover {
+  color: var(--text-strong);
+  border-color: var(--accent);
+}
+
+.repo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4ade80, #38bdf8);
+  flex-shrink: 0;
+}
+
+.header-title {
+  margin: 0;
+  font-size: 1.24rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text-strong);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.circle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.circle-btn:hover {
+  color: var(--text-strong);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.circle-btn-sm {
+  width: 30px;
+  height: 30px;
+  font-size: 0.82rem;
+}
+
+.rainbow-bar {
+  height: 3.5px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #34d399 0%,
+    #a3e635 20%,
+    #facc15 40%,
+    #fb923c 58%,
+    #f472b6 76%,
+    #818cf8 90%,
+    #38bdf8 100%
+  );
+}
+
+/* --- Main Container --- */
+.pocket-shell {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 18px 14px 96px;
+}
+
+/* --- Floating Frosted Control Panel (TCG Pocket Style) --- */
+.pocket-panel {
+  background: var(--surface);
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.panel-tabs {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 14px 16px 12px;
+  background: linear-gradient(
+    170deg,
+    var(--panel-grad-a) 0%,
+    var(--panel-grad-b) 56%,
+    var(--surface) 56.5%,
+    var(--surface) 100%
+  );
+}
+
+.tab-tile {
+  flex: 0 1 116px;
+  min-width: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 10px 8px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(71, 85, 115, 0.12);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.tab-tile:hover {
+  transform: translateY(-2px);
+  color: var(--text-strong);
+}
+
+.tab-tile[aria-selected="true"] {
+  border-color: var(--accent);
+  color: var(--text-strong);
+  box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24);
+}
+
+.tab-tile[aria-selected="true"] .tab-icon {
+  color: var(--accent-strong);
+}
+
+.tab-icon {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.panel-bar {
+  display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px 13px;
+  background: var(--surface);
 }
 
-.brand h1 {
-  margin: 0;
-  font-size: clamp(1.4rem, 2.5vw, 2rem);
-  letter-spacing: -0.02em;
-}
-
-.brand p {
-  margin: 4px 0 0;
-  color: var(--muted);
+.count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text-strong);
   font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
-.controls {
-  max-width: 1200px;
-  margin: 0 auto 20px;
-  padding: 0 20px;
+.count-pill svg {
+  color: var(--muted);
+}
+
+.bar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pocket-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  padding: 2px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.switch-icon {
+  display: grid;
+  place-items: center;
+  transition: color 0.15s ease;
+}
+
+.pocket-switch[aria-pressed="true"] .switch-icon {
+  color: var(--accent-strong);
+}
+
+.switch-track {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--switch-track);
+  box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.16);
+  transition: background 0.18s ease;
+}
+
+.pocket-switch[aria-pressed="true"] .switch-track {
+  background: var(--switch-track-on);
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pocket-switch[aria-pressed="true"] .switch-thumb {
+  transform: translateX(24px);
+}
+
+.bar-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+}
+
+.search-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.search-icon-btn:hover,
+.search-icon-btn[aria-expanded="true"] {
+  background: var(--surface-soft);
+  color: var(--accent-strong);
+}
+
+.rarity-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.rarity-strip[hidden],
+.search-drawer[hidden] {
+  display: none;
+}
+
+.rarity-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.rarity-chip[aria-pressed="true"] {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+}
+
+.search-drawer {
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.search-drawer input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.search-drawer input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+
+.sub-meta {
+  margin: 0 4px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
   align-items: center;
 }
 
-.controls input,
-.controls select,
-.controls button {
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 9px 14px;
-  font-size: 0.9rem;
-}
-
-.controls input {
-  flex: 1 1 220px;
-}
-
-.controls button {
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.controls button[aria-pressed="true"] {
-  background: var(--accent);
-  color: #111827;
-  border-color: var(--accent);
-  font-weight: 700;
-}
-
+/* --- 3-Column TCG Pocket Binder Grid (scales smoothly on desktop) --- */
 .binder-grid {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px 60px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 11px;
+}
+
+@media (min-width: 720px) {
+  .binder-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+}
+
+@media (min-width: 980px) {
+  .binder-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 22px 18px;
+  }
+}
+
+@media (max-width: 390px) {
+  .binder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
 }
 
 .empty-state {
   grid-column: 1 / -1;
   text-align: center;
-  padding: 60px 20px;
+  padding: 54px 20px;
   color: var(--muted);
   background: var(--surface);
-  border-radius: var(--radius);
-  border: 1px dashed var(--border);
+  border-radius: 20px;
+  border: 1.5px dashed var(--border);
+  font-weight: 600;
 }
 
-/* Pokémon Card 3D Shell */
+/* --- Card Slot + TCG Pocket Angled Bottom-Left Count Tab --- */
 .card-slot {
-  perspective: 900px;
+  perspective: 960px;
   position: relative;
+  min-width: 0;
 }
 
+.card-count-tab {
+  position: absolute;
+  left: -1px;
+  bottom: -1px;
+  min-width: 44%;
+  height: 22px;
+  padding: 0 14px 0 10px;
+  background: var(--count-tab-bg);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(0 0, 82% 0, 100% 100%, 0 100%);
+  border-bottom-left-radius: 10px;
+  pointer-events: none;
+  z-index: 6;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
+/* --- Authentic Pokémon TCG Card Shell --- */
 .pkmn-card {
   --pointer-x: 50%;
   --pointer-y: 50%;
   --rx: 0deg;
   --ry: 0deg;
-  --card-accent: #94a3b8;
+  --body-a: #f4f6f9;
+  --body-b: #dfe5ee;
+  --body-c: #cfd7e3;
+  --ink: #181d26;
+  --ink-muted: rgba(24, 29, 38, 0.68);
+  --orb-a: #e2e8f0;
+  --orb-b: #94a3b8;
+  --orb-ink: #1e293b;
+  --art-a: #64748b;
+  --art-b: #1e293b;
+  --frame-bg: linear-gradient(135deg, #e7ebf2 0%, #c6ceda 45%, #eef1f6 75%, #b9c3d1 100%);
+
   position: relative;
   width: 100%;
   aspect-ratio: 63 / 88;
-  border-radius: var(--radius);
+  border-radius: 11px;
+  padding: 4.5%;
+  background: var(--frame-bg);
   transform-style: preserve-3d;
   transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.18s ease-out, box-shadow 0.2s ease;
+  transition: transform 0.16s ease-out, box-shadow 0.2s ease;
   cursor: pointer;
   user-select: none;
-  background: linear-gradient(155deg, #1f2937 0%, #0f172a 100%);
-  border: 6px solid #cbd5e1;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 12px;
-  color: #f8fafc;
+  container-type: inline-size;
 }
 
 .pkmn-card:hover {
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+  box-shadow: var(--shadow-card-hover);
 }
 
-/* Element Accents */
-.pkmn-card[data-type="lightning"] { --card-accent: #facc15; }
-.pkmn-card[data-type="fire"]      { --card-accent: #f97316; }
-.pkmn-card[data-type="water"]     { --card-accent: #38bdf8; }
-.pkmn-card[data-type="metal"]     { --card-accent: #94a3b8; }
-.pkmn-card[data-type="psychic"]   { --card-accent: #c084fc; }
-.pkmn-card[data-type="fighting"]  { --card-accent: #ef4444; }
-.pkmn-card[data-type="grass"]     { --card-accent: #4ade80; }
-.pkmn-card[data-type="colorless"] { --card-accent: #e2e8f0; }
-
-/* Rarity Borders & Holo Layers */
-.pkmn-card[data-rarity="common"] { border-color: #94a3b8; }
-.pkmn-card[data-rarity="holo"]   { border-color: #60a5fa; }
-.pkmn-card[data-rarity="v"]      { border-color: #c084fc; }
-.pkmn-card[data-rarity="vmax"]   { border-color: #f43f5e; }
-.pkmn-card[data-rarity="gold"]   {
-  border-color: #fbbf24;
-  background: linear-gradient(145deg, #3b2f0b 0%, #171204 100%);
+.pkmn-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
+/* Inner Printed Card Surface */
+.card-inner {
+  position: relative;
+  flex: 1;
+  border-radius: 7px;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.34), transparent 50%),
+    radial-gradient(circle at 82% 76%, rgba(255, 255, 255, 0.18), transparent 48%),
+    linear-gradient(162deg, var(--body-a) 0%, var(--body-b) 52%, var(--body-c) 100%);
+  color: var(--ink);
+  padding: 5.5% 6.5% 11%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38);
+}
+
+/* --- Element Palettes (Authentic Pokémon TCG Card Colors) --- */
+.pkmn-card[data-type="grass"] {
+  --body-a: #b8ea6f;
+  --body-b: #89cf44;
+  --body-c: #6ab52f;
+  --ink: #162909;
+  --ink-muted: rgba(22, 41, 9, 0.72);
+  --orb-a: #7ce043;
+  --orb-b: #2e8b1e;
+  --orb-ink: #ffffff;
+  --art-a: #4cb848;
+  --art-b: #165b28;
+}
+
+.pkmn-card[data-type="fire"] {
+  --body-a: #ff9c5c;
+  --body-b: #f26336;
+  --body-c: #d93f22;
+  --ink: #240a04;
+  --ink-muted: rgba(36, 10, 4, 0.72);
+  --orb-a: #ff7e38;
+  --orb-b: #c82817;
+  --orb-ink: #ffffff;
+  --art-a: #f97316;
+  --art-b: #7c1d12;
+}
+
+.pkmn-card[data-type="water"] {
+  --body-a: #86deff;
+  --body-b: #49b6ec;
+  --body-c: #2589cc;
+  --ink: #071e32;
+  --ink-muted: rgba(7, 30, 50, 0.72);
+  --orb-a: #45c7ff;
+  --orb-b: #0b69b8;
+  --orb-ink: #ffffff;
+  --art-a: #38bdf8;
+  --art-b: #0c4a6e;
+}
+
+.pkmn-card[data-type="lightning"] {
+  --body-a: #fff26b;
+  --body-b: #ffdc2e;
+  --body-c: #f0b60c;
+  --ink: #2a2003;
+  --ink-muted: rgba(42, 32, 3, 0.72);
+  --orb-a: #ffe63b;
+  --orb-b: #d99300;
+  --orb-ink: #1f1700;
+  --art-a: #facc15;
+  --art-b: #713f12;
+}
+
+.pkmn-card[data-type="psychic"] {
+  --body-a: #dca0e6;
+  --body-b: #b873c7;
+  --body-c: #924ca6;
+  --ink: #240c2b;
+  --ink-muted: rgba(36, 12, 43, 0.72);
+  --orb-a: #c67de0;
+  --orb-b: #742d94;
+  --orb-ink: #ffffff;
+  --art-a: #a855f7;
+  --art-b: #3b0764;
+}
+
+.pkmn-card[data-type="fighting"] {
+  --body-a: #ebb162;
+  --body-b: #d58332;
+  --body-c: #b45b1a;
+  --ink: #261104;
+  --ink-muted: rgba(38, 17, 4, 0.72);
+  --orb-a: #e68639;
+  --orb-b: #9e4211;
+  --orb-ink: #ffffff;
+  --art-a: #d97706;
+  --art-b: #5c240a;
+}
+
+.pkmn-card[data-type="metal"] {
+  --body-a: #dce3ea;
+  --body-b: #b3beca;
+  --body-c: #8b98a6;
+  --ink: #141c24;
+  --ink-muted: rgba(20, 28, 36, 0.7);
+  --orb-a: #cbd5e1;
+  --orb-b: #64748b;
+  --orb-ink: #0f172a;
+  --art-a: #94a3b8;
+  --art-b: #1e293b;
+}
+
+.pkmn-card[data-type="colorless"] {
+  --body-a: #f8fafd;
+  --body-b: #e6ebf2;
+  --body-c: #cfd7e3;
+  --ink: #1b2230;
+  --ink-muted: rgba(27, 34, 48, 0.68);
+  --orb-a: #ffffff;
+  --orb-b: #cbd5e1;
+  --orb-ink: #334155;
+  --art-a: #94a3b8;
+  --art-b: #334155;
+}
+
+/* --- Rarity Frames (Silver, Rainbow Holo, EX Full Art, VMAX, 24K Gold) --- */
+.pkmn-card[data-rarity="holo"] {
+  --frame-bg: linear-gradient(135deg, #c7e2ff 0%, #f5d0fe 28%, #fef08a 52%, #a7f3d0 76%, #93c5fd 100%);
+}
+
+.pkmn-card[data-rarity="v"] {
+  --frame-bg: conic-gradient(from 45deg, #67e8f9, #a78bfa, #f472b6, #fde047, #4ade80, #67e8f9);
+}
+
+.pkmn-card[data-rarity="v"] .card-inner {
+  background:
+    radial-gradient(circle at 50% 34%, var(--art-a) 0%, var(--art-b) 62%, #0c1220 100%);
+  color: #ffffff;
+  --ink: #ffffff;
+  --ink-muted: rgba(255, 255, 255, 0.78);
+}
+
+.pkmn-card[data-rarity="vmax"] {
+  --frame-bg: conic-gradient(from 120deg, #ff4ecd, #38bdf8, #facc15, #4ade80, #f43f5e, #ff4ecd);
+}
+
+.pkmn-card[data-rarity="vmax"] .card-inner {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 78, 205, 0.55), transparent 55%),
+    radial-gradient(circle at 78% 72%, rgba(56, 189, 248, 0.5), transparent 55%),
+    linear-gradient(155deg, var(--art-a) 0%, #17102a 70%, #090d18 100%);
+  color: #ffffff;
+  --ink: #ffffff;
+  --ink-muted: rgba(255, 255, 255, 0.8);
+}
+
+.pkmn-card[data-rarity="gold"] {
+  --frame-bg: linear-gradient(135deg, #fef9c3 0%, #facc15 26%, #ca8a04 52%, #fef08a 76%, #a16207 100%);
+}
+
+.pkmn-card[data-rarity="gold"] .card-inner {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(254, 249, 195, 0.45), transparent 50%),
+    linear-gradient(150deg, #b48212 0%, #785008 42%, #3f2804 100%);
+  color: #fef9c3;
+  --ink: #fef9c3;
+  --ink-muted: rgba(254, 249, 195, 0.8);
+}
+
+/* --- Interactive Holo Foil & Specular Glare --- */
 .card-shine,
 .card-glare {
   position: absolute;
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
+  z-index: 4;
+}
+
+.card-shine {
   opacity: 0;
   transition: opacity 0.25s ease;
+}
+
+.card-glare {
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--pointer-x) var(--pointer-y),
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    transparent 65%
+  );
+  transition: opacity 0.22s ease;
 }
 
 .pkmn-card:hover .card-shine,
@@ -223,197 +768,406 @@ body {
 }
 
 .pkmn-card[data-rarity="holo"] .card-shine {
-  background: radial-gradient(
-    circle at var(--pointer-x) var(--pointer-y),
-    rgba(255, 255, 255, 0.35),
-    rgba(96, 165, 250, 0.2) 35%,
-    transparent 70%
-  );
-  mix-blend-mode: color-dodge;
+  opacity: 0.24;
+  background:
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.0) 0%,
+      rgba(125, 211, 252, 0.34) 10%,
+      rgba(244, 114, 182, 0.28) 20%,
+      rgba(250, 204, 21, 0.3) 30%,
+      rgba(255, 255, 255, 0.0) 42%
+    );
+  mix-blend-mode: overlay;
 }
 
 .pkmn-card[data-rarity="v"] .card-shine {
+  opacity: 0.36;
   background:
     repeating-linear-gradient(
-      115deg,
-      rgba(255, 0, 128, 0.16) 0%,
-      rgba(0, 229, 255, 0.16) 12%,
-      rgba(255, 230, 0, 0.16) 24%
+      125deg,
+      rgba(255, 0, 128, 0.24) 0%,
+      rgba(0, 229, 255, 0.24) 14%,
+      rgba(255, 230, 0, 0.24) 28%,
+      rgba(74, 222, 128, 0.24) 42%
     ),
-    radial-gradient(circle at var(--pointer-x) var(--pointer-y), rgba(255, 255, 255, 0.45), transparent 60%);
+    radial-gradient(circle at var(--pointer-x) var(--pointer-y), rgba(255, 255, 255, 0.55), transparent 58%);
   mix-blend-mode: color-dodge;
 }
 
 .pkmn-card[data-rarity="vmax"] .card-shine {
+  opacity: 0.42;
   background:
     conic-gradient(from 90deg at var(--pointer-x) var(--pointer-y), #ff4ecd, #38bdf8, #facc15, #4ade80, #ff4ecd);
-  opacity: 0.22;
   mix-blend-mode: color-dodge;
 }
 
 .pkmn-card[data-rarity="gold"] .card-shine {
+  opacity: 0.45;
   background:
-    linear-gradient(125deg, rgba(251, 191, 36, 0.1) 20%, rgba(255, 255, 255, 0.55) 50%, rgba(251, 191, 36, 0.1) 80%),
-    radial-gradient(circle at var(--pointer-x) var(--pointer-y), rgba(254, 240, 138, 0.65), transparent 55%);
+    linear-gradient(125deg, rgba(254, 240, 138, 0.05) 20%, rgba(255, 255, 255, 0.65) 50%, rgba(254, 240, 138, 0.05) 80%),
+    radial-gradient(circle at var(--pointer-x) var(--pointer-y), rgba(254, 249, 195, 0.72), transparent 54%);
   mix-blend-mode: color-dodge;
 }
 
-.card-glare {
-  background: radial-gradient(
-    circle at var(--pointer-x) var(--pointer-y),
-    rgba(255, 255, 255, 0.26) 0%,
-    transparent 58%
-  );
-}
-
+/* --- Card Header (Stage + Name + HP + Energy Orb) --- */
 .card-head {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 6px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  z-index: 1;
+  justify-content: space-between;
+  gap: 3px;
+  z-index: 2;
+  margin-bottom: 3%;
+  min-width: 0;
+}
+
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.stage-pill {
+  flex-shrink: 0;
+  font-size: clamp(5px, 4cqi, 8px);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  padding: 1px 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #d8dfe8 100%);
+  color: #1e293b;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  text-transform: uppercase;
+}
+
+.pkmn-card[data-rarity="v"] .stage-pill,
+.pkmn-card[data-rarity="vmax"] .stage-pill {
+  background: linear-gradient(135deg, #fef08a, #f472b6, #38bdf8);
+  color: #0f172a;
+}
+
+.pkmn-card[data-rarity="gold"] .stage-pill {
+  background: linear-gradient(135deg, #fef9c3, #eab308);
+  color: #422006;
 }
 
 .card-name {
+  font-weight: 900;
+  font-size: clamp(8.5px, 7.2cqi, 15px);
+  line-height: 1.1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+
+.card-hp-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.card-hp-label {
+  font-size: clamp(4.5px, 3.8cqi, 7.5px);
+  font-weight: 800;
+  opacity: 0.82;
 }
 
 .card-hp {
-  color: var(--card-accent);
-  font-size: 0.82rem;
-  white-space: nowrap;
+  font-size: clamp(8px, 6.8cqi, 14px);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.energy-orb {
+  width: clamp(10px, 8.8cqi, 18px);
+  height: clamp(10px, 8.8cqi, 18px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--orb-a) 36%, var(--orb-b) 100%);
+  color: var(--orb-ink);
+  font-size: clamp(6px, 5.4cqi, 11px);
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+  flex-shrink: 0;
+}
+
+/* --- Illustration Box --- */
+.card-art-frame {
+  position: relative;
+  border-radius: 5px;
+  padding: 2.5px;
+  background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 50%, #e2e8f0 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  z-index: 2;
+}
+
+.pkmn-card[data-rarity="gold"] .card-art-frame {
+  background: linear-gradient(135deg, #fef9c3 0%, #ca8a04 50%, #fde047 100%);
 }
 
 .card-art {
-  margin: 8px 0;
-  aspect-ratio: 16 / 11;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.35));
-  border: 2px solid rgba(255, 255, 255, 0.18);
+  aspect-ratio: 16 / 10;
+  border-radius: 3.5px;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.08) 0deg 15deg, transparent 15deg 30deg),
+    radial-gradient(circle at 50% 45%, var(--art-a) 0%, var(--art-b) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   position: relative;
-  z-index: 1;
+}
+
+.card-art::after {
+  content: "";
+  position: absolute;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
 }
 
 .card-art img {
-  width: 78px;
-  height: 78px;
+  width: 54%;
+  max-width: 92px;
+  aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid var(--card-accent);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.45);
+  position: relative;
+  z-index: 1;
 }
 
 .avatar-fallback {
-  width: 74px;
-  height: 74px;
+  width: 52%;
+  max-width: 88px;
+  aspect-ratio: 1;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-weight: 800;
-  font-size: 1.5rem;
-  background: var(--card-accent);
+  font-weight: 900;
+  font-size: clamp(14px, 14cqi, 28px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(226, 232, 240, 0.85));
   color: #0f172a;
+  border: 2.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.4);
+  position: relative;
+  z-index: 1;
 }
 
+.card-caption-bar {
+  margin-top: 2.5%;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
+  color: #1e293b;
+  font-size: clamp(5.5px, 4.4cqi, 8.5px);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 2;
+}
+
+.pkmn-card[data-rarity="v"] .card-caption-bar,
+.pkmn-card[data-rarity="vmax"] .card-caption-bar,
+.pkmn-card[data-rarity="gold"] .card-caption-bar {
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* --- Attacks (Energy Cost Orbs + Title + Damage) --- */
 .card-attacks {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 8px;
-  z-index: 1;
+  gap: 5%;
+  margin-top: 4%;
+  z-index: 2;
 }
 
 .attack-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 0.78rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding-bottom: 4px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 5px;
+  padding-bottom: 3%;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.attack-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.pkmn-card[data-rarity="v"] .attack-row,
+.pkmn-card[data-rarity="vmax"] .attack-row,
+.pkmn-card[data-rarity="gold"] .attack-row {
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+
+.attack-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.cost-orb {
+  width: clamp(8px, 6.2cqi, 13px);
+  height: clamp(8px, 6.2cqi, 13px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--orb-a) 38%, var(--orb-b) 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.attack-info {
+  min-width: 0;
 }
 
 .attack-title {
-  font-weight: 600;
+  font-weight: 800;
+  font-size: clamp(7.5px, 6.6cqi, 13px);
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .attack-meta {
-  color: var(--muted);
-  font-size: 0.7rem;
+  color: var(--ink-muted);
+  font-size: clamp(5.5px, 4.6cqi, 9px);
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .attack-dmg {
-  font-weight: 800;
-  color: var(--card-accent);
+  font-weight: 900;
+  font-size: clamp(9px, 8cqi, 16px);
+  line-height: 1;
 }
 
+/* --- Card Footer --- */
 .card-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.68rem;
-  color: var(--muted);
-  margin-top: 6px;
-  z-index: 1;
-}
-
-.badge-count {
-  position: absolute;
-  top: -8px;
-  right: -6px;
-  background: var(--accent);
-  color: #111827;
+  font-size: clamp(5.5px, 4.6cqi, 9px);
   font-weight: 800;
-  font-size: 0.75rem;
-  padding: 3px 8px;
-  border-radius: 999px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-  z-index: 5;
+  color: var(--ink-muted);
+  padding-top: 3%;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  margin-top: auto;
+  z-index: 2;
 }
 
-/* TCG Pocket Inspection Modal */
-dialog#card-modal {
-  border: none;
-  border-radius: 20px;
+.pkmn-card[data-rarity="v"] .card-foot,
+.pkmn-card[data-rarity="vmax"] .card-foot,
+.pkmn-card[data-rarity="gold"] .card-foot {
+  border-top-color: rgba(255, 255, 255, 0.18);
+}
+
+.rarity-pips {
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+/* --- Floating Bottom-Right Sort FAB (TCG Pocket Style) --- */
+.sort-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 25;
+  height: 54px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(56, 189, 248, 0.45);
+  background: var(--surface);
+  color: var(--accent-strong);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.82rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sort-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(2, 132, 199, 0.3);
+}
+
+.sort-badge {
+  color: var(--text-strong);
+}
+
+/* --- TCG Pocket Inspection Modal --- */
+dialog#card-modal,
+dialog#help-modal {
+  border: 1px solid var(--border);
+  border-radius: 24px;
   background: var(--modal-bg);
   color: var(--text);
-  padding: 24px;
-  max-width: 560px;
+  padding: 20px;
+  max-width: 480px;
   width: 94vw;
-  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.55);
 }
 
-dialog#card-modal::backdrop {
-  background: rgba(2, 6, 23, 0.8);
-  backdrop-filter: blur(6px);
+dialog::backdrop {
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(8px);
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 16px;
+}
+
+.modal-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.modal-subtitle {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .modal-stage {
   display: flex;
   justify-content: center;
-  perspective: 1100px;
-  margin-bottom: 18px;
+  perspective: 1200px;
+  padding: 6px 0 18px;
 }
 
 .modal-stage .pkmn-card {
-  width: min(340px, 80vw);
+  width: min(310px, 76vw);
+  border-radius: 16px;
   cursor: grab;
+  box-shadow: 0 24px 54px rgba(15, 23, 42, 0.45);
+}
+
+.modal-stage .card-inner {
+  padding: 5.5% 6.5% 5.5%;
 }
 
 .lineage-strip {
@@ -421,32 +1175,34 @@ dialog#card-modal::backdrop {
   gap: 8px;
   flex-wrap: wrap;
   justify-content: center;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .lineage-btn {
-  background: var(--surface-2);
+  background: var(--surface-soft);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: inherit;
   font-size: 0.78rem;
+  font-weight: 700;
   cursor: pointer;
+  transition: all 0.14s ease;
 }
 
 .lineage-btn[aria-current="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 700;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: #ffffff;
 }
 
 .modal-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  font-size: 0.85rem;
 }
 
 .modal-nav,
@@ -459,14 +1215,76 @@ dialog#card-modal::backdrop {
 
 .modal-actions a,
 .modal-actions button {
-  color: var(--text);
-  background: var(--surface-2);
+  color: var(--text-strong);
+  background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 7px 11px;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-family: inherit;
   text-decoration: none;
   cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.modal-actions a:hover,
+.modal-actions button:hover {
+  border-color: var(--accent);
+}
+
+/* Help Modal */
+.help-body p {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.help-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tier-row {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
   font-size: 0.82rem;
+}
+
+.tier-row span:last-child {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.76rem;
+}
+
+.tier-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.tier-common { background: #94a3b8; }
+.tier-holo   { background: linear-gradient(135deg, #60a5fa, #c084fc); }
+.tier-v      { background: linear-gradient(135deg, #c084fc, #f472b6); }
+.tier-vmax   { background: linear-gradient(135deg, #fb7185, #facc15); }
+.tier-gold   { background: linear-gradient(135deg, #fde047, #ca8a04); }
+
+.help-formula {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem !important;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text-strong) !important;
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -478,49 +1296,167 @@ dialog#card-modal::backdrop {
 </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <h1 id="repo-title">ContribDex</h1>
-      <p id="repo-subtitle">Loading binder...</p>
+  <header class="pocket-header">
+    <div class="pocket-header-inner">
+      <div class="header-spacer">
+        <a id="repo-pill" class="repo-pill" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          <span class="repo-dot"></span>
+          <span id="repo-name">ContribDex</span>
+        </a>
+      </div>
+      <h1 id="repo-title" class="header-title">My Cards</h1>
+      <div class="header-actions">
+        <button id="theme-toggle" class="circle-btn" type="button" aria-label="Toggle dark/light theme" title="Toggle theme">🌙</button>
+        <button id="help-btn" class="circle-btn" type="button" aria-label="About ContribDex" title="Scoring & Rarities">?</button>
+      </div>
     </div>
-    <div class="topbar-actions">
-      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme">☀️ Light</button>
-    </div>
+    <div class="rainbow-bar" aria-hidden="true"></div>
   </header>
 
-  <section class="controls" aria-label="Binder filters">
-    <input id="search-input" type="search" placeholder="Search contributor..." aria-label="Search contributor" />
-    <select id="rarity-filter" aria-label="Filter by rarity">
-      <option value="all">All rarities</option>
-      <option value="gold">Gold Secret</option>
-      <option value="vmax">VMAX</option>
-      <option value="v">V / Full Art</option>
-      <option value="holo">Holo</option>
-      <option value="common">Common</option>
-    </select>
-    <button id="toggle-mode" type="button" aria-pressed="false">Best card</button>
-  </section>
+  <div class="pocket-shell">
+    <section class="pocket-panel" aria-label="Collection controls">
+      <div class="panel-tabs" role="tablist" aria-label="Collection views">
+        <button id="tab-binders" class="tab-tile" type="button" role="tab" aria-selected="true" data-tab="binders">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="4" width="18" height="20" rx="3"/>
+              <path d="M9 4v20"/>
+              <rect x="12" y="9" width="7" height="10" rx="1.5"/>
+            </svg>
+          </span>
+          <span class="tab-label">Binders</span>
+        </button>
 
-  <main id="binder-grid" class="binder-grid" aria-live="polite"></main>
+        <button id="tab-all" class="tab-tile" type="button" role="tab" aria-selected="false" data-tab="all">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="6" width="14" height="18" rx="2.5"/>
+              <path d="M10 4h11.5A2.5 2.5 0 0 1 24 6.5V20"/>
+              <circle cx="11" cy="15" r="3"/>
+            </svg>
+          </span>
+          <span class="tab-label">All Cards</span>
+        </button>
+
+        <button id="tab-rarity" class="tab-tile" type="button" role="tab" aria-selected="false" data-tab="rarity">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 4l2.8 6.2L23 11l-4.6 4.4 1.2 6.6L14 18.8 8.4 22l1.2-6.6L5 11l6.2-.8L14 4z"/>
+            </svg>
+          </span>
+          <span class="tab-label">Rarities</span>
+        </button>
+      </div>
+
+      <div class="panel-bar">
+        <div class="count-pill" title="Unlocked cards">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="2.5" width="12" height="15" rx="2"/>
+            <line x1="7" y1="7" x2="13" y2="7"/>
+            <line x1="7" y1="10.5" x2="11" y2="10.5"/>
+          </svg>
+          <span id="card-count">0</span>
+        </div>
+
+        <div class="bar-right">
+          <button id="toggle-mode" class="pocket-switch" type="button" aria-pressed="false" title="Toggle Best Card / All Cards">
+            <span class="switch-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="5" width="12" height="15" rx="2"/>
+                <path d="M9 3h9a2 2 0 0 1 2 2v12"/>
+                <circle cx="10" cy="12.5" r="2.5"/>
+              </svg>
+            </span>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </button>
+
+          <span class="bar-divider" aria-hidden="true"></span>
+
+          <button id="search-toggle" class="search-icon-btn" type="button" aria-expanded="false" aria-controls="search-drawer" aria-label="Search contributors">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="rarity-strip" class="rarity-strip" hidden>
+        <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">All</button>
+        <button class="rarity-chip" type="button" data-rarity="gold" aria-pressed="false">👑 Gold</button>
+        <button class="rarity-chip" type="button" data-rarity="vmax" aria-pressed="false">✦ VMAX</button>
+        <button class="rarity-chip" type="button" data-rarity="v" aria-pressed="false">★ V / EX</button>
+        <button class="rarity-chip" type="button" data-rarity="holo" aria-pressed="false">◆◆ Holo</button>
+        <button class="rarity-chip" type="button" data-rarity="common" aria-pressed="false">◆ Common</button>
+      </div>
+
+      <div id="search-drawer" class="search-drawer" hidden>
+        <input id="search-input" type="search" placeholder="Search contributor by name or handle..." aria-label="Search contributor" />
+        <select id="rarity-filter" aria-label="Filter by rarity" hidden>
+          <option value="all">All rarities</option>
+          <option value="gold">Gold Secret</option>
+          <option value="vmax">VMAX</option>
+          <option value="v">V / Full Art</option>
+          <option value="holo">Holo</option>
+          <option value="common">Common</option>
+        </select>
+      </div>
+    </section>
+
+    <p id="repo-subtitle" class="sub-meta">Loading binder...</p>
+
+    <main id="binder-grid" class="binder-grid" aria-live="polite"></main>
+  </div>
+
+  <button id="sort-fab" class="sort-fab" type="button" title="Sort cards" aria-label="Sort cards">
+    <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="4" width="14" height="19" rx="2.5"/>
+      <line x1="8" y1="9" x2="14" y2="9"/>
+      <line x1="8" y1="13" x2="12" y2="13"/>
+      <path d="M19 15h6M19 19h6M20.5 12.5l-1 9M24 12.5l-1 9"/>
+    </svg>
+    <span id="sort-label" class="sort-badge">Score</span>
+  </button>
 
   <dialog id="card-modal" aria-labelledby="modal-title">
     <div class="modal-header">
-      <strong id="modal-title">Card Inspection</strong>
-      <button id="modal-close" type="button" aria-label="Close">✕</button>
+      <div class="modal-title-wrap">
+        <strong id="modal-title">Card Inspection</strong>
+        <span id="modal-subtitle" class="modal-subtitle"></span>
+      </div>
+      <button id="modal-close" class="circle-btn circle-btn-sm" type="button" aria-label="Close">✕</button>
     </div>
     <div id="modal-stage" class="modal-stage"></div>
     <div id="lineage-strip" class="lineage-strip"></div>
     <div class="modal-actions">
       <div class="modal-nav">
-        <button id="nav-prev" type="button">← Previous</button>
+        <button id="nav-prev" type="button">← Prev</button>
         <button id="nav-next" type="button">Next →</button>
-        <button id="gyro-btn" type="button" hidden>Gyroscope</button>
+        <button id="gyro-btn" type="button" hidden>Gyro</button>
       </div>
       <div class="modal-share">
         <button id="copy-link-btn" type="button">🔗 Link</button>
         <button id="export-svg-btn" type="button">⬇ SVG</button>
         <a id="profile-link" href="#" target="_blank" rel="noopener noreferrer">Profile ↗</a>
       </div>
+    </div>
+  </dialog>
+
+  <dialog id="help-modal" aria-labelledby="help-title">
+    <div class="modal-header">
+      <strong id="help-title">ContribDex · Card Rules</strong>
+      <button id="help-close" class="circle-btn circle-btn-sm" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="help-body">
+      <p>Every contributor unlocks collectible cards as their repository impact grows. Past editions stay frozen in their evolution lineage.</p>
+      <div class="help-tiers">
+        <div class="tier-row"><span class="tier-dot tier-common"></span><strong>Common</strong><span>1+ pts · BASIC</span></div>
+        <div class="tier-row"><span class="tier-dot tier-holo"></span><strong>Holo</strong><span>50+ pts · STAGE 1</span></div>
+        <div class="tier-row"><span class="tier-dot tier-v"></span><strong>V / EX</strong><span>150+ pts · FULL ART</span></div>
+        <div class="tier-row"><span class="tier-dot tier-vmax"></span><strong>VMAX</strong><span>400+ pts · RADIANT</span></div>
+        <div class="tier-row"><span class="tier-dot tier-gold"></span><strong>Gold Secret</strong><span>1000+ pts · CROWN</span></div>
+      </div>
+      <p class="help-formula">Score = commits×2 + PRs×10 + issues×3 + round(log₂(1 + Δlines)×5)</p>
     </div>
   </dialog>
 
@@ -536,46 +1472,90 @@ dialog#card-modal::backdrop {
   var showAllCards = false;
   var searchQuery = '';
   var rarityFilter = 'all';
+  var sortModeIndex = 0;
+  var SORT_MODES = [
+    { key: 'score', label: 'Score' },
+    { key: 'serial', label: '# Serial' },
+    { key: 'rarity', label: 'Rarity' },
+    { key: 'name', label: 'A–Z' },
+  ];
+  var RARITY_RANK = { common: 1, holo: 2, v: 3, vmax: 4, gold: 5 };
+  var RARITY_STAGE = { common: 'BASIC', holo: 'STAGE 1', v: 'EX', vmax: 'VMAX', gold: 'GOLD' };
+  var RARITY_PIPS = { common: '◆', holo: '◆◆', v: '★', vmax: '★★', gold: '👑' };
+  var ELEMENT_SYMBOL = {
+    grass: '♣',
+    fire: '🔥',
+    water: '💧',
+    lightning: '⚡',
+    psychic: '✦',
+    fighting: '★',
+    metal: '⚙',
+    colorless: '◈',
+  };
+  var ELEMENT_COLORS = {
+    grass: { a: '#b8ea6f', b: '#6ab52f', ink: '#162909', orb: '#4cb848' },
+    fire: { a: '#ff9c5c', b: '#d93f22', ink: '#240a04', orb: '#f97316' },
+    water: { a: '#86deff', b: '#2589cc', ink: '#071e32', orb: '#38bdf8' },
+    lightning: { a: '#fff26b', b: '#f0b60c', ink: '#2a2003', orb: '#facc15' },
+    psychic: { a: '#dca0e6', b: '#924ca6', ink: '#240c2b', orb: '#a855f7' },
+    fighting: { a: '#ebb162', b: '#b45b1a', ink: '#261104', orb: '#d97706' },
+    metal: { a: '#dce3ea', b: '#8b98a6', ink: '#141c24', orb: '#94a3b8' },
+    colorless: { a: '#f8fafd', b: '#cfd7e3', ink: '#1b2230', orb: '#cbd5e1' },
+  };
+  var RARITY_FRAME = {
+    common: '#cfd7e2',
+    holo: '#93c5fd',
+    v: '#c084fc',
+    vmax: '#f43f5e',
+    gold: '#eab308',
+  };
+
   var visibleItems = [];
   var activeIndex = -1;
   var activeContributor = null;
   var activeCard = null;
 
-  var RARITY_HEX = {
-    common: '#94a3b8',
-    holo: '#3b82f6',
-    v: '#a855f7',
-    vmax: '#f43f5e',
-    gold: '#eab308',
-  };
-
   var grid = document.getElementById('binder-grid');
-  var repoTitle = document.getElementById('repo-title');
+  var repoPill = document.getElementById('repo-pill');
+  var repoNameEl = document.getElementById('repo-name');
   var repoSubtitle = document.getElementById('repo-subtitle');
+  var cardCountEl = document.getElementById('card-count');
   var searchInput = document.getElementById('search-input');
+  var searchToggleBtn = document.getElementById('search-toggle');
+  var searchDrawer = document.getElementById('search-drawer');
   var raritySelect = document.getElementById('rarity-filter');
+  var rarityStrip = document.getElementById('rarity-strip');
   var toggleModeBtn = document.getElementById('toggle-mode');
   var themeToggleBtn = document.getElementById('theme-toggle');
+  var tabBinders = document.getElementById('tab-binders');
+  var tabAll = document.getElementById('tab-all');
+  var tabRarity = document.getElementById('tab-rarity');
+  var sortFab = document.getElementById('sort-fab');
+  var sortLabel = document.getElementById('sort-label');
+  var helpBtn = document.getElementById('help-btn');
+  var helpModal = document.getElementById('help-modal');
+  var helpClose = document.getElementById('help-close');
   var modal = document.getElementById('card-modal');
   var modalStage = document.getElementById('modal-stage');
   var modalTitle = document.getElementById('modal-title');
+  var modalSubtitle = document.getElementById('modal-subtitle');
   var lineageStrip = document.getElementById('lineage-strip');
   var profileLink = document.getElementById('profile-link');
   var copyLinkBtn = document.getElementById('copy-link-btn');
   var exportSvgBtn = document.getElementById('export-svg-btn');
   var gyroBtn = document.getElementById('gyro-btn');
 
-  // --- Theme & Presentation Runtime (?theme=dark|light&present=1) ---
+  // --- Theme & Presentation Runtime (?theme=light|dark&present=1) ---
   var queryParams = new URLSearchParams(window.location.search);
   if (queryParams.get('present') === '1') {
     document.documentElement.setAttribute('data-present', '1');
   }
 
   function applyTheme(theme) {
-    var resolved = theme === 'light' ? 'light' : 'dark';
+    var resolved = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', resolved);
     if (themeToggleBtn) {
-      themeToggleBtn.textContent = resolved === 'dark' ? '☀️ Light' : '🌙 Dark';
+      themeToggleBtn.textContent = resolved === 'dark' ? '☀️' : '🌙';
     }
     try {
       window.localStorage.setItem('contribdex-theme', resolved);
@@ -588,10 +1568,7 @@ dialog#card-modal::backdrop {
       initialTheme = window.localStorage.getItem('contribdex-theme');
     } catch (_e) {}
   }
-  if (!initialTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-    initialTheme = 'light';
-  }
-  applyTheme(initialTheme || 'dark');
+  applyTheme(initialTheme || 'light');
 
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', function () {
@@ -600,10 +1577,16 @@ dialog#card-modal::backdrop {
     });
   }
 
+  var totalCards = contributors.reduce(function (acc, c) { return acc + c.cards.length; }, 0);
   if (state.repo) {
-    repoTitle.textContent = 'ContribDex · ' + state.repo.fullName;
-    var totalCards = contributors.reduce(function (acc, c) { return acc + c.cards.length; }, 0);
-    repoSubtitle.textContent = contributors.length + ' contributors · ' + totalCards + ' unlocked cards';
+    if (repoPill && repoNameEl) {
+      repoNameEl.textContent = state.repo.fullName;
+      if (state.repo.url) repoPill.href = state.repo.url;
+      repoPill.hidden = false;
+    }
+    if (repoSubtitle) {
+      repoSubtitle.textContent = state.repo.fullName + ' · ' + contributors.length + ' contributors · ' + totalCards + ' cards';
+    }
   }
 
   function el(tag, className, text) {
@@ -673,11 +1656,24 @@ dialog#card-modal::backdrop {
     cardEl.appendChild(el('div', 'card-shine'));
     cardEl.appendChild(el('div', 'card-glare'));
 
-    var head = el('div', 'card-head');
-    head.appendChild(el('span', 'card-name', contributor.name || contributor.login));
-    head.appendChild(el('span', 'card-hp', 'HP ' + card.hp));
-    cardEl.appendChild(head);
+    var inner = el('div', 'card-inner');
 
+    // Header: Stage + Name + HP + Energy Orb
+    var head = el('div', 'card-head');
+    var titleGroup = el('div', 'card-title-group');
+    titleGroup.appendChild(el('span', 'stage-pill', RARITY_STAGE[card.rarity] || 'BASIC'));
+    titleGroup.appendChild(el('span', 'card-name', contributor.name || contributor.login));
+    head.appendChild(titleGroup);
+
+    var hpGroup = el('div', 'card-hp-group');
+    hpGroup.appendChild(el('span', 'card-hp-label', 'HP'));
+    hpGroup.appendChild(el('span', 'card-hp', card.hp));
+    hpGroup.appendChild(el('span', 'energy-orb', ELEMENT_SYMBOL[card.type] || '◈'));
+    head.appendChild(hpGroup);
+    inner.appendChild(head);
+
+    // Framed Illustration Box
+    var artFrame = el('div', 'card-art-frame');
     var art = el('div', 'card-art');
     var fallback = el('div', 'avatar-fallback', (contributor.login || '?').slice(0, 2).toUpperCase());
     if (contributor.avatarUrl) {
@@ -692,56 +1688,88 @@ dialog#card-modal::backdrop {
     } else {
       art.appendChild(fallback);
     }
-    cardEl.appendChild(art);
+    artFrame.appendChild(art);
+    inner.appendChild(artFrame);
 
+    // Metallic Caption Strip
+    var serialStr = 'NO.' + String(card.serial).padStart(3, '0');
+    var lang = (state.repo && state.repo.primaryLanguage) || 'Git';
+    inner.appendChild(
+      el('div', 'card-caption-bar', serialStr + ' · ' + lang + ' · ' + card.scoreAtUnlock + ' pts')
+    );
+
+    // Attacks with Energy Cost Orbs
     var attacks = el('div', 'card-attacks');
     (card.attacks || []).forEach(function (atk) {
       var row = el('div', 'attack-row');
-      var left = el('div');
-      left.appendChild(el('div', 'attack-title', atk.name));
-      left.appendChild(el('div', 'attack-meta', atk.metric));
-      row.appendChild(left);
+      var costWrap = el('div', 'attack-cost');
+      var costCount = Math.max(1, Math.min(4, Number(atk.cost) || 1));
+      for (var i = 0; i < costCount; i++) {
+        costWrap.appendChild(el('span', 'cost-orb'));
+      }
+      row.appendChild(costWrap);
+
+      var info = el('div', 'attack-info');
+      info.appendChild(el('div', 'attack-title', atk.name));
+      info.appendChild(el('div', 'attack-meta', atk.metric));
+      row.appendChild(info);
+
       row.appendChild(el('span', 'attack-dmg', atk.damage));
       attacks.appendChild(row);
     });
-    cardEl.appendChild(attacks);
+    inner.appendChild(attacks);
 
+    // Footer
     var foot = el('div', 'card-foot');
-    foot.appendChild(el('span', '', '#' + String(card.serial).padStart(3, '0') + ' · ' + card.rarity.toUpperCase()));
-    foot.appendChild(el('span', '', card.releaseTag || 'main'));
-    cardEl.appendChild(foot);
+    foot.appendChild(el('span', '', '#' + String(card.serial).padStart(3, '0') + ' · ' + (card.releaseTag || 'main')));
+    foot.appendChild(el('span', 'rarity-pips', RARITY_PIPS[card.rarity] || '◆'));
+    inner.appendChild(foot);
 
+    cardEl.appendChild(inner);
     bindTilt(cardEl);
     return cardEl;
   }
 
   function buildStandaloneCardSvg(contributor, card) {
-    var border = RARITY_HEX[card.rarity] || '#94a3b8';
-    var name = escapeXml((contributor.name || contributor.login).slice(0, 22));
+    var border = RARITY_FRAME[card.rarity] || '#cfd7e2';
+    var palette = ELEMENT_COLORS[card.type] || ELEMENT_COLORS.colorless;
+    var isFullArt = card.rarity === 'v' || card.rarity === 'vmax' || card.rarity === 'gold';
+    var bgA = card.rarity === 'gold' ? '#b48212' : isFullArt ? palette.orb : palette.a;
+    var bgB = card.rarity === 'gold' ? '#3f2804' : isFullArt ? '#0f172a' : palette.b;
+    var ink = isFullArt ? '#ffffff' : palette.ink;
+    var name = escapeXml((contributor.name || contributor.login).slice(0, 20));
     var initials = escapeXml((contributor.login || '?').slice(0, 2).toUpperCase());
     var serial = '#' + String(card.serial).padStart(3, '0');
-    var repoName = escapeXml((state.repo && state.repo.fullName) || 'ContribDex');
+    var stage = RARITY_STAGE[card.rarity] || 'BASIC';
+    var sym = ELEMENT_SYMBOL[card.type] || '◈';
     var atk1 = (card.attacks && card.attacks[0]) || { name: 'Commit', metric: '', damage: 10 };
     var atk2 = (card.attacks && card.attacks[1]) || { name: 'Merge', metric: '', damage: 20 };
 
     return [
       '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448">',
-      '  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1f2937"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>',
-      '  <rect x="6" y="6" width="308" height="436" rx="18" fill="url(#bg)" stroke="' + border + '" stroke-width="8"/>',
-      '  <text x="24" y="40" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="18" font-weight="700">' + name + '</text>',
-      '  <text x="296" y="40" text-anchor="end" fill="' + border + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">HP ' + card.hp + '</text>',
-      '  <rect x="24" y="56" width="272" height="164" rx="12" fill="#0b1220" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>',
-      '  <circle cx="160" cy="138" r="46" fill="' + border + '"/>',
-      '  <text x="160" y="150" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="30" font-weight="800">' + initials + '</text>',
-      '  <text x="24" y="256" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="14" font-weight="700">' + escapeXml(atk1.name) + '</text>',
-      '  <text x="24" y="274" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk1.metric) + '</text>',
-      '  <text x="296" y="262" text-anchor="end" fill="' + border + '" font-family="system-ui,sans-serif" font-size="16" font-weight="800">' + atk1.damage + '</text>',
-      '  <line x1="24" y1="292" x2="296" y2="292" stroke="rgba(255,255,255,0.12)"/>',
-      '  <text x="24" y="320" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="14" font-weight="700">' + escapeXml(atk2.name) + '</text>',
-      '  <text x="24" y="338" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk2.metric) + '</text>',
-      '  <text x="296" y="326" text-anchor="end" fill="' + border + '" font-family="system-ui,sans-serif" font-size="16" font-weight="800">' + atk2.damage + '</text>',
-      '  <text x="24" y="418" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
-      '  <text x="296" y="418" text-anchor="end" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">' + repoName + '</text>',
+      '  <defs>',
+      '    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bgA + '"/><stop offset="100%" stop-color="' + bgB + '"/></linearGradient>',
+      '  </defs>',
+      '  <rect x="4" y="4" width="312" height="440" rx="18" fill="' + border + '"/>',
+      '  <rect x="14" y="14" width="292" height="420" rx="12" fill="url(#bg)"/>',
+      '  <rect x="24" y="24" width="54" height="18" rx="9" fill="#ffffff" fill-opacity="0.9"/>',
+      '  <text x="51" y="36.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="10" font-weight="900">' + stage + '</text>',
+      '  <text x="86" y="39" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="17" font-weight="900">' + name + '</text>',
+      '  <text x="268" y="39" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="900">HP ' + card.hp + '</text>',
+      '  <circle cx="284" cy="34" r="10" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="1.5"/>',
+      '  <text x="284" y="38" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11" font-weight="900">' + sym + '</text>',
+      '  <rect x="24" y="54" width="272" height="162" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
+      '  <circle cx="160" cy="135" r="46" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
+      '  <text x="160" y="147" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="30" font-weight="900">' + initials + '</text>',
+      '  <text x="26" y="260" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
+      '  <text x="26" y="278" fill="' + ink + '" fill-opacity="0.72" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk1.metric) + '</text>',
+      '  <text x="294" y="266" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
+      '  <line x1="26" y1="296" x2="294" y2="296" stroke="' + ink + '" stroke-opacity="0.2"/>',
+      '  <text x="26" y="326" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
+      '  <text x="26" y="344" fill="' + ink + '" fill-opacity="0.72" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk2.metric) + '</text>',
+      '  <text x="294" y="332" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
+      '  <text x="26" y="418" fill="' + ink + '" fill-opacity="0.75" font-family="system-ui,sans-serif" font-size="11" font-weight="700">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
+      '  <text x="294" y="418" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="12" font-weight="800">' + (RARITY_PIPS[card.rarity] || '◆') + '</text>',
       '</svg>',
     ].join('\n');
   }
@@ -762,6 +1790,9 @@ dialog#card-modal::backdrop {
     modalStage.textContent = '';
     lineageStrip.textContent = '';
     modalTitle.textContent = (contributor.name || contributor.login) + ' · #' + String(card.serial).padStart(3, '0');
+    if (modalSubtitle) {
+      modalSubtitle.textContent = (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + contributor.currentScore + ' pts · ' + contributor.cards.length + ' card(s) in lineage';
+    }
 
     updateHash({ card: contributor.login, serial: card.serial });
 
@@ -776,13 +1807,40 @@ dialog#card-modal::backdrop {
     }
 
     contributor.cards.forEach(function (c) {
-      var btn = el('button', 'lineage-btn', '#' + String(c.serial).padStart(3, '0') + ' ' + c.rarity.toUpperCase());
+      var btn = el('button', 'lineage-btn', '#' + String(c.serial).padStart(3, '0') + ' ' + (RARITY_STAGE[c.rarity] || c.rarity.toUpperCase()));
       btn.type = 'button';
       if (c.serial === card.serial) btn.setAttribute('aria-current', 'true');
       btn.addEventListener('click', function () {
         renderModalCard(contributor, c);
       });
       lineageStrip.appendChild(btn);
+    });
+  }
+
+  function syncTabsAndSwitch() {
+    if (toggleModeBtn) {
+      toggleModeBtn.setAttribute('aria-pressed', String(showAllCards));
+    }
+    if (tabBinders && tabAll) {
+      var rarityOpen = rarityStrip && !rarityStrip.hidden;
+      tabBinders.setAttribute('aria-selected', String(!showAllCards && !rarityOpen));
+      tabAll.setAttribute('aria-selected', String(showAllCards && !rarityOpen));
+      if (tabRarity) tabRarity.setAttribute('aria-selected', String(rarityOpen));
+    }
+  }
+
+  function sortItems(items) {
+    var mode = SORT_MODES[sortModeIndex].key;
+    return items.slice().sort(function (a, b) {
+      if (mode === 'serial') return a.card.serial - b.card.serial;
+      if (mode === 'rarity') {
+        var diff = (RARITY_RANK[b.card.rarity] || 0) - (RARITY_RANK[a.card.rarity] || 0);
+        return diff !== 0 ? diff : b.contributor.currentScore - a.contributor.currentScore;
+      }
+      if (mode === 'name') {
+        return (a.contributor.name || a.contributor.login).localeCompare(b.contributor.name || b.contributor.login);
+      }
+      return b.contributor.currentScore - a.contributor.currentScore || b.card.serial - a.card.serial;
     });
   }
 
@@ -804,6 +1862,11 @@ dialog#card-modal::backdrop {
       });
     });
 
+    visibleItems = sortItems(visibleItems);
+    if (cardCountEl) {
+      cardCountEl.textContent = String(visibleItems.length);
+    }
+
     if (visibleItems.length === 0) {
       grid.appendChild(el('div', 'empty-state', 'No cards match this filter.'));
       return;
@@ -821,11 +1884,20 @@ dialog#card-modal::backdrop {
       });
       slot.appendChild(cardEl);
 
-      if (!showAllCards && item.contributor.cards.length > 1) {
-        slot.appendChild(el('span', 'badge-count', '×' + item.contributor.cards.length));
-      }
+      var countValue = showAllCards ? 1 : item.contributor.cards.length;
+      slot.appendChild(el('span', 'card-count-tab', String(countValue)));
       grid.appendChild(slot);
     });
+  }
+
+  function setRarityFilter(value) {
+    rarityFilter = value || 'all';
+    if (raritySelect) raritySelect.value = rarityFilter;
+    var chips = document.querySelectorAll('.rarity-chip');
+    chips.forEach(function (chip) {
+      chip.setAttribute('aria-pressed', String(chip.getAttribute('data-rarity') === rarityFilter));
+    });
+    renderGrid();
   }
 
   function applyHashRoute() {
@@ -833,12 +1905,13 @@ dialog#card-modal::backdrop {
     if (!raw) return;
     var sp = new URLSearchParams(raw);
     if (sp.get('rarity')) {
-      rarityFilter = sp.get('rarity');
-      raritySelect.value = rarityFilter;
+      setRarityFilter(sp.get('rarity'));
     }
     if (sp.get('q')) {
       searchQuery = sp.get('q');
       searchInput.value = searchQuery;
+      if (searchDrawer) searchDrawer.hidden = false;
+      if (searchToggleBtn) searchToggleBtn.setAttribute('aria-expanded', 'true');
     }
     renderGrid();
 
@@ -858,22 +1931,85 @@ dialog#card-modal::backdrop {
     }
   }
 
-  searchInput.addEventListener('input', function (e) {
-    searchQuery = e.target.value || '';
-    renderGrid();
+  // --- Controls Wiring ---
+  if (tabBinders) {
+    tabBinders.addEventListener('click', function () {
+      showAllCards = false;
+      if (rarityStrip) rarityStrip.hidden = true;
+      syncTabsAndSwitch();
+      renderGrid();
+    });
+  }
+
+  if (tabAll) {
+    tabAll.addEventListener('click', function () {
+      showAllCards = true;
+      if (rarityStrip) rarityStrip.hidden = true;
+      syncTabsAndSwitch();
+      renderGrid();
+    });
+  }
+
+  if (tabRarity) {
+    tabRarity.addEventListener('click', function () {
+      if (rarityStrip) rarityStrip.hidden = !rarityStrip.hidden;
+      syncTabsAndSwitch();
+    });
+  }
+
+  if (toggleModeBtn) {
+    toggleModeBtn.addEventListener('click', function () {
+      showAllCards = !showAllCards;
+      syncTabsAndSwitch();
+      renderGrid();
+    });
+  }
+
+  if (searchToggleBtn && searchDrawer) {
+    searchToggleBtn.addEventListener('click', function () {
+      var open = searchDrawer.hidden;
+      searchDrawer.hidden = !open;
+      searchToggleBtn.setAttribute('aria-expanded', String(open));
+      if (open && searchInput) searchInput.focus();
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function (e) {
+      searchQuery = e.target.value || '';
+      renderGrid();
+    });
+  }
+
+  if (raritySelect) {
+    raritySelect.addEventListener('change', function (e) {
+      setRarityFilter(e.target.value || 'all');
+    });
+  }
+
+  document.querySelectorAll('.rarity-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      setRarityFilter(chip.getAttribute('data-rarity') || 'all');
+    });
   });
 
-  raritySelect.addEventListener('change', function (e) {
-    rarityFilter = e.target.value || 'all';
-    renderGrid();
-  });
+  if (sortFab && sortLabel) {
+    sortFab.addEventListener('click', function () {
+      sortModeIndex = (sortModeIndex + 1) % SORT_MODES.length;
+      sortLabel.textContent = SORT_MODES[sortModeIndex].label;
+      renderGrid();
+    });
+  }
 
-  toggleModeBtn.addEventListener('click', function () {
-    showAllCards = !showAllCards;
-    toggleModeBtn.setAttribute('aria-pressed', String(showAllCards));
-    toggleModeBtn.textContent = showAllCards ? 'All cards' : 'Best card';
-    renderGrid();
-  });
+  if (helpBtn && helpModal) {
+    helpBtn.addEventListener('click', function () {
+      if (typeof helpModal.showModal === 'function') helpModal.showModal();
+    });
+  }
+
+  if (helpClose && helpModal) {
+    helpClose.addEventListener('click', function () { helpModal.close(); });
+  }
 
   document.getElementById('modal-close').addEventListener('click', function () {
     modal.close();
@@ -948,6 +2084,7 @@ dialog#card-modal::backdrop {
     });
   }
 
+  syncTabsAndSwitch();
   renderGrid();
   applyHashRoute();
   window.addEventListener('hashchange', applyHashRoute);

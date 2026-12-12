@@ -5,64 +5,85 @@ export type SvgTheme = 'dark' | 'light';
 interface RarityStyle {
   label: string;
   stageLabel: string;
+  pips: string;
   borderStart: string;
+  borderMid: string;
   borderEnd: string;
   accent: string;
   holo: boolean;
+  fullArt: boolean;
 }
 
 const RARITY_STYLE: Record<Rarity, RarityStyle> = {
   common: {
     label: 'COMMON',
     stageLabel: 'BASIC',
-    borderStart: '#94a3b8',
-    borderEnd: '#64748b',
-    accent: '#94a3b8',
+    pips: '◆',
+    borderStart: '#e5e9f0',
+    borderMid: '#c4ccd8',
+    borderEnd: '#d8dee8',
+    accent: '#64748b',
     holo: false,
+    fullArt: false,
   },
   holo: {
     label: 'HOLO',
     stageLabel: 'STAGE 1',
-    borderStart: '#38bdf8',
-    borderEnd: '#6366f1',
-    accent: '#3b82f6',
+    pips: '◆◆',
+    borderStart: '#bae6fd',
+    borderMid: '#f5d0fe',
+    borderEnd: '#fde68a',
+    accent: '#0284c7',
     holo: true,
+    fullArt: false,
   },
   v: {
     label: 'V',
-    stageLabel: 'V · FULL ART',
-    borderStart: '#c084fc',
-    borderEnd: '#ec4899',
+    stageLabel: 'EX',
+    pips: '★',
+    borderStart: '#67e8f9',
+    borderMid: '#c084fc',
+    borderEnd: '#f472b6',
     accent: '#a855f7',
     holo: true,
+    fullArt: true,
   },
   vmax: {
     label: 'VMAX',
     stageLabel: 'VMAX',
+    pips: '★★',
     borderStart: '#fb7185',
-    borderEnd: '#f97316',
+    borderMid: '#facc15',
+    borderEnd: '#38bdf8',
     accent: '#f43f5e',
     holo: true,
+    fullArt: true,
   },
   gold: {
     label: 'GOLD',
-    stageLabel: 'SECRET RARE',
-    borderStart: '#fde047',
-    borderEnd: '#d97706',
-    accent: '#eab308',
+    stageLabel: 'GOLD',
+    pips: '👑',
+    borderStart: '#fef9c3',
+    borderMid: '#eab308',
+    borderEnd: '#a16207',
+    accent: '#ca8a04',
     holo: true,
+    fullArt: true,
   },
 };
 
-const ELEMENT_STYLE: Record<ElementType, { symbol: string; bgStart: string; bgEnd: string; orb: string }> = {
-  lightning: { symbol: '⚡', bgStart: '#422006', bgEnd: '#ca8a04', orb: '#facc15' },
-  fire: { symbol: '🔥', bgStart: '#450a0a', bgEnd: '#dc2626', orb: '#f97316' },
-  water: { symbol: '💧', bgStart: '#082f49', bgEnd: '#0284c7', orb: '#38bdf8' },
-  metal: { symbol: '⚙', bgStart: '#1e293b', bgEnd: '#64748b', orb: '#cbd5e1' },
-  psychic: { symbol: '✦', bgStart: '#3b0764', bgEnd: '#9333ea', orb: '#d8b4fe' },
-  fighting: { symbol: '★', bgStart: '#431407', bgEnd: '#c2410c', orb: '#fb923c' },
-  grass: { symbol: '♣', bgStart: '#052e16', bgEnd: '#16a34a', orb: '#4ade80' },
-  colorless: { symbol: '◈', bgStart: '#1e1b4b', bgEnd: '#475569', orb: '#e2e8f0' },
+const ELEMENT_STYLE: Record<
+  ElementType,
+  { symbol: string; bodyA: string; bodyB: string; ink: string; artA: string; artB: string; orb: string; orbInk: string }
+> = {
+  lightning: { symbol: '⚡', bodyA: '#fff26b', bodyB: '#f0b60c', ink: '#2a2003', artA: '#facc15', artB: '#713f12', orb: '#eab308', orbInk: '#1f1700' },
+  fire:      { symbol: '🔥', bodyA: '#ff9c5c', bodyB: '#d93f22', ink: '#240a04', artA: '#f97316', artB: '#7c1d12', orb: '#ea580c', orbInk: '#ffffff' },
+  water:     { symbol: '💧', bodyA: '#86deff', bodyB: '#2589cc', ink: '#071e32', artA: '#38bdf8', artB: '#0c4a6e', orb: '#0284c7', orbInk: '#ffffff' },
+  metal:     { symbol: '⚙', bodyA: '#dce3ea', bodyB: '#8b98a6', ink: '#141c24', artA: '#94a3b8', artB: '#1e293b', orb: '#64748b', orbInk: '#ffffff' },
+  psychic:   { symbol: '✦', bodyA: '#dca0e6', bodyB: '#924ca6', ink: '#240c2b', artA: '#a855f7', artB: '#3b0764', orb: '#9333ea', orbInk: '#ffffff' },
+  fighting:  { symbol: '★', bodyA: '#ebb162', bodyB: '#b45b1a', ink: '#261104', artA: '#d97706', artB: '#5c240a', orb: '#c2410c', orbInk: '#ffffff' },
+  grass:     { symbol: '♣', bodyA: '#b8ea6f', bodyB: '#6ab52f', ink: '#162909', artA: '#4cb848', artB: '#165b28', orb: '#16a34a', orbInk: '#ffffff' },
+  colorless: { symbol: '◈', bodyA: '#f8fafd', bodyB: '#cfd7e3', ink: '#1b2230', artA: '#94a3b8', artB: '#334155', orb: '#cbd5e1', orbInk: '#1e293b' },
 };
 
 const PALETTE: Record<
@@ -70,33 +91,24 @@ const PALETTE: Record<
   {
     bg: string;
     cardBg: string;
-    panelBg: string;
     borderEmpty: string;
     title: string;
-    subtitle: string;
     meta: string;
-    pillBg: string;
   }
 > = {
   dark: {
     bg: '#0b0e17',
     cardBg: '#131b2e',
-    panelBg: '#1e293b',
     borderEmpty: '#334155',
     title: '#f8fafc',
-    subtitle: '#cbd5e1',
     meta: '#94a3b8',
-    pillBg: '#0f172a',
   },
   light: {
     bg: '#f8fafc',
     cardBg: '#ffffff',
-    panelBg: '#f1f5f9',
     borderEmpty: '#cbd5e1',
     title: '#0f172a',
-    subtitle: '#334155',
     meta: '#64748b',
-    pillBg: '#e2e8f0',
   },
 };
 
@@ -116,76 +128,104 @@ export function sanitizeBadgeFilename(login: string): string {
 
 function renderCardInner(
   entry: ContributorEntry,
-  theme: SvgTheme,
+  _theme: SvgTheme,
   idPrefix: string,
   w: number,
   h: number,
 ): { defs: string; body: string } {
-  const palette = PALETTE[theme];
   const rStyle = RARITY_STYLE[entry.highestRarity];
   const latest = entry.cards[entry.cards.length - 1];
   const elKey: ElementType = latest?.type ?? 'colorless';
   const el = ELEMENT_STYLE[elKey];
 
-  const displayName = escapeXml((entry.name || entry.login).slice(0, 13));
+  const isGold = entry.highestRarity === 'gold';
+  const bodyA = isGold ? '#b48212' : rStyle.fullArt ? el.artA : el.bodyA;
+  const bodyB = isGold ? '#3f2804' : rStyle.fullArt ? '#0f172a' : el.bodyB;
+  const ink = rStyle.fullArt ? '#ffffff' : el.ink;
+  const inkMuted = rStyle.fullArt ? 'rgba(255,255,255,0.78)' : 'rgba(15,23,42,0.68)';
+
+  const displayName = escapeXml((entry.name || entry.login).slice(0, 12));
   const initials = escapeXml((entry.login || '?').slice(0, 2).toUpperCase());
   const hp = latest?.hp ?? 60;
   const serial = latest ? `#${String(latest.serial).padStart(3, '0')}` : '#001';
-  const atk = latest?.attacks?.[0];
-  const atkName = escapeXml((atk?.name ?? 'Commit Burst').slice(0, 14));
-  const atkDmg = atk ? String(atk.damage) : '10';
+  const atk1 = latest?.attacks?.[0];
+  const atk2 = latest?.attacks?.[1];
+  const atk1Name = escapeXml((atk1?.name ?? 'Commit Burst').slice(0, 13));
+  const atk1Dmg = atk1 ? String(atk1.damage) : '10';
+  const atk1Cost = Math.max(1, Math.min(3, atk1?.cost ?? 1));
+  const atk2Name = escapeXml((atk2?.name ?? 'PR Merge').slice(0, 13));
+  const atk2Dmg = atk2 ? String(atk2.damage) : '20';
+  const atk2Cost = Math.max(1, Math.min(3, atk2?.cost ?? 2));
 
   const frameGradId = `${idPrefix}-frame`;
+  const bodyGradId = `${idPrefix}-body`;
   const artGradId = `${idPrefix}-art`;
   const sheenGradId = `${idPrefix}-sheen`;
 
   const defs = `    <linearGradient id="${frameGradId}" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="${rStyle.borderStart}"/>
+      <stop offset="50%" stop-color="${rStyle.borderMid}"/>
       <stop offset="100%" stop-color="${rStyle.borderEnd}"/>
     </linearGradient>
+    <linearGradient id="${bodyGradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${bodyA}"/>
+      <stop offset="100%" stop-color="${bodyB}"/>
+    </linearGradient>
     <linearGradient id="${artGradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="${el.bgStart}"/>
-      <stop offset="100%" stop-color="${el.bgEnd}"/>
+      <stop offset="0%" stop-color="${el.artA}"/>
+      <stop offset="100%" stop-color="${el.artB}"/>
     </linearGradient>
     <linearGradient id="${sheenGradId}" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.18"/>
-      <stop offset="52%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="46%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="54%" stop-color="#ffffff" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>`;
 
-  const artW = w - 20;
-  const artH = Math.round(h * 0.42);
-  const artY = 36;
+  const pad = 6;
+  const artX = 11;
+  const artW = w - 22;
+  const artH = Math.round(h * 0.37);
+  const artY = 30;
   const cx = w / 2;
   const artCy = artY + artH / 2;
+  const stripY = artY + artH + 4;
+  const atk1Y = stripY + 26;
+  const atk2Y = atk1Y + 26;
+
+  const renderOrbs = (count: number, y: number): string =>
+    Array.from({ length: count })
+      .map((_, idx) => `    <circle cx="${16 + idx * 10}" cy="${y - 3}" r="4" fill="${el.orb}" stroke="#ffffff" stroke-width="0.9"/>`)
+      .join('\n');
 
   const holoOverlay = rStyle.holo
-    ? `    <rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="10" fill="url(#${sheenGradId})"/>
-    <text x="${w - 18}" y="${artY + 14}" fill="#ffffff" fill-opacity="0.7" font-family="system-ui,sans-serif" font-size="10">✦</text>`
+    ? `    <rect x="${pad}" y="${pad}" width="${w - pad * 2}" height="${h - pad * 2}" rx="8" fill="url(#${sheenGradId})"/>`
     : '';
 
-  const body = `    <rect width="${w}" height="${h}" rx="13" fill="url(#${frameGradId})"/>
-    <rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="10" fill="${palette.cardBg}"/>
-    <rect x="10" y="10" width="54" height="14" rx="7" fill="${palette.pillBg}" stroke="${rStyle.accent}" stroke-width="0.8"/>
-    <text x="37" y="20" text-anchor="middle" fill="${rStyle.accent}" font-family="system-ui,sans-serif" font-size="7.5" font-weight="800">${rStyle.stageLabel}</text>
-    <text x="${w - 28}" y="21" text-anchor="end" fill="${palette.title}" font-family="system-ui,sans-serif" font-size="9.5" font-weight="800">HP ${hp}</text>
-    <circle cx="${w - 16}" cy="17" r="7" fill="${el.orb}"/>
-    <text x="${w - 16}" y="20.5" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="8.5" font-weight="800">${el.symbol}</text>
-    <text x="11" y="32" fill="${palette.title}" font-family="system-ui,sans-serif" font-size="11" font-weight="800">${displayName}</text>
-    <rect x="10" y="${artY}" width="${artW}" height="${artH}" rx="7" fill="url(#${artGradId})" stroke="${rStyle.accent}" stroke-width="1.2"/>
-    <circle cx="${cx}" cy="${artCy}" r="28" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
-    <line x1="${cx - 28}" y1="${artCy}" x2="${cx + 28}" y2="${artCy}" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
-    <circle cx="${cx}" cy="${artCy}" r="21" fill="url(#${frameGradId})"/>
-    <circle cx="${cx}" cy="${artCy}" r="18" fill="${palette.cardBg}"/>
-    <text x="${cx}" y="${artCy + 6}" text-anchor="middle" fill="${palette.title}" font-family="system-ui,sans-serif" font-size="15" font-weight="800">${initials}</text>
-    <rect x="10" y="${artY + artH + 8}" width="${artW}" height="24" rx="6" fill="${palette.panelBg}"/>
-    <circle cx="21" cy="${artY + artH + 20}" r="5" fill="${el.orb}"/>
-    <text x="31" y="${artY + artH + 23.5}" fill="${palette.title}" font-family="system-ui,sans-serif" font-size="9" font-weight="700">${atkName}</text>
-    <text x="${w - 16}" y="${artY + artH + 23.5}" text-anchor="end" fill="${rStyle.accent}" font-family="system-ui,sans-serif" font-size="10" font-weight="800">${atkDmg}</text>
-    <line x1="10" y1="${h - 32}" x2="${w - 10}" y2="${h - 32}" stroke="${palette.borderEmpty}" stroke-width="1"/>
-    <text x="11" y="${h - 14}" fill="${rStyle.accent}" font-family="system-ui,sans-serif" font-size="8.5" font-weight="800">${rStyle.label} · ${entry.currentScore} pts</text>
-    <text x="${w - 11}" y="${h - 14}" text-anchor="end" fill="${palette.meta}" font-family="system-ui,sans-serif" font-size="8.5" font-weight="700">${serial} ×${entry.cards.length}</text>
+  const body = `    <rect width="${w}" height="${h}" rx="12" fill="url(#${frameGradId})"/>
+    <rect x="${pad}" y="${pad}" width="${w - pad * 2}" height="${h - pad * 2}" rx="8" fill="url(#${bodyGradId})"/>
+    <rect x="10" y="11" width="38" height="12" rx="6" fill="#ffffff" fill-opacity="0.92"/>
+    <text x="29" y="19.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="6.8" font-weight="900">${rStyle.stageLabel}</text>
+    <text x="52" y="20.5" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">${displayName}</text>
+    <text x="${w - 25}" y="20.5" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.8" font-weight="900">HP ${hp}</text>
+    <circle cx="${w - 15}" cy="17" r="6.5" fill="${el.orb}" stroke="#ffffff" stroke-width="1"/>
+    <text x="${w - 15}" y="20" text-anchor="middle" fill="${el.orbInk}" font-family="system-ui,sans-serif" font-size="7.5" font-weight="900">${el.symbol}</text>
+    <rect x="${artX}" y="${artY}" width="${artW}" height="${artH}" rx="5" fill="url(#${artGradId})" stroke="#e2e8f0" stroke-width="2"/>
+    <circle cx="${cx}" cy="${artCy}" r="26" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.8"/>
+    <circle cx="${cx}" cy="${artCy}" r="18" fill="#ffffff" fill-opacity="0.95"/>
+    <text x="${cx}" y="${artCy + 5.5}" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="14" font-weight="900">${initials}</text>
+    <rect x="${artX}" y="${stripY}" width="${artW}" height="12" rx="3" fill="${rStyle.fullArt ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.68)'}"/>
+    <text x="${cx}" y="${stripY + 8.5}" text-anchor="middle" fill="${rStyle.fullArt ? '#ffffff' : '#1e293b'}" font-family="system-ui,sans-serif" font-size="7" font-weight="800">${serial} · ${rStyle.label} · ${entry.currentScore} pts</text>
+${renderOrbs(atk1Cost, atk1Y)}
+    <text x="${18 + atk1Cost * 10}" y="${atk1Y}" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.8" font-weight="800">${atk1Name}</text>
+    <text x="${w - 12}" y="${atk1Y}" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">${atk1Dmg}</text>
+    <line x1="12" y1="${atk1Y + 8}" x2="${w - 12}" y2="${atk1Y + 8}" stroke="${ink}" stroke-opacity="0.16" stroke-width="0.9"/>
+${renderOrbs(atk2Cost, atk2Y)}
+    <text x="${18 + atk2Cost * 10}" y="${atk2Y}" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.8" font-weight="800">${atk2Name}</text>
+    <text x="${w - 12}" y="${atk2Y}" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">${atk2Dmg}</text>
+    <path d="M 0 ${h - 19} L ${Math.round(w * 0.36)} ${h - 19} L ${Math.round(w * 0.44)} ${h} L 12 ${h} Q 0 ${h} 0 ${h - 12} Z" fill="#5d687e"/>
+    <text x="${Math.round(w * 0.19)}" y="${h - 6}" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">${entry.cards.length}</text>
+    <text x="${w - 11}" y="${h - 9}" text-anchor="end" fill="${inkMuted}" font-family="system-ui,sans-serif" font-size="8.5" font-weight="900">${rStyle.pips}</text>
 ${holoOverlay}`;
 
   return { defs, body };

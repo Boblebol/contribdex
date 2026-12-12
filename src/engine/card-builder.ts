@@ -49,35 +49,35 @@ export function buildAttacks(stats: StatsSnapshot): [CardAttack, CardAttack] {
       name: 'Merge Impact',
       cost: stats.prsMerged >= 10 ? 3 : 2,
       damage: Math.min(180, 20 + stats.prsMerged * 12),
-      metric: `${stats.prsMerged} PR${stats.prsMerged === 1 ? '' : 's'} mergée${stats.prsMerged === 1 ? '' : 's'}`,
+      metric: `${stats.prsMerged} merged PR${stats.prsMerged === 1 ? '' : 's'}`,
     };
   } else if (stats.issuesClosed > 0) {
     attack2 = {
       name: 'Bug Squash',
       cost: 2,
       damage: Math.min(150, 20 + stats.issuesClosed * 10),
-      metric: `${stats.issuesClosed} issue${stats.issuesClosed === 1 ? '' : 's'} fermée${stats.issuesClosed === 1 ? '' : 's'}`,
+      metric: `${stats.issuesClosed} closed issue${stats.issuesClosed === 1 ? '' : 's'}`,
     };
   } else if (stats.deletions > 0) {
     attack2 = {
       name: 'Refactor Slash',
       cost: 2,
       damage: Math.min(130, 20 + Math.round(Math.log2(1 + stats.deletions) * 8)),
-      metric: `-${stats.deletions} lignes`,
+      metric: `-${stats.deletions} lines`,
     };
   } else if (stats.additions > 0) {
     attack2 = {
       name: 'Code Surge',
       cost: 2,
       damage: Math.min(120, 20 + Math.round(Math.log2(1 + stats.additions) * 7)),
-      metric: `+${stats.additions} lignes`,
+      metric: `+${stats.additions} lines`,
     };
   } else {
     attack2 = {
       name: 'First Blood',
       cost: 1,
       damage: 10,
-      metric: 'Contribution initiale',
+      metric: 'First contribution',
     };
   }
 

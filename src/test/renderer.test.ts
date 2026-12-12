@@ -29,7 +29,7 @@ describe('Renderer — HTML, SVG, README & PR Delta', () => {
     const html = renderHtmlBundle(state);
     assert.ok(html.includes('ContribDex'));
     assert.ok(html.includes('pkmn-card'));
-    assert.ok(html.includes('data-theme="dark"'));
+    assert.ok(html.includes('data-theme="light"'));
     assert.ok(html.includes('export-svg-btn'));
     assert.ok(html.includes('Boblebol/contribdex-demo'));
   });
