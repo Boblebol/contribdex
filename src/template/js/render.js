@@ -166,9 +166,70 @@
     }
   }
 
+  var activeFlipInner = null;
+
+  function setModalCardFlipped(flipped) {
+    if (!activeFlipInner) return;
+    activeFlipInner.classList.toggle('is-flipped', Boolean(flipped));
+    if (flipCardBtn) {
+      flipCardBtn.setAttribute('aria-pressed', String(Boolean(flipped)));
+    }
+  }
+
+  function buildCardBackElement(contributor, card) {
+    var back = el('div', 'card-face card-face-back');
+    back.setAttribute('aria-label', 'Card statistics breakdown');
+
+    var header = el('div', 'back-header');
+    var titleGroup = el('div', 'back-title-group');
+    titleGroup.appendChild(el('div', 'back-name', contributor.name || contributor.login));
+    titleGroup.appendChild(el('div', 'back-handle', '@' + contributor.login + ' · ' + (ELEMENT_LABEL[card.type] || card.type)));
+    header.appendChild(titleGroup);
+    header.appendChild(el('span', 'back-tier-pill', (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + card.scoreSnapshot + ' pts'));
+    back.appendChild(header);
+
+    var stats = card.statsSnapshot || {};
+    var gridEl = el('div', 'back-stats-grid');
+    var tiles = [
+      { label: 'Commits', value: String(stats.commits || 0) },
+      { label: 'PRs Merged', value: String(stats.prsMerged || 0) },
+      { label: 'Issues Closed', value: String(stats.issuesClosed || 0) },
+      { label: 'Lines ±', value: '+' + (stats.additions || 0) + ' / -' + (stats.deletions || 0) },
+    ];
+    tiles.forEach(function (t) {
+      var tile = el('div', 'back-stat-tile');
+      tile.appendChild(el('span', 'back-stat-value', t.value));
+      tile.appendChild(el('span', 'back-stat-label', t.label));
+      gridEl.appendChild(tile);
+    });
+    back.appendChild(gridEl);
+
+    var lineageBox = el('div', 'back-lineage-section');
+    var rank = RARITY_RANK[contributor.highestRarity] || 1;
+    var lineageLabel = el('div', 'back-lineage-label');
+    lineageLabel.appendChild(el('span', '', 'Evolution Lineage'));
+    lineageLabel.appendChild(el('span', '', rank + ' / 5 Tiers'));
+    lineageBox.appendChild(lineageLabel);
+    var track = el('div', 'back-tier-track');
+    for (var i = 1; i <= 5; i += 1) {
+      track.appendChild(el('span', i <= rank ? 'back-tier-step is-unlocked' : 'back-tier-step'));
+    }
+    lineageBox.appendChild(track);
+    back.appendChild(lineageBox);
+
+    var unlockedDate = card.unlockedAt ? String(card.unlockedAt).slice(0, 10) : '—';
+    var footer = el('div', 'back-footer');
+    footer.appendChild(el('span', '', 'NO.' + String(card.serial).padStart(3, '0') + ' · ' + (card.primaryLanguage || 'Code')));
+    footer.appendChild(el('span', '', 'Unlocked ' + unlockedDate));
+    back.appendChild(footer);
+
+    return back;
+  }
+
   function renderModalCard(contributor, card, slideDir) {
     activeContributor = contributor;
     activeCard = card;
+    activeFlipInner = null;
     modalStage.textContent = '';
     lineageStrip.textContent = '';
     modalTitle.textContent = (contributor.name || contributor.login) + ' · #' + String(card.serial).padStart(3, '0');
@@ -185,11 +246,26 @@
     modalStage.setAttribute('data-type', card.type);
     modalStage.setAttribute('data-rarity', card.rarity);
 
+    var scene = el('div', 'card-flip-scene');
+    var flipInner = el('div', 'card-flip-inner');
+    var frontFace = el('div', 'card-face card-face-front');
     var bigCard = buildCardElement(contributor, card, { foreground: true, skipBindTilt: true });
     if (slideDir) {
       bigCard.style.setProperty('--slide-x', (slideDir > 0 ? 22 : -22) + 'px');
     }
-    modalStage.appendChild(bigCard);
+    frontFace.appendChild(bigCard);
+    var backFace = buildCardBackElement(contributor, card);
+    flipInner.appendChild(frontFace);
+    flipInner.appendChild(backFace);
+    scene.appendChild(flipInner);
+    modalStage.appendChild(scene);
+    activeFlipInner = flipInner;
+    setModalCardFlipped(false);
+
+    scene.addEventListener('dblclick', function () {
+      setModalCardFlipped(!flipInner.classList.contains('is-flipped'));
+    });
+
     modalStageCleanup = bindTilt(bigCard, { maxTilt: 24, foreground: true, stageEl: modalStage });
 
     if (contributor.profileUrl) {
@@ -474,6 +550,12 @@
   document.getElementById('nav-next').addEventListener('click', function () {
     if (visibleItems.length) openModal((activeIndex + 1) % visibleItems.length, 1);
   });
+  if (flipCardBtn) {
+    flipCardBtn.addEventListener('click', function () {
+      if (!activeFlipInner) return;
+      setModalCardFlipped(!activeFlipInner.classList.contains('is-flipped'));
+    });
+  }
 
   if (copyLinkBtn) {
     copyLinkBtn.addEventListener('click', function () {
@@ -523,6 +605,10 @@
     if (!modal.open) return;
     if (e.key === 'ArrowLeft' && visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length, -1);
     if (e.key === 'ArrowRight' && visibleItems.length) openModal((activeIndex + 1) % visibleItems.length, 1);
+    if (e.key.toLowerCase() === 'f' && activeFlipInner) {
+      e.preventDefault();
+      setModalCardFlipped(!activeFlipInner.classList.contains('is-flipped'));
+    }
   });
 
   if (window.DeviceOrientationEvent) {

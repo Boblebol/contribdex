@@ -14,52 +14,26 @@
     { key: 'rarity', label: 'Rarity' },
     { key: 'name', label: 'A–Z' },
   ];
+  var SHARED_PALETTE = /* CONTRIBDEX_PALETTE */;
   var RARITY_RANK = { common: 1, holo: 2, v: 3, vmax: 4, gold: 5 };
-  var RARITY_STAGE = { common: 'BASIC', holo: 'STAGE 1', v: 'EX', vmax: 'VMAX', gold: 'GOLD' };
-  var RARITY_PIPS = { common: '◆', holo: '◆◆', v: '★', vmax: '★★', gold: '👑' };
-  var ELEMENT_SYMBOL = {
-    grass: '♣',
-    fire: '🔥',
-    water: '💧',
-    lightning: '⚡',
-    psychic: '✦',
-    fighting: '★',
-    darkness: '☾',
-    metal: '⚙',
-    dragon: '❖',
-    colorless: '◈',
-  };
-  var ELEMENT_LABEL = {
-    grass: 'Grass',
-    fire: 'Fire',
-    water: 'Water',
-    lightning: 'Lightning',
-    psychic: 'Psychic',
-    fighting: 'Fighting',
-    darkness: 'Darkness',
-    metal: 'Metal',
-    dragon: 'Dragon',
-    colorless: 'Colorless',
-  };
-  var ELEMENT_COLORS = {
-    grass: { a: '#b8ea6f', b: '#6ab52f', ink: '#162909', orb: '#4cb848' },
-    fire: { a: '#ff9c5c', b: '#d93f22', ink: '#240a04', orb: '#f97316' },
-    water: { a: '#86deff', b: '#2589cc', ink: '#071e32', orb: '#38bdf8' },
-    lightning: { a: '#fff26b', b: '#f0b60c', ink: '#2a2003', orb: '#facc15' },
-    psychic: { a: '#dca0e6', b: '#924ca6', ink: '#240c2b', orb: '#a855f7' },
-    fighting: { a: '#ebb162', b: '#b45b1a', ink: '#261104', orb: '#d97706' },
-    darkness: { a: '#5f738a', b: '#263445', ink: '#f8fafc', orb: '#1e293b' },
-    metal: { a: '#dce3ea', b: '#8b98a6', ink: '#141c24', orb: '#94a3b8' },
-    dragon: { a: '#dfbe6f', b: '#8e7328', ink: '#241b05', orb: '#a16207' },
-    colorless: { a: '#f8fafd', b: '#cfd7e3', ink: '#1b2230', orb: '#cbd5e1' },
-  };
-  var RARITY_FRAME = {
-    common: '#cfd7e2',
-    holo: '#93c5fd',
-    v: '#c084fc',
-    vmax: '#f43f5e',
-    gold: '#eab308',
-  };
+  var RARITY_STAGE = {};
+  var RARITY_PIPS = {};
+  var RARITY_FRAME = {};
+  Object.keys(SHARED_PALETTE.rarities || {}).forEach(function (k) {
+    var r = SHARED_PALETTE.rarities[k];
+    RARITY_STAGE[k] = r.stageLabel;
+    RARITY_PIPS[k] = r.pips;
+    RARITY_FRAME[k] = r.frame;
+  });
+  var ELEMENT_SYMBOL = {};
+  var ELEMENT_LABEL = {};
+  var ELEMENT_COLORS = {};
+  Object.keys(SHARED_PALETTE.elements || {}).forEach(function (k) {
+    var e = SHARED_PALETTE.elements[k];
+    ELEMENT_SYMBOL[k] = e.symbol;
+    ELEMENT_LABEL[k] = e.label;
+    ELEMENT_COLORS[k] = { a: e.bodyA, b: e.bodyB, ink: e.ink, orb: e.orb };
+  });
 
   var visibleItems = [];
   var activeIndex = -1;
@@ -99,6 +73,7 @@
   var profileLink = document.getElementById('profile-link');
   var copyLinkBtn = document.getElementById('copy-link-btn');
   var exportSvgBtn = document.getElementById('export-svg-btn');
+  var flipCardBtn = document.getElementById('flip-card-btn');
   var gyroBtn = document.getElementById('gyro-btn');
   var toastRegion = document.getElementById('toast-region');
 

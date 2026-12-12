@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PokedexState } from '../types.js';
+import { SHARED_PALETTE_PAYLOAD } from './palette.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const TEMPLATE_DIR = join(__dirname, '..', 'template');
@@ -41,7 +42,8 @@ export function renderHtmlBundle(state: PokedexState): string {
   const jsBody = JS_MODULES.map((file) =>
     readFileSync(join(TEMPLATE_DIR, 'js', file), 'utf8')
   ).join('\n');
-  const js = `(function () {\n  'use strict';\n${jsBody}\n})();`;
+  const safePalette = escapeJsonForHtml(SHARED_PALETTE_PAYLOAD);
+  const js = `(function () {\n  'use strict';\n${jsBody.replace('/* CONTRIBDEX_PALETTE */', safePalette)}\n})();`;
   const safeJson = escapeJsonForHtml(state);
 
   return html
