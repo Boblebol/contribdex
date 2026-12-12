@@ -9,7 +9,7 @@
 [![Git-Agnostic](https://img.shields.io/badge/forges-GitHub_%7C_GitLab_%7C_Any_Git-6366f1?style=flat-square)](./docs/USAGE.md#4-data-providers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-eab308?style=flat-square)](./package.json)
 
-[📖 **Complete Usage Guide (ASD-STE100)**](./docs/USAGE.md) · [⚡ Quick Start](#-30-second-quick-start) · [🏆 Contributors](#-contributors) · [🏗️ Architecture](#-architecture)
+[📖 **Complete Usage Guide (ASD-STE100)**](./docs/USAGE.md) · [⚡ Quick Start](#-30-second-quick-start) · [🏆 Contributors](#-contributors) · [🧩 Architecture](#-architecture)
 
 </div>
 
@@ -80,7 +80,7 @@ Want to add ContribDex to **GitHub Actions**, **GitLab CI**, or customize the vi
 
 ---
 
-## 🏗️ Architecture
+## 🧩 Architecture
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./.archify/architecture-dark.svg" />
