@@ -113,7 +113,7 @@
               <path d="M13.5 13.5L17 17"/>
             </svg>
             <input id="search-input" type="search" placeholder="Search trainers..." aria-label="Search contributor by name or handle" autocomplete="off" spellcheck="false" />
-            <kbd class="search-kbd" aria-hidden="true">⌘K</kbd>
+            <kbd id="search-kbd" class="search-kbd" aria-hidden="true">⌘K</kbd>
           </div>
 
           <button id="toggle-mode" class="apple-switch-btn" type="button" aria-pressed="false" title="Show all unlocked cards per contributor">
@@ -132,13 +132,17 @@
         </div>
       </div>
 
-      <div id="rarity-strip" class="rarity-strip" hidden>
-        <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">All</button>
-        <button class="rarity-chip" type="button" data-rarity="gold" aria-pressed="false"><span class="chip-dot chip-gold"></span>Gold</button>
-        <button class="rarity-chip" type="button" data-rarity="vmax" aria-pressed="false"><span class="chip-dot chip-vmax"></span>VMAX</button>
-        <button class="rarity-chip" type="button" data-rarity="v" aria-pressed="false"><span class="chip-dot chip-v"></span>V / EX</button>
-        <button class="rarity-chip" type="button" data-rarity="holo" aria-pressed="false"><span class="chip-dot chip-holo"></span>Holo</button>
-        <button class="rarity-chip" type="button" data-rarity="common" aria-pressed="false"><span class="chip-dot chip-common"></span>Common</button>
+      <div id="rarity-drawer" class="rarity-drawer" data-open="false">
+        <div class="rarity-drawer-inner">
+          <div id="rarity-strip" class="rarity-strip" aria-label="Filter by rarity">
+            <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">All</button>
+            <button class="rarity-chip" type="button" data-rarity="gold" aria-pressed="false"><span class="chip-dot chip-gold"></span>Gold</button>
+            <button class="rarity-chip" type="button" data-rarity="vmax" aria-pressed="false"><span class="chip-dot chip-vmax"></span>VMAX</button>
+            <button class="rarity-chip" type="button" data-rarity="v" aria-pressed="false"><span class="chip-dot chip-v"></span>V / EX</button>
+            <button class="rarity-chip" type="button" data-rarity="holo" aria-pressed="false"><span class="chip-dot chip-holo"></span>Holo</button>
+            <button class="rarity-chip" type="button" data-rarity="common" aria-pressed="false"><span class="chip-dot chip-common"></span>Common</button>
+          </div>
+        </div>
       </div>
     </section>
 
