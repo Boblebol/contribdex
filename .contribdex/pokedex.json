@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T14:43:27.036Z",
+  "generatedAt": "2026-12-12T14:44:33.754Z",
   "repo": {
-    "provider": "git",
+    "provider": "github",
     "fullName": "Boblebol/contribdex",
-    "description": "",
+    "description": "Interactive 3D holographic Pokémon-style contributor binder generator for GitHub & GitLab",
     "primaryLanguage": "TypeScript",
     "stars": 0,
     "url": "https://github.com/Boblebol/contribdex",
     "latestRelease": null
   },
-  "nextSerial": 2,
+  "nextSerial": 3,
   "contributors": {
     "git:c7210f762ebc": {
       "id": "git:c7210f762ebc",
@@ -50,6 +50,48 @@
             "deletions": 4
           },
           "unlockedAt": "2026-12-12T14:43:27.036Z",
+          "releaseTag": null
+        }
+      ]
+    },
+    "github:10797812": {
+      "id": "github:10797812",
+      "login": "Boblebol",
+      "name": "Boblebol",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/10797812?v=4",
+      "profileUrl": "https://github.com/Boblebol",
+      "currentScore": 66,
+      "highestRarity": "holo",
+      "cards": [
+        {
+          "serial": 2,
+          "rarity": "holo",
+          "stage": 1,
+          "hp": 100,
+          "type": "lightning",
+          "scoreAtUnlock": 66,
+          "attacks": [
+            {
+              "name": "Commit Burst",
+              "cost": 1,
+              "damage": 10,
+              "metric": "3 commits"
+            },
+            {
+              "name": "Refactor Slash",
+              "cost": 2,
+              "damage": 64,
+              "metric": "-46 lignes"
+            }
+          ],
+          "statsSnapshot": {
+            "commits": 3,
+            "prsMerged": 0,
+            "issuesClosed": 0,
+            "additions": 3848,
+            "deletions": 46
+          },
+          "unlockedAt": "2026-12-12T14:44:33.754Z",
           "releaseTag": null
         }
       ]
