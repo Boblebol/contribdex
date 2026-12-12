@@ -13,6 +13,9 @@ Make sure that your environment meets these requirements:
 - Git installed on your system.
 - Full Git history (`fetch-depth: 0`) when you run ContribDex in CI.
 
+> [!IMPORTANT]
+> Always set `fetch-depth: 0` (GitHub Actions) or `GIT_DEPTH: "0"` (GitLab CI). A shallow clone hides older commits and lowers contributor scores.
+
 ---
 
 ## 2. Installation
@@ -161,11 +164,14 @@ node dist-cli/cli.js pr \
 
 ContribDex calculates one score for each contributor:
 
-```text
-score = (commits * 2) + (prsMerged * 10) + (issuesClosed * 3) + round(log2(1 + additions + deletions) * 5)
-```
+$$
+\text{score} = 2C + 10P + 3I + \operatorname{round}\!\left(5 \cdot \log_2(1 + A + D)\right)
+$$
 
-The logarithm limits the effect of large diffs. Large generated files do not inflate a score.
+Where $C$ = commits, $P$ = merged pull/merge requests, $I$ = closed issues, and $A + D$ = additions + deletions (excluding lockfiles and generated assets).
+
+> [!TIP]
+> The logarithm limits the effect of large diffs. Large generated files do not inflate a score.
 
 | Tier | Minimum Score |
 | :--- | :--- |
@@ -237,7 +243,8 @@ https://<owner>.github.io/<repo>/
 
 Every Pokémon card badge in `README.md` links directly to the live binder.
 
-*(Note: For private repositories on GitHub, GitHub Pages requires GitHub Pro or Team. The default CI workflow automatically skips Pages deployment on private repos unless you set repository variable `ENABLE_GITHUB_PAGES=true`.)*
+> [!NOTE]
+> For private repositories on GitHub, GitHub Pages requires GitHub Pro or Team. The default CI workflow automatically skips Pages deployment on private repos unless you set repository variable `ENABLE_GITHUB_PAGES=true`.
 
 ---
 
@@ -319,22 +326,22 @@ The generated `index.html` file is a standalone web application. It requires no 
 
 ## 11. Troubleshooting
 
-### `fetch-depth` Warning or Missing Commits in CI
+> [!WARNING]
+> **`fetch-depth` Warning or Missing Commits in CI**
+> - **Cause**: CI performed a shallow clone (`fetch-depth: 1`).
+> - **Solution**: Set `fetch-depth: 0` in `actions/checkout@v4` or `GIT_DEPTH: "0"` in GitLab CI.
 
-**Cause**: CI performed a shallow clone (`fetch-depth: 1`).
-**Solution**: Set `fetch-depth: 0` in `actions/checkout@v4` or `GIT_DEPTH: "0"` in GitLab CI.
+> [!WARNING]
+> **`Orphan CONTRIBDEX marker found in README.md`**
+> - **Cause**: `README.md` contains only `<!-- CONTRIBDEX:START -->` or only `<!-- CONTRIBDEX:END -->`.
+> - **Solution**: Make sure that both markers are present as a matching pair.
 
-### `Orphan CONTRIBDEX marker found in README.md`
+> [!CAUTION]
+> **HTTP 403 or Rate Limit Errors on GitHub**
+> - **Cause**: The workflow does not have `issues: read` and `pull-requests: read` permissions, or `GITHUB_TOKEN` is missing.
+> - **Solution**: Set `GITHUB_TOKEN` and add `issues: read` and `pull-requests: read` under `permissions:` in your workflow.
 
-**Cause**: `README.md` contains only `<!-- CONTRIBDEX:START -->` or only `<!-- CONTRIBDEX:END -->`.
-**Solution**: Make sure that both markers are present as a matching pair.
-
-### HTTP 403 or Rate Limit Errors on GitHub
-
-**Cause**: The workflow does not have `issues: read` and `pull-requests: read` permissions, or `GITHUB_TOKEN` is missing.
-**Solution**: Set `GITHUB_TOKEN` and add `issues: read` and `pull-requests: read` under `permissions:` in your workflow.
-
-### Duplicate Contributor Entries Across Emails
-
-**Cause**: A contributor used multiple Git email addresses.
-**Solution**: Add a `.mailmap` file at the root of your repository to map secondary emails to one primary identity.
+> [!TIP]
+> **Duplicate Contributor Entries Across Emails**
+> - **Cause**: A contributor used multiple Git email addresses.
+> - **Solution**: Add a `.mailmap` file at the root of your repository to map secondary emails to one primary identity.
