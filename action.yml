@@ -54,14 +54,27 @@ runs:
         node-version: '20'
     - name: Build & Run ContribDex
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_REPO: ${{ inputs.repo }}
+        INPUT_PROVIDER: ${{ inputs.provider }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_STATE: ${{ inputs.state }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_OUT: ${{ inputs.out }}
+        INPUT_PAGES_URL: ${{ inputs.pages-url }}
+        INPUT_UPDATE_README: ${{ inputs.update-readme }}
+        INPUT_README_MODE: ${{ inputs.readme-mode }}
+        INPUT_PR_OUT: ${{ inputs.pr-out }}
+        INPUT_RECALCULATE: ${{ inputs.recalculate }}
       run: |
-        npm ci --prefix ${{ github.action_path }}
-        npm run build --prefix ${{ github.action_path }}
-        ARGS="--repo ${{ inputs.repo }} --provider ${{ inputs.provider }} --out ${{ inputs.out }}"
-        if [ -n "${{ inputs.state }}" ]; then ARGS="$ARGS --state ${{ inputs.state }}"; fi
-        if [ -n "${{ inputs.config }}" ]; then ARGS="$ARGS --config ${{ inputs.config }}"; fi
-        if [ -n "${{ inputs.pages-url }}" ]; then ARGS="$ARGS --pages-url ${{ inputs.pages-url }}"; fi
-        if [ "${{ inputs.update-readme }}" = "true" ]; then ARGS="$ARGS --update-readme --readme-mode ${{ inputs.readme-mode }}"; fi
-        if [ -n "${{ inputs.pr-out }}" ]; then ARGS="$ARGS --pr-out ${{ inputs.pr-out }}"; fi
-        if [ "${{ inputs.recalculate }}" = "true" ]; then ARGS="$ARGS --recalculate"; fi
-        GITHUB_TOKEN="${{ inputs.token }}" node ${{ github.action_path }}/dist-cli/cli.js $ARGS
+        npm ci --prefix "$ACTION_PATH"
+        npm run build --prefix "$ACTION_PATH"
+        args=(--repo "$INPUT_REPO" --provider "$INPUT_PROVIDER" --out "$INPUT_OUT")
+        if [ -n "$INPUT_STATE" ]; then args+=(--state "$INPUT_STATE"); fi
+        if [ -n "$INPUT_CONFIG" ]; then args+=(--config "$INPUT_CONFIG"); fi
+        if [ -n "$INPUT_PAGES_URL" ]; then args+=(--pages-url "$INPUT_PAGES_URL"); fi
+        if [ "$INPUT_UPDATE_README" = "true" ]; then args+=(--update-readme --readme-mode "$INPUT_README_MODE"); fi
+        if [ -n "$INPUT_PR_OUT" ]; then args+=(--pr-out "$INPUT_PR_OUT"); fi
+        if [ "$INPUT_RECALCULATE" = "true" ]; then args+=(--recalculate); fi
+        GITHUB_TOKEN="$INPUT_TOKEN" node "$ACTION_PATH/dist-cli/cli.js" "${args[@]}"
