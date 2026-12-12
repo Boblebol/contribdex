@@ -59,6 +59,7 @@ jobs:
           out: .contribdex
           pages-url: https://boblebol.github.io/contribdex/
           update-readme: 'true'
+          readme-mode: badges
 
       - name: Verify generated artifacts
         run: |

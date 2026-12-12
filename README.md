@@ -26,12 +26,9 @@
 ## 🏆 Contributors
 
 <!-- CONTRIBDEX:START -->
-<a href="https://boblebol.github.io/contribdex/">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./.contribdex/readme-preview-dark.svg" />
-  <img alt="ContribDex" src="./.contribdex/readme-preview-light.svg" />
-</picture>
-</a>
+<p align="center">
+  <a href="https://boblebol.github.io/contribdex/#card=Boblebol&serial=2"><img src="./.contribdex/badges/boblebol.svg" width="160" alt="Boblebol (HOLO · 91 pts)" /></a>
+</p>
 <!-- CONTRIBDEX:END -->
 
 > 🌐 **Live 3D Binder (GitHub Pages):** [boblebol.github.io/contribdex](https://boblebol.github.io/contribdex/) · Offline file: [`.contribdex/index.html`](./.contribdex/index.html)
