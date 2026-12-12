@@ -152,8 +152,20 @@
     var sym = ELEMENT_SYMBOL[card.type] || '◈';
     var evo = escapeXml(getEvolutionLabel(contributor, card).slice(0, 38));
     var bio = escapeXml(getContributorBio(contributor).slice(0, 56));
-    var atk1 = (card.attacks && card.attacks[0]) || { name: 'Tackle', metric: '', damage: 20 };
-    var atk2 = (card.attacks && card.attacks[1]) || { name: 'Body Slam', metric: '', damage: 50 };
+    var typeLabel = escapeXml(ELEMENT_LABEL[card.type] || 'Colorless');
+    var stripText = 'NO.' + String(card.serial).padStart(3, '0') + ' · ' + typeLabel + ' · ' + card.scoreAtUnlock + ' pts';
+    var atk1 = (card.attacks && card.attacks[0]) || { name: 'Tackle', cost: 1, metric: '', damage: 20 };
+    var atk2 = (card.attacks && card.attacks[1]) || { name: 'Body Slam', cost: 2, metric: '', damage: 50 };
+    var atk1Cost = Math.max(1, Math.min(3, Number(atk1.cost) || 1));
+    var atk2Cost = Math.max(1, Math.min(3, Number(atk2.cost) || 2));
+
+    var renderCostOrbs = function (count, y) {
+      var orbs = [];
+      for (var i = 0; i < count; i += 1) {
+        orbs.push('  <circle cx="' + (32 + i * 16) + '" cy="' + (y - 5) + '" r="6" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="1.2"/>');
+      }
+      return orbs.join('\n');
+    };
 
     return [
       '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448">',
@@ -169,14 +181,18 @@
       '  <circle cx="284" cy="34" r="10" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="1.5"/>',
       '  <text x="284" y="38" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="11" font-weight="900">' + sym + '</text>',
       evo ? '  <text x="26" y="53" fill="' + ink + '" fill-opacity="0.78" font-family="system-ui,sans-serif" font-size="9.5" font-style="italic" font-weight="700">' + evo + '</text>' : '',
-      '  <rect x="24" y="60" width="272" height="150" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
-      '  <circle cx="160" cy="135" r="44" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
-      '  <text x="160" y="146" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="28" font-weight="900">' + initials + '</text>',
-      '  <text x="26" y="254" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
-      '  <text x="294" y="256" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
-      '  <line x1="26" y1="274" x2="294" y2="274" stroke="' + ink + '" stroke-opacity="0.2"/>',
-      '  <text x="26" y="304" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
-      '  <text x="294" y="306" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
+      '  <rect x="24" y="60" width="272" height="146" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
+      '  <circle cx="160" cy="133" r="44" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
+      '  <text x="160" y="144" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="28" font-weight="900">' + initials + '</text>',
+      '  <rect x="24" y="212" width="272" height="20" rx="5" fill="' + (isFullArt ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.68)') + '"/>',
+      '  <text x="160" y="226" text-anchor="middle" fill="' + (isFullArt ? '#ffffff' : '#1e293b') + '" font-family="system-ui,sans-serif" font-size="10.5" font-weight="800">' + stripText + '</text>',
+      renderCostOrbs(atk1Cost, 266),
+      '  <text x="' + (34 + atk1Cost * 16) + '" y="266" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
+      '  <text x="294" y="268" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
+      '  <line x1="26" y1="284" x2="294" y2="284" stroke="' + ink + '" stroke-opacity="0.2"/>',
+      renderCostOrbs(atk2Cost, 314),
+      '  <text x="' + (34 + atk2Cost * 16) + '" y="314" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
+      '  <text x="294" y="316" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
       '  <rect x="24" y="346" width="272" height="44" rx="6" fill="' + (isFullArt ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.45)') + '" stroke="' + ink + '" stroke-opacity="0.2"/>',
       '  <text x="34" y="372" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="10.5" font-style="italic">' + bio + '</text>',
       '  <text x="26" y="418" fill="' + ink + '" fill-opacity="0.75" font-family="system-ui,sans-serif" font-size="11" font-weight="700">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
