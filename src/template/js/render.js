@@ -129,15 +129,40 @@
 
   function openModal(index, slideDir) {
     if (index < 0 || index >= visibleItems.length) return;
-    if (!modal.open) {
+    var wasOpen = modal.open;
+    if (!wasOpen) {
       lastFocusedBeforeModal = document.activeElement;
     }
     activeIndex = index;
     var item = visibleItems[index];
-    renderModalCard(item.contributor, item.card, slideDir || 0);
-    modal.removeAttribute('data-closing');
-    if (typeof modal.showModal === 'function' && !modal.open) {
-      modal.showModal();
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var sourceCardEl = !wasOpen && lastFocusedBeforeModal && lastFocusedBeforeModal.classList && lastFocusedBeforeModal.classList.contains('pkmn-card')
+      ? lastFocusedBeforeModal
+      : null;
+
+    var doOpen = function () {
+      renderModalCard(item.contributor, item.card, slideDir || 0);
+      modal.removeAttribute('data-closing');
+      if (typeof modal.showModal === 'function' && !modal.open) {
+        modal.showModal();
+      }
+    };
+
+    if (!wasOpen && sourceCardEl && typeof document.startViewTransition === 'function' && !reduced) {
+      sourceCardEl.style.viewTransitionName = 'active-card';
+      var transition = document.startViewTransition(function () {
+        sourceCardEl.style.viewTransitionName = '';
+        doOpen();
+        var stageCard = modalStage.querySelector('.pkmn-card');
+        if (stageCard) stageCard.style.viewTransitionName = 'active-card';
+      });
+      transition.finished.finally(function () {
+        sourceCardEl.style.viewTransitionName = '';
+        var stageCard = modalStage.querySelector('.pkmn-card');
+        if (stageCard) stageCard.style.viewTransitionName = '';
+      });
+    } else {
+      doOpen();
     }
   }
 

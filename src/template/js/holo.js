@@ -1,5 +1,5 @@
-  // --- Interactive 3D Holo Engine ---
-  function applyHoloCoords(cardEl, nx, ny, maxTilt) {
+  // --- Interactive 3D Holo Engine (Interruptible Spring Physics + 0% Idle CPU) ---
+  function applyHoloCoords(cardEl, nx, ny, maxTilt, opacityVal) {
     var x = Math.max(0, Math.min(1, nx));
     var y = Math.max(0, Math.min(1, ny));
     var dx = x - 0.5;
@@ -19,7 +19,11 @@
     cardEl.style.setProperty('--angle', angle);
     cardEl.style.setProperty('--rx', rx);
     cardEl.style.setProperty('--ry', ry);
-    cardEl.style.setProperty('--o', '1');
+    if (opacityVal !== undefined) {
+      cardEl.style.setProperty('--o', String(opacityVal));
+    } else {
+      cardEl.style.setProperty('--o', '1');
+    }
   }
 
   function resetHoloCoords(cardEl, isForeground) {
@@ -43,6 +47,12 @@
     var maxTilt = options.maxTilt || 14;
     var isForeground = Boolean(options.foreground);
     var target = options.stageEl || cardEl;
+    var stiffness = isForeground ? 185 : 220;
+    var damping = isForeground ? 21 : 24;
+
+    var spring = { nx: 0.5, ny: 0.5, vx: 0, vy: 0, tx: 0.5, ty: 0.5, active: false };
+    var springRaf = 0;
+    var lastTime = 0;
     var demoRaf = 0;
 
     function cancelDemo() {
@@ -52,14 +62,64 @@
       }
     }
 
+    function stopSpring() {
+      if (springRaf) {
+        cancelAnimationFrame(springRaf);
+        springRaf = 0;
+      }
+    }
+
+    function stepSpring(now) {
+      if (!lastTime) lastTime = now;
+      var dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      var ax = (spring.tx - spring.nx) * stiffness - spring.vx * damping;
+      var ay = (spring.ty - spring.ny) * stiffness - spring.vy * damping;
+      spring.vx += ax * dt;
+      spring.vy += ay * dt;
+      spring.nx += spring.vx * dt;
+      spring.ny += spring.vy * dt;
+
+      var dist = Math.abs(spring.tx - spring.nx) + Math.abs(spring.ty - spring.ny);
+      var vel = Math.abs(spring.vx) + Math.abs(spring.vy);
+
+      if (dist < 0.0008 && vel < 0.002) {
+        spring.nx = spring.tx;
+        spring.ny = spring.ty;
+        spring.vx = 0;
+        spring.vy = 0;
+        springRaf = 0;
+        lastTime = 0;
+        if (!spring.active) {
+          resetHoloCoords(cardEl, isForeground);
+        } else {
+          applyHoloCoords(cardEl, spring.nx, spring.ny, maxTilt, 1);
+        }
+        return;
+      }
+
+      var restOpacity = spring.active ? 1 : (isForeground ? 0.45 + Math.min(0.55, dist * 2) : Math.min(1, dist * 3));
+      applyHoloCoords(cardEl, spring.nx, spring.ny, maxTilt, restOpacity.toFixed(3));
+      springRaf = requestAnimationFrame(stepSpring);
+    }
+
+    function ensureSpringRunning() {
+      if (!springRaf) {
+        lastTime = 0;
+        springRaf = requestAnimationFrame(stepSpring);
+      }
+    }
+
     function updateFromClient(clientX, clientY) {
       cancelDemo();
       var rect = cardEl.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      var nx = (clientX - rect.left) / rect.width;
-      var ny = (clientY - rect.top) / rect.height;
+      spring.tx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      spring.ty = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      spring.active = true;
       cardEl.classList.add('is-active', 'is-interacting');
-      applyHoloCoords(cardEl, nx, ny, maxTilt);
+      ensureSpringRunning();
     }
 
     function onPointerMove(e) {
@@ -80,7 +140,11 @@
 
     function onReset() {
       cancelDemo();
-      resetHoloCoords(cardEl, isForeground);
+      spring.active = false;
+      spring.tx = 0.5;
+      spring.ty = 0.5;
+      cardEl.classList.remove('is-interacting');
+      ensureSpringRunning();
     }
 
     target.addEventListener('pointermove', onPointerMove);
@@ -94,25 +158,31 @@
 
       var start = performance.now();
       var duration = 1100;
-      var step = function (now) {
+      var demoStep = function (now) {
         var t = (now - start) / duration;
         if (t >= 1) {
           demoRaf = 0;
-          resetHoloCoords(cardEl, true);
+          spring.tx = 0.5;
+          spring.ty = 0.5;
+          spring.active = false;
+          ensureSpringRunning();
           return;
         }
         var ease = Math.sin(t * Math.PI);
-        var nx = 0.5 + Math.sin(t * Math.PI * 2) * 0.24 * ease;
-        var ny = 0.5 + Math.cos(t * Math.PI * 2) * 0.16 * ease;
+        spring.nx = 0.5 + Math.sin(t * Math.PI * 2) * 0.24 * ease;
+        spring.ny = 0.5 + Math.cos(t * Math.PI * 2) * 0.16 * ease;
+        spring.tx = spring.nx;
+        spring.ty = spring.ny;
         cardEl.classList.add('is-active');
-        applyHoloCoords(cardEl, nx, ny, maxTilt * 0.52);
-        demoRaf = requestAnimationFrame(step);
+        applyHoloCoords(cardEl, spring.nx, spring.ny, maxTilt * 0.52, 1);
+        demoRaf = requestAnimationFrame(demoStep);
       };
-      demoRaf = requestAnimationFrame(step);
+      demoRaf = requestAnimationFrame(demoStep);
     }
 
     return function cleanup() {
       cancelDemo();
+      stopSpring();
       target.removeEventListener('pointermove', onPointerMove);
       target.removeEventListener('pointerdown', onPointerDown);
       target.removeEventListener('pointerleave', onReset);
@@ -124,4 +194,3 @@
       }
     };
   }
-

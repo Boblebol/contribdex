@@ -44,8 +44,27 @@
   transform: translateY(8px) scale(0.96);
 }
 
+/* --- View Transitions (Card -> Modal Morph, Progressive Enhancement) --- */
+::view-transition-group(active-card) {
+  animation-duration: 0.36s;
+  animation-timing-function: var(--ease-apple-sheet);
+}
+
+::view-transition-old(active-card),
+::view-transition-new(active-card) {
+  height: 100%;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
 /* Reduced Motion (WCAG & Apple HIG Rule 5.4) */
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
   dialog#card-modal,
   dialog#help-modal,
   dialog::backdrop {
