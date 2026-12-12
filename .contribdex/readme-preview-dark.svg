@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="220" viewBox="0 0 820 220">
+  <rect width="820" height="220" rx="16" fill="#0b0e17" stroke="#334155" stroke-width="1"/>
+  <g transform="translate(342, 20)">
+    <rect width="136" height="180" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="3"/>
+    <text x="10" y="22" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="11" font-weight="700">boblebol</text>
+    <circle cx="68" cy="76" r="28" fill="#3b82f6"/>
+    <text x="68" y="83" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="18" font-weight="800">AL</text>
+    <text x="68" y="132" text-anchor="middle" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="11">HOLO · 62 pts</text>
+    <text x="68" y="156" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10">#001 · ×1</text>
+  </g>
+</svg>

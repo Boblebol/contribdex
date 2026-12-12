@@ -31,3 +31,10 @@ node dist-cli/cli.js demo .contribdex/demo
 # Génération sur un dépôt réel (auto-détecte git origin si --repo omis)
 node dist-cli/cli.js generate --repo Boblebol/hermes_agents --out dist --update-readme --pages-url https://boblebol.github.io/hermes_agents/
 ```
+
+<!-- CONTRIBDEX:START -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./.contribdex/readme-preview-dark.svg" />
+  <img alt="ContribDex" src="./.contribdex/readme-preview-light.svg" />
+</picture>
+<!-- CONTRIBDEX:END -->

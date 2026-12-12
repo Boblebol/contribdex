@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { buildDemoPokedexState } from './demo.js';
 import { mergePokedexState } from './engine/lineage.js';
+import { detectLocalGitRemote } from './providers/git.js';
 import { resolveProvider } from './providers/index.js';
 import { renderHtmlBundle } from './renderer/html.js';
 import { renderPrDeltaMarkdown, updateReadmeContent } from './renderer/readme.js';
@@ -15,19 +15,9 @@ export function detectGitRemote(cwd: string = process.cwd()): {
   repo: string;
   provider: ProviderName;
 } | null {
-  try {
-    const raw = execFileSync('git', ['remote', 'get-url', 'origin'], {
-      cwd,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    const match = raw.match(/(github\.com|gitlab\.com)[:/]([^/]+\/[^/.]+?)(?:\.git)?$/i);
-    if (!match) return null;
-    const provider: ProviderName = match[1].toLowerCase().includes('gitlab') ? 'gitlab' : 'github';
-    return { repo: match[2], provider };
-  } catch {
-    return null;
-  }
+  const detected = detectLocalGitRemote(cwd);
+  if (!detected) return null;
+  return { repo: detected.repo, provider: detected.forge };
 }
 
 async function loadPreviousState(stateSource?: string): Promise<PokedexState | null> {
@@ -186,19 +176,24 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
   });
 
   const detected = detectGitRemote();
+  const providerName = (values.provider as ProviderName) || 'auto';
   const repo =
     values.repo ??
     process.env.GITHUB_REPOSITORY ??
     process.env.CI_PROJECT_PATH ??
-    detected?.repo;
+    process.env.BITBUCKET_REPO_FULL_NAME ??
+    process.env.GITEA_REPO_NAME ??
+    detected?.repo ??
+    (providerName === 'git' || providerName === 'auto' ? basename(process.cwd()) : undefined);
   if (!repo) {
     throw new Error('Missing --repo <owner/name> (or GITHUB_REPOSITORY / CI_PROJECT_PATH / git origin)');
   }
 
-  const providerName = (values.provider as ProviderName) || detected?.provider || 'github';
   const token =
     values.token ??
-    (providerName === 'github' ? process.env.GITHUB_TOKEN : process.env.GITLAB_TOKEN);
+    (providerName === 'gitlab' || detected?.provider === 'gitlab'
+      ? process.env.GITLAB_TOKEN
+      : process.env.GITHUB_TOKEN);
   const outDir = values.out || 'dist';
   const maxPages = Math.max(1, Number(values['max-pages'] || '5'));
 

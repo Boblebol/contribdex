@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-cli/
-.contribdex/
+.contribdex/demo/
+.contribdex/pr-delta.md
 .DS_Store
 *.log

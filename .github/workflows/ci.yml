@@ -34,33 +34,117 @@ jobs:
       - name: Run tests
         run: npm test
 
-  contribdex:
-    name: Generate ContribDex Binder
+  contribdex-main:
+    name: Update ContribDex on main
     needs: test
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout (full history for git-agnostic stats)
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Run ContribDex Action
         uses: ./
         with:
           repo: ${{ github.repository }}
+          provider: auto
           token: ${{ secrets.GITHUB_TOKEN }}
-          out: dist
+          state: .contribdex/pokedex.json
+          out: .contribdex
+          update-readme: 'true'
 
       - name: Verify generated artifacts
         run: |
-          test -s dist/index.html
-          test -s dist/pokedex.json
-          test -s dist/readme-preview-dark.svg
-          test -s dist/readme-preview-light.svg
-          ls -lh dist/
+          test -s .contribdex/index.html
+          test -s .contribdex/pokedex.json
+          test -s .contribdex/readme-preview-dark.svg
+          test -s .contribdex/readme-preview-light.svg
+          ls -lh .contribdex/
 
       - name: Upload ContribDex bundle
         uses: actions/upload-artifact@v4
         with:
           name: contribdex-bundle
-          path: dist/
+          path: .contribdex/
           retention-days: 30
+
+      - name: Commit updated binder data to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .contribdex/pokedex.json .contribdex/readme-preview-dark.svg .contribdex/readme-preview-light.svg .contribdex/readme-preview.svg .contribdex/index.html README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(contribdex): update contributor binder [skip ci]"
+            git push
+          else
+            echo "No ContribDex changes to commit."
+          fi
+
+  contribdex-pr:
+    name: ContribDex PR Delta Comment
+    needs: test
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate PR Delta
+        uses: ./
+        with:
+          repo: ${{ github.repository }}
+          provider: auto
+          token: ${{ secrets.GITHUB_TOKEN }}
+          state: .contribdex/pokedex.json
+          out: dist
+          pr-out: dist/pr-delta.md
+
+      - name: Post or update PR comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const body = fs.readFileSync("dist/pr-delta.md", "utf8");
+            const headers = {
+              Authorization: `Bearer ${process.env.GH_TOKEN}`,
+              Accept: "application/vnd.github+json",
+              "User-Agent": "contribdex-ci",
+            };
+            const base = `https://api.github.com/repos/${process.env.REPO}`;
+            (async () => {
+              const res = await fetch(`${base}/issues/${process.env.PR_NUMBER}/comments?per_page=100`, { headers });
+              const comments = res.ok ? await res.json() : [];
+              const existing = Array.isArray(comments)
+                ? comments.find((c) => typeof c.body === "string" && c.body.includes("<!-- CONTRIBDEX-PR -->"))
+                : null;
+              const url = existing
+                ? `${base}/issues/comments/${existing.id}`
+                : `${base}/issues/${process.env.PR_NUMBER}/comments`;
+              const method = existing ? "PATCH" : "POST";
+              const out = await fetch(url, {
+                method,
+                headers: { ...headers, "Content-Type": "application/json" },
+                body: JSON.stringify({ body }),
+              });
+              if (!out.ok) {
+                console.error("Failed to post PR comment:", out.status, await out.text());
+                process.exit(1);
+              }
+              console.log(`ContribDex PR comment ${existing ? "updated" : "created"}.`);
+            })();
+          '

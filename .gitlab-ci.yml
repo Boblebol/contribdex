@@ -1,10 +1,25 @@
-pages:
+variables:
+  GIT_DEPTH: "0"
+
+contribdex:main:
   image: node:20-alpine
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:
-    - npx contribdex --provider gitlab --repo "$CI_PROJECT_PATH" --out public --state "$CI_PAGES_URL/pokedex.json"
+    - apk add --no-cache git
+    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out .contribdex --update-readme
   artifacts:
     paths:
-      - public
-  only:
-    - main
-    - tags
+      - .contribdex/
+
+contribdex:mr:
+  image: node:20-alpine
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  script:
+    - apk add --no-cache git
+    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out dist --pr-out dist/pr-delta.md
+    - cat dist/pr-delta.md
+  artifacts:
+    paths:
+      - dist/pr-delta.md

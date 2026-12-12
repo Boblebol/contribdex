@@ -97,6 +97,7 @@ export function renderPrDeltaMarkdown(
 ): string {
   const unlocks = diffPokedexUnlocks(previousState, nextState);
   const lines: string[] = [
+    '<!-- CONTRIBDEX-PR -->',
     `### 🃏 ContribDex · ${nextState.repo.fullName}`,
     '',
   ];

@@ -10,7 +10,7 @@ export type ElementType =
   | 'grass'
   | 'colorless';
 
-export type ProviderName = 'github' | 'gitlab';
+export type ProviderName = 'auto' | 'git' | 'github' | 'gitlab';
 
 export interface RarityThresholds {
   common: number;
