@@ -1,0 +1,110 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { loadContribDexConfig, normalizeConfig } from '../config.js';
+import { runCli, writeArtifacts } from '../cli.js';
+import { buildDemoPokedexState } from '../demo.js';
+import { renderHtmlBundle } from '../renderer/html.js';
+
+describe('Config — loading & normalization', () => {
+  it('normalizes valid fields and filters invalid types, thresholds, and attacks', () => {
+    const normalized = normalizeConfig({
+      defaultType: 'FIRE' as never,
+      types: { Alice: 'Psychic' as never, Bob: 'invalid-type' as never },
+      languageTypes: { TypeScript: 'Lightning' as never },
+      descriptions: { Alice: '  Core maintainer  ', Empty: '   ' },
+      thresholds: { holo: 45.4, v: -10, gold: Number.NaN, bogus: 100 } as never,
+      attacks: {
+        FIRE: {
+          fast: [{ name: '  Flame Wheel  ', effect: ' Burn ' }, { name: '' }],
+          heavy: [{ name: 'Overheat' }],
+        },
+        unknown: { fast: [{ name: 'Skip' }] },
+      } as never,
+    });
+
+    assert.equal(normalized.defaultType, 'fire');
+    assert.deepEqual(normalized.types, { alice: 'psychic' });
+    assert.deepEqual(normalized.languageTypes, { typescript: 'lightning' });
+    assert.deepEqual(normalized.descriptions, { alice: 'Core maintainer' });
+    assert.deepEqual(normalized.thresholds, { holo: 45 });
+    assert.deepEqual(normalized.attacks, {
+      fire: {
+        fast: [{ name: 'Flame Wheel', effect: 'Burn' }],
+        heavy: [{ name: 'Overheat', effect: '' }],
+      },
+    });
+  });
+
+  it('throws when explicit --config path does not exist and returns null when default is absent', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'contribdex-cfg-'));
+    try {
+      assert.equal(loadContribDexConfig(undefined, dir), null);
+      assert.throws(
+        () => loadContribDexConfig(join(dir, 'missing.json'), dir),
+        /config file not found/i,
+      );
+
+      const cfgPath = join(dir, 'custom.json');
+      writeFileSync(cfgPath, JSON.stringify({ types: { Alex: 'dragon' } }), 'utf8');
+      const loaded = loadContribDexConfig(cfgPath, dir);
+      assert.deepEqual(loaded?.types, { alex: 'dragon' });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('CLI — demo, render, pr & HTML dollar-sign safety', () => {
+  it('runs demo, render, and pr commands and creates nested output directories', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'contribdex-cli-'));
+    try {
+      const demoOut = join(dir, 'demo-out');
+      await runCli(['demo', demoOut]);
+      assert.ok(existsSync(join(demoOut, 'index.html')));
+      assert.ok(existsSync(join(demoOut, 'pokedex.json')));
+      assert.ok(existsSync(join(demoOut, 'badges')));
+
+      const renderOut = join(dir, 'render-out');
+      await runCli(['render', join(demoOut, 'pokedex.json'), '--out', renderOut]);
+      assert.ok(existsSync(join(renderOut, 'index.html')));
+
+      const prOut = join(dir, 'nested', 'dir', 'pr-delta.md');
+      await runCli(['pr', '--next', join(demoOut, 'pokedex.json'), '--out', prOut]);
+      const prMd = readFileSync(prOut, 'utf8');
+      assert.ok(prMd.includes('<!-- CONTRIBDEX-PR -->'));
+      assert.ok(prMd.includes('NEW'));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('preserves $&, $\' and $` literally inside embedded HTML JSON', () => {
+    const state = buildDemoPokedexState();
+    const first = Object.values(state.contributors)[0];
+    first.bio = "Price $& $' $` test";
+    const html = renderHtmlBundle(state);
+    const match = html.match(/<script id="pokedex-data" type="application\/json">([\s\S]*?)<\/script>/);
+    assert.ok(match, 'Expected embedded pokedex-data script');
+    const parsed = JSON.parse(match[1]);
+    assert.equal(parsed.contributors[first.id].bio, "Price $& $' $` test");
+  });
+
+  it('writes artifacts cleanly with writeArtifacts', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'contribdex-art-'));
+    try {
+      const state = buildDemoPokedexState();
+      const out = writeArtifacts(state, join(dir, 'out'));
+      assert.ok(existsSync(out.jsonPath));
+      assert.ok(existsSync(out.htmlPath));
+      assert.ok(existsSync(out.darkSvgPath));
+      assert.ok(existsSync(out.lightSvgPath));
+      assert.ok(existsSync(out.badgeDarkPath));
+      assert.ok(existsSync(out.badgeLightPath));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
