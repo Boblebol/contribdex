@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -57,6 +57,7 @@ export function writeArtifacts(
 } {
   mkdirSync(outDir, { recursive: true });
   const badgesDir = join(outDir, 'badges');
+  rmSync(badgesDir, { recursive: true, force: true });
   mkdirSync(badgesDir, { recursive: true });
 
   const jsonPath = join(outDir, 'pokedex.json');
