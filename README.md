@@ -10,12 +10,14 @@
 [![Free GitHub Pages](https://img.shields.io/badge/GitHub_Pages-free_deploy-22c55e?style=flat-square)](./docs/USAGE.md#8-free-github-pages-deployment)
 [![License: MIT](https://img.shields.io/badge/license-MIT-eab308?style=flat-square)](./package.json)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./.contribdex/badge-dark.svg" />
-  <img alt="ContribDex Summary Badge" src="./.contribdex/badge-light.svg" />
-</picture>
+<a href="https://boblebol.github.io/contribdex/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.contribdex/badge-dark.svg" />
+    <img alt="ContribDex Summary Badge" src="./.contribdex/badge-light.svg" />
+  </picture>
+</a>
 
-[📖 **Complete Usage Guide (ASD-STE100)**](./docs/USAGE.md) · [⚡ Quick Start](#-30-second-quick-start) · [🏆 Contributors](#-contributors) · [🚀 Free Pages Deploy](#-free-github-pages-thank-you-site) · [🧩 Architecture](#-architecture)
+[🌐 **Live 3D Binder**](https://boblebol.github.io/contribdex/) · [📖 **Complete Usage Guide (ASD-STE100)**](./docs/USAGE.md) · [⚡ Quick Start](#-30-second-quick-start) · [🏆 Contributors](#-contributors) · [🚀 Free Pages Deploy](#-free-github-pages-thank-you-site) · [🧩 Architecture](#-architecture)
 
 </div>
 
@@ -24,13 +26,15 @@
 ## 🏆 Contributors
 
 <!-- CONTRIBDEX:START -->
+<a href="https://boblebol.github.io/contribdex/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./.contribdex/readme-preview-dark.svg" />
   <img alt="ContribDex" src="./.contribdex/readme-preview-light.svg" />
 </picture>
+</a>
 <!-- CONTRIBDEX:END -->
 
-> Open the interactive 3D binder: [`.contribdex/index.html`](./.contribdex/index.html)
+> 🌐 **Live 3D Binder (GitHub Pages):** [boblebol.github.io/contribdex](https://boblebol.github.io/contribdex/) · Offline file: [`.contribdex/index.html`](./.contribdex/index.html)
 
 ---
 
@@ -101,12 +105,14 @@ GitHub strips JavaScript and custom CSS from `README.md`. ContribDex solves this
 
 ## 🧩 Architecture
 
+<a href="https://boblebol.github.io/contribdex/architecture.html">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./.archify/architecture-dark.svg" />
   <img alt="ContribDex Architecture" src="./.archify/architecture-light.svg" />
 </picture>
+</a>
 
-> Explore the interactive architecture diagram: [`.archify/architecture.html`](./.archify/architecture.html)
+> 🌐 **Interactive Architecture (GitHub Pages):** [boblebol.github.io/contribdex/architecture.html](https://boblebol.github.io/contribdex/architecture.html) · Offline file: [`.archify/architecture.html`](./.archify/architecture.html)
 
 ---
 

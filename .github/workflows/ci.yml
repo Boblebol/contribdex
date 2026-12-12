@@ -57,7 +57,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           state: .contribdex/pokedex.json
           out: .contribdex
-          pages-url: ${{ (github.event.repository.visibility == 'public' || vars.ENABLE_GITHUB_PAGES == 'true') && format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) || '' }}
+          pages-url: https://boblebol.github.io/contribdex/
           update-readme: 'true'
 
       - name: Verify generated artifacts
@@ -147,6 +147,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           state: .contribdex/pokedex.json
           out: dist
+          pages-url: https://boblebol.github.io/contribdex/
           pr-out: dist/pr-delta.md
 
       - name: Post or update PR comment
