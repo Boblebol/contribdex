@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { escapeJsonForHtml, renderHtmlBundle } from '../renderer/html.js';
-import { renderCardBadgeSvg, renderReadmeSvg, renderRepoBadgeSvg, sanitizeBadgeFilename } from '../renderer/svg.js';
-import { renderPrDeltaMarkdown, updateReadmeBadgesContent, updateReadmeContent } from '../renderer/readme.js';
+import { renderCardBadgeSvg, renderChibiCardSvg, renderReadmeSvg, renderRepoBadgeSvg, sanitizeBadgeFilename } from '../renderer/svg.js';
+import { renderPrDeltaMarkdown, updateReadmeBadgesContent, updateReadmeChibiContent, updateReadmeContent } from '../renderer/readme.js';
 import { mergePokedexState } from '../engine/lineage.js';
 import { buildDemoPokedexState } from '../demo.js';
 import { RepoMeta } from '../types.js';
@@ -124,6 +124,32 @@ describe('Renderer — HTML, SVG, README & PR Delta', () => {
     assert.equal(
       readme,
       updateReadmeBadgesContent(readme, state, './.contribdex/badges', 'https://example.github.io/repo/'),
+    );
+  });
+
+  it('renders Camo-safe minimalist chibi card SVGs and chibi README wall', () => {
+    const state = buildDemoPokedexState();
+    const first = Object.values(state.contributors)[0];
+
+    const chibiSvg = renderChibiCardSvg(first, 'dark');
+    assert.ok(chibiSvg.includes('width="88"'));
+    assert.ok(chibiSvg.includes('height="116"'));
+    assert.ok(chibiSvg.includes('chibi-frame'));
+    assert.ok(!chibiSvg.includes('<image'));
+    assert.ok(!chibiSvg.includes('<script'));
+
+    const readme = updateReadmeChibiContent(
+      '# Repo\n',
+      state,
+      './.contribdex/chibi',
+      'https://example.github.io/repo/',
+    );
+    assert.ok(readme.includes('./.contribdex/chibi/'));
+    assert.ok(readme.includes('width="84"'));
+    assert.ok(readme.includes('https://example.github.io/repo/#card='));
+    assert.equal(
+      readme,
+      updateReadmeChibiContent(readme, state, './.contribdex/chibi', 'https://example.github.io/repo/'),
     );
   });
 });

@@ -1,0 +1,205 @@
+name: ContribDex Reusable Workflow
+
+on:
+  workflow_call:
+    inputs:
+      readme-mode:
+        description: 'README embed mode: chibi | badges | preview'
+        required: false
+        type: string
+        default: 'chibi'
+      out:
+        description: 'Output directory for generated binder and SVG badges'
+        required: false
+        type: string
+        default: '.contribdex'
+      config:
+        description: 'Optional path to config file (.yml, .yaml, or .json)'
+        required: false
+        type: string
+        default: ''
+      provider:
+        description: 'Data provider: auto | git | github | gitlab'
+        required: false
+        type: string
+        default: 'auto'
+      pages-url:
+        description: 'Public URL where the interactive 3D binder is hosted (GitHub Pages, Cloudflare, Vercel, Netlify, etc.)'
+        required: false
+        type: string
+        default: ''
+      update-readme:
+        description: 'Inject contributor cards into README.md between CONTRIBDEX markers'
+        required: false
+        type: boolean
+        default: true
+      commit-changes:
+        description: 'Commit updated binder and README back to the repository with [skip ci]'
+        required: false
+        type: boolean
+        default: true
+      deploy-pages:
+        description: 'Deploy the output directory to GitHub Pages (opt-in; leave false if you host elsewhere or already have a Pages site)'
+        required: false
+        type: boolean
+        default: false
+      pr-comment:
+        description: 'Post a NEW / EVOLVED card unlock summary comment on Pull Requests'
+        required: false
+        type: boolean
+        default: true
+      recalculate:
+        description: 'Recalculate all contributor cards from scratch'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  update:
+    name: Update ContribDex Binder
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (full Git history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve public binder URL
+        id: url
+        shell: bash
+        env:
+          INPUT_PAGES_URL: ${{ inputs.pages-url }}
+          INPUT_DEPLOY_PAGES: ${{ inputs.deploy-pages }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          if [ -n "$INPUT_PAGES_URL" ]; then
+            echo "url=$INPUT_PAGES_URL" >> "$GITHUB_OUTPUT"
+          elif [ "$INPUT_DEPLOY_PAGES" = "true" ]; then
+            echo "url=https://${REPO_OWNER}.github.io/${REPO_NAME}/" >> "$GITHUB_OUTPUT"
+          else
+            echo "url=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run ContribDex
+        uses: Boblebol/contribdex@v1
+        with:
+          repo: ${{ github.repository }}
+          provider: ${{ inputs.provider }}
+          token: ${{ github.token }}
+          state: ${{ inputs.out }}/pokedex.json
+          config: ${{ inputs.config }}
+          out: ${{ inputs.out }}
+          pages-url: ${{ steps.url.outputs.url }}
+          update-readme: ${{ inputs.update-readme && 'true' || 'false' }}
+          readme-mode: ${{ inputs.readme-mode }}
+          recalculate: ${{ inputs.recalculate && 'true' || 'false' }}
+
+      - name: Upload static bundle artifact (deploy anywhere)
+        uses: actions/upload-artifact@v4
+        with:
+          name: contribdex-bundle
+          path: ${{ inputs.out }}/
+          retention-days: 30
+
+      - name: Upload GitHub Pages artifact
+        if: inputs.deploy-pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ inputs.out }}
+
+      - name: Commit updated binder and badges
+        if: inputs.commit-changes
+        shell: bash
+        env:
+          OUT_DIR: ${{ inputs.out }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT_DIR"
+          if [ -f README.md ]; then git add README.md; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(contribdex): update contributor binder [skip ci]"
+            if ! git push; then
+              echo "::warning::Could not push ContribDex commit (protected branch?). Set commit-changes: false or allow github-actions[bot]."
+            fi
+          fi
+
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    needs: update
+    if: inputs.deploy-pages && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  pr-delta:
+    name: ContribDex PR Delta
+    if: inputs.pr-comment && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate PR Delta
+        uses: Boblebol/contribdex@v1
+        with:
+          repo: ${{ github.repository }}
+          provider: ${{ inputs.provider }}
+          token: ${{ github.token }}
+          state: ${{ inputs.out }}/pokedex.json
+          config: ${{ inputs.config }}
+          out: dist
+          pages-url: ${{ inputs.pages-url }}
+          pr-out: dist/pr-delta.md
+
+      - name: Post or update PR comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const body = fs.readFileSync("dist/pr-delta.md", "utf8");
+            const headers = {
+              Authorization: `Bearer ${process.env.GH_TOKEN}`,
+              Accept: "application/vnd.github+json",
+              "User-Agent": "contribdex-ci",
+            };
+            const base = `https://api.github.com/repos/${process.env.REPO}`;
+            (async () => {
+              const res = await fetch(`${base}/issues/${process.env.PR_NUMBER}/comments?per_page=100`, { headers });
+              const comments = res.ok ? await res.json() : [];
+              const existing = Array.isArray(comments)
+                ? comments.find((c) => typeof c.body === "string" && c.body.includes("<!-- CONTRIBDEX-PR -->"))
+                : null;
+              const url = existing
+                ? `${base}/issues/comments/${existing.id}`
+                : `${base}/issues/${process.env.PR_NUMBER}/comments`;
+              const method = existing ? "PATCH" : "POST";
+              const out = await fetch(url, {
+                method,
+                headers: { ...headers, "Content-Type": "application/json" },
+                body: JSON.stringify({ body }),
+              });
+              if (out.status === 403) {
+                console.log("::warning::Skipping PR comment (read-only token on forked PR).");
+                return;
+              }
+              if (!out.ok) {
+                console.error("Failed to post PR comment:", out.status, await out.text());
+                process.exit(1);
+              }
+            })();
+          '

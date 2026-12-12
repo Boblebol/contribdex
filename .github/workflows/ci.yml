@@ -59,7 +59,7 @@ jobs:
           out: .contribdex
           pages-url: https://boblebol.github.io/contribdex/
           update-readme: 'true'
-          readme-mode: badges
+          readme-mode: chibi
 
       - name: Verify generated artifacts
         run: |
@@ -70,7 +70,8 @@ jobs:
           test -s .contribdex/badge-dark.svg
           test -s .contribdex/badge-light.svg
           test -d .contribdex/badges
-          ls -lh .contribdex/ .contribdex/badges/
+          test -d .contribdex/chibi
+          ls -lh .contribdex/ .contribdex/badges/ .contribdex/chibi/
 
       - name: Prepare GitHub Pages site bundle
         if: github.event.repository.visibility == 'public' || vars.ENABLE_GITHUB_PAGES == 'true'
@@ -98,7 +99,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .contribdex/pokedex.json .contribdex/readme-preview-dark.svg .contribdex/readme-preview-light.svg .contribdex/badge-dark.svg .contribdex/badge-light.svg .contribdex/badges .contribdex/index.html README.md
+          git add .contribdex/pokedex.json .contribdex/readme-preview-dark.svg .contribdex/readme-preview-light.svg .contribdex/badge-dark.svg .contribdex/badge-light.svg .contribdex/badges .contribdex/chibi .contribdex/index.html README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(contribdex): update contributor binder [skip ci]"
             git push

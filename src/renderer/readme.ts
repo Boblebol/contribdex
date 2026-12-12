@@ -4,7 +4,7 @@ import { escapeXml, sanitizeBadgeFilename } from './svg.js';
 const START_TAG = '<!-- CONTRIBDEX:START -->';
 const END_TAG = '<!-- CONTRIBDEX:END -->';
 
-export type ReadmeMode = 'preview' | 'badges';
+export type ReadmeMode = 'preview' | 'badges' | 'chibi';
 
 function injectBetweenMarkers(existing: string, body: string): string {
   const hasStart = existing.includes(START_TAG);
@@ -55,6 +55,7 @@ export function updateReadmeBadgesContent(
   badgesRelDir: string,
   pagesUrl?: string,
   maxCards = 12,
+  cardWidth = 160,
 ): string {
   const entries = Object.values(state.contributors)
     .sort((a, b) => b.currentScore - a.currentScore)
@@ -75,7 +76,7 @@ export function updateReadmeBadgesContent(
     const href = basePages
       ? `${basePages}#card=${encodeURIComponent(c.login)}&serial=${serial}`
       : c.profileUrl;
-    const img = `<img src="${escapeXml(file)}" width="160" alt="${alt}" />`;
+    const img = `<img src="${escapeXml(file)}" width="${cardWidth}" alt="${alt}" />`;
     return href ? `  <a href="${escapeXml(href)}">${img}</a>` : `  ${img}`;
   });
 
@@ -87,6 +88,16 @@ export function updateReadmeBadgesContent(
   const profileRow = profileLinks ? `\n<p align="center"><sub>${profileLinks}</sub></p>` : '';
   const body = `<p align="center">\n${items.join('\n')}\n</p>${profileRow}`;
   return injectBetweenMarkers(existing, body);
+}
+
+export function updateReadmeChibiContent(
+  existing: string,
+  state: PokedexState,
+  chibiRelDir: string,
+  pagesUrl?: string,
+  maxCards = 36,
+): string {
+  return updateReadmeBadgesContent(existing, state, chibiRelDir, pagesUrl, maxCards, 84);
 }
 
 export interface PrCardUnlock {

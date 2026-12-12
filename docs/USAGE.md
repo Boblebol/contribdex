@@ -72,7 +72,8 @@ ContribDex creates these files in `.contribdex/`:
 - `index.html`: The standalone 3D holographic card viewer.
 - `readme-preview-dark.svg` and `readme-preview-light.svg`: The dual-theme Pokémon card showcase for `README.md`.
 - `badge-dark.svg` and `badge-light.svg`: The compact repository summary badge for `README.md` headers.
-- `badges/<login>.svg`: One standalone Pokémon card SVG badge for each contributor.
+- `badges/<login>.svg`: One full Pokémon card SVG badge (`172×236`) for each contributor.
+- `chibi/<login>.svg`: One compact minimalist chibi Pokémon card SVG (`88×116`) for dense README contributor grids.
 
 ContribDex also updates `README.md` between the `<!-- CONTRIBDEX:START -->` and `<!-- CONTRIBDEX:END -->` markers.
 
@@ -132,7 +133,7 @@ node dist-cli/cli.js generate [options]
 | `--out <dir>` | `dist` | Sets the output directory. |
 | `--pages-url <url>` | None | Makes the README preview and card badges clickable and adds deep links to PR summaries. |
 | `--update-readme` | `false` | Updates `README.md` between the ContribDex markers. |
-| `--readme-mode <mode>` | `preview` | Sets the README embed mode: `preview` (top-5 dual-theme showcase) or `badges` (clickable individual Pokémon card SVGs). |
+| `--readme-mode <mode>` | `preview` | Sets the README embed mode: `chibi` (compact mini Pokémon cards), `badges` (full Pokémon card SVGs), or `preview` (top-5 dual-theme showcase). |
 | `--pr-out <file>` | None | Writes a Markdown PR delta summary to `file`. |
 | `--max-pages <n>` | `5` | Sets the maximum API pagination depth. |
 | `--include-bots` | `false` | Includes bot accounts in the binder. |
@@ -156,6 +157,14 @@ node dist-cli/cli.js pr \
   --next dist/pokedex.json \
   --pages-url https://owner.github.io/repo/ \
   --out dist/pr-delta.md
+```
+
+### 5.6 `init`
+
+Creates a starter `.contribdex/config.yml` and a 10-line `.github/workflows/contribdex.yml` using the Reusable Workflow.
+
+```bash
+npx --yes github:Boblebol/contribdex init --mode chibi --deploy-pages
 ```
 
 ---
@@ -191,13 +200,15 @@ Where $C$ = commits, $P$ = merged pull/merge requests, $I$ = closed issues, and 
 
 ## 7. Pokémon Card Badges in `README.md`
 
-ContribDex generates three SVG badge formats that work inside GitHub and GitLab `README.md` files (Camo-safe, zero JavaScript, zero external image requests):
+ContribDex generates four SVG formats that work inside GitHub and GitLab `README.md` files (Camo-safe, zero JavaScript, zero external image requests):
 
-1. **Top-5 Pokémon Card Showcase (`--readme-mode preview`, default)**:
-   Displays the top 5 contributors as miniature Pokémon cards with dark and light theme support (`readme-preview-dark.svg` and `readme-preview-light.svg`).
-2. **Individual Pokémon Card Wall (`--readme-mode badges`)**:
-   Displays one clickable Pokémon card SVG per contributor (`badges/<login>.svg`). When `--pages-url` is set, each card links directly to `#card=<login>&serial=<n>` in the 3D binder.
-3. **Compact Header Summary Badge (`badge-dark.svg` / `badge-light.svg`)**:
+1. **Chibi Mini Cards (`--readme-mode chibi`)**:
+   Displays compact minimalist Pokémon cards (`chibi/<login>.svg`, `84px` wide, up to 36 contributors) arranged like a classic contributor avatar grid. Each mini card links directly to `#card=<login>&serial=<n>` when `--pages-url` is set.
+2. **Full Pokémon Card Wall (`--readme-mode badges`)**:
+   Displays full-detail Pokémon card SVGs (`badges/<login>.svg`, `160px` wide) with attacks, bio, and HP.
+3. **Top-5 Pokémon Card Showcase (`--readme-mode preview`)**:
+   Displays the top 5 contributors in a single dual-theme banner (`readme-preview-dark.svg` and `readme-preview-light.svg`).
+4. **Compact Header Summary Badge (`badge-dark.svg` / `badge-light.svg`)**:
    Add this snippet at the top of your `README.md` to show total contributors, total cards, and the highest rarity tier:
 
 ```html
@@ -217,34 +228,62 @@ You can also embed a single contributor card anywhere (for example, in a profile
 
 ---
 
-## 8. Free GitHub Pages Deployment
+## 8. Deploy Anywhere
 
 GitHub removes JavaScript and custom CSS from `README.md` for security.
-To give contributors an interactive 3D thank-you page at zero cost, deploy `.contribdex/` to **GitHub Pages** (free for all public repositories).
+Because `.contribdex/` is a self-contained static directory (`index.html` + `pokedex.json` + SVGs), you can deploy it on any static host and pass its URL via `--pages-url`.
 
-1. Open your repository on GitHub.
-2. Go to **Settings -> Pages**.
-3. Under **Build and deployment -> Source**, select **GitHub Actions**.
-4. Copy [`templates/contribdex-pages.yml`](../templates/contribdex-pages.yml) to `.github/workflows/contribdex.yml`.
-5. Add these markers to your `README.md`:
+### 8.1 GitHub Actions Reusable Workflow (Recommended)
 
-```markdown
-<!-- CONTRIBDEX:START -->
-<!-- CONTRIBDEX:END -->
+Add `.github/workflows/contribdex.yml` (10 lines):
+
+```yaml
+name: ContribDex
+on:
+  push: { branches: [main, master] }
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: write
+  pages: write
+  id-token: write
+
+jobs:
+  contribdex:
+    uses: Boblebol/contribdex/.github/workflows/reusable.yml@v1
+    with:
+      readme-mode: chibi      # chibi | badges | preview
+      deploy-pages: true      # set false if you host outside GitHub Pages
+      # pages-url: https://cards.example.com/
 ```
 
-6. Push to `main`.
-
-GitHub Actions updates `.contribdex/` and `README.md`, then publishes the interactive 3D binder to:
-
-```text
-https://<owner>.github.io/<repo>/
-```
-
-Every Pokémon card badge in `README.md` links directly to the live binder.
+If you enable `deploy-pages: true`, go to **Settings -> Pages -> Source** and select **GitHub Actions**.
 
 > [!NOTE]
-> For private repositories on GitHub, GitHub Pages requires GitHub Pro or Team. The default CI workflow automatically skips Pages deployment on private repos unless you set repository variable `ENABLE_GITHUB_PAGES=true`.
+> `deploy-pages` defaults to `false` so ContribDex never overwrites an existing GitHub Pages site. If your repo already publishes a Pages site, keep `deploy-pages: false` and copy `.contribdex/index.html` into a subpath (for example `_site/contribdex/index.html`).
+
+### 8.2 Cloudflare Pages, Vercel, Netlify, or Surge
+
+Deploy the generated `.contribdex/` folder with one command (or connect your repo and set the publish directory to `.contribdex`):
+
+```bash
+# Cloudflare Pages
+npx wrangler pages deploy .contribdex --project-name my-contribdex
+
+# Vercel
+npx vercel .contribdex --prod
+
+# Netlify
+npx netlify deploy --prod --dir=.contribdex
+
+# Surge
+npx surge .contribdex
+```
+
+Pass the resulting URL to `--pages-url` (or `pages-url:` in the Reusable Workflow) so every README card links to your hosted 3D binder.
 
 ---
 

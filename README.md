@@ -8,7 +8,7 @@
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![Zero Dependencies](https://img.shields.io/badge/runtime_deps-0-0ea5e9?style=flat-square)](#-why-contribdex)
 [![Git-Agnostic](https://img.shields.io/badge/forges-GitHub_%7C_GitLab_%7C_Any_Git-6366f1?style=flat-square)](./docs/USAGE.md#4-data-providers)
-[![Free Pages](https://img.shields.io/badge/GitHub_%26_GitLab_Pages-free_deploy-22c55e?style=flat-square)](#-free-github-pages-thank-you-site)
+[![Deploy Anywhere](https://img.shields.io/badge/Deploy-Pages_%7C_Cloudflare_%7C_Vercel_%7C_Netlify-22c55e?style=flat-square)](#-deploy-anywhere-zero-backend)
 [![License: MIT](https://img.shields.io/badge/license-MIT-eab308?style=flat-square)](./package.json)
 
 <br />
@@ -22,7 +22,7 @@
 
 <br />
 
-[🌐 **Live 3D Binder**](https://boblebol.github.io/contribdex/) · [📖 **Usage Guide (ASD-STE100)**](./docs/USAGE.md) · [⚡ Quick Start](#-30-second-quick-start) · [🏆 Contributors](#-contributors) · [🚀 Free Pages](#-free-github-pages-thank-you-site) · [🧩 Architecture](#-architecture)
+[🌐 **Live 3D Binder**](https://boblebol.github.io/contribdex/) · [📖 **Usage Guide (ASD-STE100)**](./docs/USAGE.md) · [⚡ 10s Setup](#-10-second-setup-any-personal-repo) · [🏆 Contributors](#-contributors) · [🚀 Deploy Anywhere](#-deploy-anywhere-zero-backend) · [🧩 Architecture](#-architecture)
 
 </div>
 
@@ -35,7 +35,7 @@
 
 <!-- CONTRIBDEX:START -->
 <p align="center">
-  <a href="https://boblebol.github.io/contribdex/#card=Boblebol&amp;serial=3"><img src="./.contribdex/badges/boblebol.svg" width="160" alt="Boblebol (V · 164 pts)" /></a>
+  <a href="https://boblebol.github.io/contribdex/#card=Boblebol&amp;serial=3"><img src="./.contribdex/chibi/boblebol.svg" width="84" alt="Boblebol (V · 164 pts)" /></a>
 </p>
 <p align="center"><sub><a href="https://github.com/Boblebol">@Boblebol</a></sub></p>
 <!-- CONTRIBDEX:END -->
@@ -51,8 +51,8 @@ Inspired by [Archify](https://github.com/tt-a1i/archify)'s offline-first HTML an
 
 | Capability | What You Get |
 | :--- | :--- |
-| **🃏 README Pokémon Card Badges** | Camo-safe SVG card per contributor (`.contribdex/badges/<login>.svg`), compact header badge (`badge-{dark,light}.svg`), and top-5 showcase (`readme-preview-{dark,light}.svg`). |
-| **🌐 Free Thank-You Site** | Drop-in workflow deploys `.contribdex/` to **GitHub Pages** (free on public repos) or **GitLab Pages** (free on public & private repos)[^1]. |
+| **🃏 3 README Card Modes** | `chibi` (compact mini Pokémon cards like a contributor avatar wall), `badges` (full TCG cards), and `preview` (top-5 dual-theme banner) + header summary badge. |
+| **🌐 Deploy Anywhere** | `.contribdex/` is a zero-backend static bundle: host free on **GitHub Pages**, **GitLab Pages**, **Cloudflare Pages**, **Vercel**, **Netlify**, or any static subpath[^1]. |
 | **🪩 3D Holographic Viewer** | Single-file `index.html` with pointer/gyroscope 3D tilt, inspection modal, dark/light themes, presentation mode (`?present=1`), deep links, and 1-click SVG export. |
 | **📈 Append-Only Lineages** | Crossing a tier appends a new card (`Common` → `Holo` → `V` → `VMAX` → `Gold`) in `pokedex.json` without erasing older editions. |
 | **🌍 Git-Agnostic** | Works on GitHub, GitLab, Gitea, Bitbucket, or any local repo via `git log --numstat` (zero tokens required) + optional forge enrichment. |
@@ -90,32 +90,48 @@ flowchart LR
 
 ---
 
-## ⚡ 30-Second Quick Start
+## ⚡ 10-Second Setup (Any Personal Repo)
 
 ```bash
-# 1. Install and build
-npm install && npm run build
+# Option 1 — Scaffold config + 10-line GitHub workflow in one command
+npx --yes github:Boblebol/contribdex init --mode chibi --deploy-pages
 
-# 2. Verify environment (Node 20+, Git remote, tokens)
-node dist-cli/cli.js doctor
-
-# 3. Generate an offline demo binder (5 contributors, all 5 rarities)
-node dist-cli/cli.js demo .contribdex/demo
-
-# 4. Generate for your own repository (auto-detects git origin)
-node dist-cli/cli.js generate \
+# Option 2 — Generate locally right now (auto-detects git origin)
+npx --yes github:Boblebol/contribdex generate \
   --out .contribdex \
   --state .contribdex/pokedex.json \
-  --readme-mode badges \
+  --readme-mode chibi \
   --update-readme
 ```
 
 <details>
-<summary><strong>📋 Copy-paste: Add ContribDex + Free GitHub Pages to any repo (3 steps)</strong></summary>
+<summary><strong>📋 Copy-paste: 10-line Reusable Workflow (GitHub Actions)</strong></summary>
 
-1. In your GitHub repo, go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-2. Copy [`templates/contribdex-pages.yml`](./templates/contribdex-pages.yml) into `.github/workflows/contribdex.yml`.
-3. Add these two markers anywhere in your `README.md` and push to `main`:
+Create `.github/workflows/contribdex.yml`:
+
+```yaml
+name: ContribDex
+on:
+  push: { branches: [main, master] }
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: write
+  pages: write
+  id-token: write
+
+jobs:
+  contribdex:
+    uses: Boblebol/contribdex/.github/workflows/reusable.yml@v1
+    with:
+      readme-mode: chibi      # chibi | badges | preview
+      deploy-pages: true      # set false if you host on Cloudflare/Vercel/Netlify
+```
+
+Add these two markers anywhere in your `README.md` and push:
 
 ```markdown
 <!-- CONTRIBDEX:START -->
@@ -125,7 +141,7 @@ node dist-cli/cli.js generate \
 </details>
 
 <details>
-<summary><strong>📋 Copy-paste: Embed a single contributor card or header badge anywhere</strong></summary>
+<summary><strong>📋 Copy-paste: Embed chibi cards, full cards, or header badge anywhere</strong></summary>
 
 Header summary badge (dual-theme dark/light):
 
@@ -138,7 +154,13 @@ Header summary badge (dual-theme dark/light):
 </a>
 ```
 
-Single contributor Pokémon card badge (works in profile READMEs too):
+Minimalist chibi Pokémon card badge (84px, ideal for dense contributor walls):
+
+```markdown
+[![Boblebol Chibi Card](./.contribdex/chibi/boblebol.svg)](https://boblebol.github.io/contribdex/#card=Boblebol)
+```
+
+Full Pokémon card badge (160px, works in profile READMEs too):
 
 ```markdown
 [![Boblebol ContribDex Card](./.contribdex/badges/boblebol.svg)](https://boblebol.github.io/contribdex/#card=Boblebol)
@@ -150,26 +172,23 @@ Single contributor Pokémon card badge (works in profile READMEs too):
 
 ---
 
-## 🚀 Free GitHub Pages Thank-You Site
+## 🚀 Deploy Anywhere (Zero Backend)
 
 > [!WARNING]
 > GitHub strips `<script>`, `<iframe>`, and custom CSS from `README.md` for XSS security. Interactive 3D tilt and holographic shaders cannot execute inline inside a README.
 
-ContribDex bridges this cleanly in two layers:
+ContribDex outputs a pure static directory (`.contribdex/index.html` + SVGs + `pokedex.json`). Host it anywhere for free and pass `--pages-url <your-url>` so every README card deep-links to `#card=<login>&serial=<n>`:
 
-```mermaid
-flowchart LR
-    Repo["Git History + Forge API"] --> CLI["ContribDex CLI"]
-    CLI --> State[".contribdex/pokedex.json"]
-    CLI --> Badges["Camo-Safe SVG Cards\n(Rendered in README.md)"]
-    CLI --> Viewer["3D Holo Binder HTML\n(Free GitHub / GitLab Pages)"]
-    Badges -. "1-click deep link\n#card=login&serial=n" .-> Viewer
-```
+| Host | One-Line Deploy / Config |
+| :--- | :--- |
+| **GitHub Pages** | `deploy-pages: true` in the Reusable Workflow (or copy `.contribdex/` to `_site/contribdex/` if you already have a Pages site). |
+| **GitLab Pages** | Use [`.gitlab-ci.yml`](./.gitlab-ci.yml) (`pages:` job copies `.contribdex/*` into `public/`). |
+| **Cloudflare Pages** | `npx wrangler pages deploy .contribdex --project-name my-contribdex` |
+| **Vercel** | `npx vercel .contribdex --prod` |
+| **Netlify** | `npx netlify deploy --prod --dir=.contribdex` |
+| **Any Static / Subpath** | Copy `.contribdex/index.html` into `docs/contribdex/` or `public/contribdex/` of your existing site. |
 
-1. **Inside `README.md`** — Camo-safe SVG Pokémon card badges (`--readme-mode badges` or `preview`) render natively in dark and light mode.
-2. **One click away (Free)** — GitHub Pages / GitLab Pages hosts the interactive 3D binder at `https://<owner>.github.io/<repo>/` so every README card deep-links straight into `#card=<login>&serial=<n>`.
-
-👉 **[3-step Free Pages Setup (`docs/USAGE.md`)](./docs/USAGE.md#8-free-github-pages-deployment)**
+👉 **[Full Deploy Anywhere Guide (`docs/USAGE.md`)](./docs/USAGE.md#8-deploy-anywhere)**
 
 ---
 

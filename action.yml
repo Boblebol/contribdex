@@ -34,9 +34,9 @@ inputs:
     required: false
     default: 'false'
   readme-mode:
-    description: 'README embed mode: preview (dual-theme showcase SVG) or badges (clickable individual Pokémon card SVGs)'
+    description: 'README embed mode: chibi (compact mini Pokémon cards), badges (full Pokémon card SVGs), or preview (top-5 dual-theme showcase)'
     required: false
-    default: 'preview'
+    default: 'chibi'
   pr-out:
     description: 'Optional output path for PR delta Markdown summary'
     required: false
@@ -68,8 +68,10 @@ runs:
         INPUT_PR_OUT: ${{ inputs.pr-out }}
         INPUT_RECALCULATE: ${{ inputs.recalculate }}
       run: |
-        npm ci --prefix "$ACTION_PATH"
-        npm run build --prefix "$ACTION_PATH"
+        if [ ! -f "$ACTION_PATH/dist-cli/cli.js" ]; then
+          npm ci --prefix "$ACTION_PATH"
+          npm run build --prefix "$ACTION_PATH"
+        fi
         args=(--repo "$INPUT_REPO" --provider "$INPUT_PROVIDER" --out "$INPUT_OUT")
         if [ -n "$INPUT_STATE" ]; then args+=(--state "$INPUT_STATE"); fi
         if [ -n "$INPUT_CONFIG" ]; then args+=(--config "$INPUT_CONFIG"); fi

@@ -9,9 +9,16 @@ import { mergePokedexState } from './engine/lineage.js';
 import { detectLocalGitRemote } from './providers/git.js';
 import { resolveProvider } from './providers/index.js';
 import { renderHtmlBundle } from './renderer/html.js';
-import { ReadmeMode, renderPrDeltaMarkdown, updateReadmeBadgesContent, updateReadmeContent } from './renderer/readme.js';
+import {
+  ReadmeMode,
+  renderPrDeltaMarkdown,
+  updateReadmeBadgesContent,
+  updateReadmeChibiContent,
+  updateReadmeContent,
+} from './renderer/readme.js';
 import {
   renderCardBadgeSvg,
+  renderChibiCardSvg,
   renderReadmeSvg,
   renderRepoBadgeSvg,
   sanitizeBadgeFilename,
@@ -54,11 +61,16 @@ export function writeArtifacts(
   badgeDarkPath: string;
   badgeLightPath: string;
   badgesDir: string;
+  chibiDir: string;
 } {
   mkdirSync(outDir, { recursive: true });
   const badgesDir = join(outDir, 'badges');
   rmSync(badgesDir, { recursive: true, force: true });
   mkdirSync(badgesDir, { recursive: true });
+
+  const chibiDir = join(outDir, 'chibi');
+  rmSync(chibiDir, { recursive: true, force: true });
+  mkdirSync(chibiDir, { recursive: true });
 
   const jsonPath = join(outDir, 'pokedex.json');
   const htmlPath = join(outDir, 'index.html');
@@ -80,6 +92,7 @@ export function writeArtifacts(
   for (const entry of Object.values(state.contributors)) {
     const fileName = `${sanitizeBadgeFilename(entry.login)}.svg`;
     writeFileSync(join(badgesDir, fileName), renderCardBadgeSvg(entry, 'dark'), 'utf8');
+    writeFileSync(join(chibiDir, fileName), renderChibiCardSvg(entry, 'dark'), 'utf8');
   }
 
   if (options.updateReadme) {
@@ -91,6 +104,9 @@ export function writeArtifacts(
     if (options.readmeMode === 'badges') {
       const relBadgesDir = `./${relative(process.cwd(), badgesDir).replace(/\\/g, '/')}`;
       updated = updateReadmeBadgesContent(existing, state, relBadgesDir, options.pagesUrl);
+    } else if (options.readmeMode === 'chibi') {
+      const relChibiDir = `./${relative(process.cwd(), chibiDir).replace(/\\/g, '/')}`;
+      updated = updateReadmeChibiContent(existing, state, relChibiDir, options.pagesUrl);
     } else {
       const relDark = `./${relative(process.cwd(), darkSvgPath).replace(/\\/g, '/')}`;
       const relLight = `./${relative(process.cwd(), lightSvgPath).replace(/\\/g, '/')}`;
@@ -99,7 +115,101 @@ export function writeArtifacts(
     writeFileSync(readmePath, updated, 'utf8');
   }
 
-  return { jsonPath, htmlPath, darkSvgPath, lightSvgPath, badgeDarkPath, badgeLightPath, badgesDir };
+  return { jsonPath, htmlPath, darkSvgPath, lightSvgPath, badgeDarkPath, badgeLightPath, badgesDir, chibiDir };
+}
+
+function parseReadmeMode(raw?: string): ReadmeMode {
+  if (raw === 'badges' || raw === 'chibi' || raw === 'preview') return raw;
+  return 'preview';
+}
+
+function runInit(args: string[]): void {
+  const { values } = parseArgs({
+    args,
+    options: {
+      dir: { type: 'string', default: '.' },
+      mode: { type: 'string', default: 'chibi' },
+      'deploy-pages': { type: 'boolean', default: false },
+      force: { type: 'boolean', default: false },
+    },
+  });
+
+  const rootDir = values.dir || '.';
+  const mode = parseReadmeMode(values.mode);
+  const deployPages = Boolean(values['deploy-pages']);
+  const detected = detectGitRemote(rootDir);
+  const repoName = detected?.repo.split('/')[1] || basename(realpathSync(rootDir));
+
+  const configPath = join(rootDir, '.contribdex', 'config.yml');
+  const workflowPath = join(rootDir, '.github', 'workflows', 'contribdex.yml');
+  const created: string[] = [];
+
+  if (values.force || !existsSync(configPath)) {
+    mkdirSync(dirname(configPath), { recursive: true });
+    writeFileSync(
+      configPath,
+      [
+        '# ContribDex configuration — https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md',
+        'theme:',
+        '  preset: apple     # apple | pokemon | midnight | emerald | sunset | mono',
+        '  mode: auto        # auto | light | dark',
+        '',
+        'project:',
+        `  name: ${repoName}`,
+        '  tagline: Collectible contributor cards powered by ContribDex.',
+        '',
+        'defaultType: colorless',
+        'languageTypes:',
+        '  typescript: lightning',
+        '  javascript: lightning',
+        '  python: water',
+        '  rust: fire',
+        '  go: metal',
+        '',
+      ].join('\n'),
+      'utf8',
+    );
+    created.push(configPath);
+  }
+
+  if (values.force || !existsSync(workflowPath)) {
+    mkdirSync(dirname(workflowPath), { recursive: true });
+    writeFileSync(
+      workflowPath,
+      [
+        'name: ContribDex',
+        '',
+        'on:',
+        '  push:',
+        '    branches: [main, master]',
+        '  pull_request:',
+        '  workflow_dispatch:',
+        '',
+        'permissions:',
+        '  contents: write',
+        '  issues: read',
+        '  pull-requests: write',
+        ...(deployPages ? ['  pages: write', '  id-token: write'] : []),
+        '',
+        'jobs:',
+        '  contribdex:',
+        '    uses: Boblebol/contribdex/.github/workflows/reusable.yml@v1',
+        '    with:',
+        `      readme-mode: ${mode}`,
+        `      deploy-pages: ${deployPages ? 'true' : 'false'}`,
+        '',
+      ].join('\n'),
+      'utf8',
+    );
+    created.push(workflowPath);
+  }
+
+  console.log(
+    created.length > 0
+      ? `ContribDex init created:\n${created.map((f) => `  - ${f}`).join('\n')}`
+      : 'ContribDex init: config and workflow already exist (pass --force to overwrite).',
+  );
+  console.log('Add these markers to README.md:\n  <!-- CONTRIBDEX:START -->\n  <!-- CONTRIBDEX:END -->');
 }
 
 function runDoctor(): void {
@@ -119,9 +229,14 @@ function runDoctor(): void {
 
 export async function runCli(argv: string[] = process.argv.slice(2)): Promise<void> {
   const first = argv[0];
-  const subcommands = new Set(['generate', 'render', 'demo', 'doctor', 'pr']);
+  const subcommands = new Set(['generate', 'render', 'demo', 'doctor', 'pr', 'init']);
   const command = first && subcommands.has(first) ? first : 'generate';
   const rest = first && subcommands.has(first) ? argv.slice(1) : argv;
+
+  if (command === 'init') {
+    runInit(rest);
+    return;
+  }
 
   if (command === 'doctor') {
     runDoctor();
@@ -164,7 +279,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
     }
     const { htmlPath } = writeArtifacts(state, values.out || 'dist', {
       updateReadme: Boolean(values['update-readme']),
-      readmeMode: values['readme-mode'] === 'badges' ? 'badges' : 'preview',
+      readmeMode: parseReadmeMode(values['readme-mode']),
       pagesUrl: values['pages-url'],
     });
     console.log(`ContribDex render: ${Object.keys(state.contributors).length} contributors -> ${htmlPath}`);
@@ -261,7 +376,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
 
   const { htmlPath } = writeArtifacts(nextState, outDir, {
     updateReadme: Boolean(values['update-readme']),
-    readmeMode: values['readme-mode'] === 'badges' ? 'badges' : 'preview',
+    readmeMode: parseReadmeMode(values['readme-mode']),
     pagesUrl: values['pages-url'],
   });
 

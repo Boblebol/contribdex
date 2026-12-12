@@ -159,6 +159,25 @@ describe('CLI — demo, render, pr & HTML dollar-sign safety', () => {
       assert.ok(existsSync(out.lightSvgPath));
       assert.ok(existsSync(out.badgeDarkPath));
       assert.ok(existsSync(out.badgeLightPath));
+      assert.ok(existsSync(out.chibiDir));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('scaffolds starter config and 10-line reusable workflow via init command', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'contribdex-init-'));
+    try {
+      await runCli(['init', '--dir', dir, '--mode', 'chibi', '--deploy-pages']);
+      const cfgPath = join(dir, '.contribdex', 'config.yml');
+      const wfPath = join(dir, '.github', 'workflows', 'contribdex.yml');
+      assert.ok(existsSync(cfgPath));
+      assert.ok(existsSync(wfPath));
+
+      const wf = readFileSync(wfPath, 'utf8');
+      assert.ok(wf.includes('Boblebol/contribdex/.github/workflows/reusable.yml@v1'));
+      assert.ok(wf.includes('readme-mode: chibi'));
+      assert.ok(wf.includes('deploy-pages: true'));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

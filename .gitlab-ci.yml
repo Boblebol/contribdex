@@ -7,7 +7,7 @@ contribdex:main:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:
     - apk add --no-cache git
-    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out .contribdex --pages-url "$CI_PAGES_URL" --update-readme
+    - npx --yes github:Boblebol/contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out .contribdex --pages-url "$CI_PAGES_URL" --readme-mode chibi --update-readme
   artifacts:
     paths:
       - .contribdex/
@@ -32,7 +32,7 @@ contribdex:mr:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   script:
     - apk add --no-cache git
-    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out dist --pages-url "$CI_PAGES_URL" --pr-out dist/pr-delta.md
+    - npx --yes github:Boblebol/contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out dist --pages-url "$CI_PAGES_URL" --pr-out dist/pr-delta.md
     - cat dist/pr-delta.md
   artifacts:
     paths:

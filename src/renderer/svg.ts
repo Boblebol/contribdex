@@ -178,6 +178,76 @@ ${body}
 }
 
 /**
+ * Generates a compact, minimalist "chibi" Pokémon card SVG (88x116) for dense README contributor grids.
+ * Camo-safe: zero external images, zero scripts, high-contrast initials medallion + rarity frame.
+ */
+export function renderChibiCardSvg(entry: ContributorEntry, _theme: SvgTheme = 'dark'): string {
+  const w = 88;
+  const h = 116;
+  const rStyle = RARITY_STYLE[entry.highestRarity];
+  const latest = entry.cards[entry.cards.length - 1];
+  const elKey: ElementType = latest?.type ?? 'colorless';
+  const el = ELEMENT_STYLE[elKey];
+
+  const isGold = entry.highestRarity === 'gold';
+  const bodyA = isGold ? '#b48212' : rStyle.fullArt ? el.artA : el.bodyA;
+  const bodyB = isGold ? '#3f2804' : rStyle.fullArt ? '#0f172a' : el.bodyB;
+  const ink = rStyle.fullArt ? '#ffffff' : el.ink;
+  const pillBg = rStyle.fullArt ? 'rgba(0,0,0,0.36)' : 'rgba(255,255,255,0.72)';
+  const pillInk = rStyle.fullArt ? '#ffffff' : '#0f172a';
+
+  const rawName = entry.login || entry.name || 'dev';
+  const shortName = escapeXml(rawName.length > 10 ? `${rawName.slice(0, 9)}…` : rawName);
+  const initials = escapeXml(rawName.slice(0, 2).toUpperCase());
+  const serial = latest ? `#${String(latest.serial).padStart(3, '0')}` : '#001';
+  const subLabel = escapeXml(`${rStyle.label} · ${entry.currentScore}`);
+
+  const holoOverlay = rStyle.holo
+    ? `  <rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="8" fill="url(#chibi-sheen)"/>\n`
+    : '';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeXml(entry.name || entry.login)} · ${entry.highestRarity.toUpperCase()} · ${entry.currentScore} pts">
+  <defs>
+    <linearGradient id="chibi-frame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${rStyle.borderStart}"/>
+      <stop offset="50%" stop-color="${rStyle.borderMid}"/>
+      <stop offset="100%" stop-color="${rStyle.borderEnd}"/>
+    </linearGradient>
+    <linearGradient id="chibi-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${bodyA}"/>
+      <stop offset="100%" stop-color="${bodyB}"/>
+    </linearGradient>
+    <linearGradient id="chibi-art" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${el.artA}"/>
+      <stop offset="100%" stop-color="${el.artB}"/>
+    </linearGradient>
+    <linearGradient id="chibi-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="${w}" height="${h}" rx="11" fill="url(#chibi-frame)"/>
+  <rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="8" fill="url(#chibi-body)"/>
+  <text x="9" y="15.5" fill="${ink}" font-family="system-ui,sans-serif" font-size="7.2" font-weight="900">${rStyle.pips}</text>
+  <text x="64" y="15" text-anchor="end" fill="${ink}" fill-opacity="0.78" font-family="system-ui,sans-serif" font-size="6.4" font-weight="800">${serial}</text>
+  <circle cx="74" cy="12.5" r="5.5" fill="${el.orb}" stroke="#ffffff" stroke-width="0.9"/>
+  <text x="74" y="15" text-anchor="middle" fill="${el.orbInk}" font-family="system-ui,sans-serif" font-size="6.4" font-weight="900">${el.symbol}</text>
+  <rect x="9" y="21" width="${w - 18}" height="52" rx="7" fill="url(#chibi-art)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+  <circle cx="20" cy="30" r="1.4" fill="#ffffff" fill-opacity="0.55"/>
+  <circle cx="68" cy="34" r="1.1" fill="#ffffff" fill-opacity="0.45"/>
+  <circle cx="63" cy="64" r="1.3" fill="#ffffff" fill-opacity="0.4"/>
+  <circle cx="44" cy="47" r="19" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.4"/>
+  <circle cx="44" cy="47" r="14.5" fill="#ffffff" fill-opacity="0.96"/>
+  <text x="44" y="52" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="13" font-weight="900">${initials}</text>
+  <text x="44" y="88" text-anchor="middle" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.2" font-weight="900">${shortName}</text>
+  <rect x="9" y="94" width="${w - 18}" height="13" rx="6.5" fill="${pillBg}"/>
+  <text x="44" y="102.8" text-anchor="middle" fill="${pillInk}" font-family="system-ui,sans-serif" font-size="6.6" font-weight="800">${subLabel}</text>
+${holoOverlay}</svg>`;
+}
+
+/**
  * Generates a compact Pokémon-themed repository summary badge SVG for README headers.
  */
 export function renderRepoBadgeSvg(state: PokedexState, theme: SvgTheme = 'dark'): string {
