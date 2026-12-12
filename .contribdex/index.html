@@ -304,6 +304,27 @@ html[data-theme="dark"] .icon-moon { display: none; }
   max-width: 1080px;
   margin: 0 auto;
   padding: 24px 16px calc(72px + env(safe-area-inset-bottom, 0px));
+  transform-origin: center top;
+  transition: transform 0.36s var(--ease-apple-sheet), opacity 0.32s var(--ease-apple-sheet), filter 0.32s var(--ease-apple-sheet);
+}
+
+/* Vaul / iOS Background Scale Depth when a Sheet is Open */
+html:has(dialog[open]:not([data-closing])) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(dialog[open]:not([data-closing])) .app-shell {
+    transform: scale(0.99);
+    opacity: 0.88;
+  }
+
+  @media (max-width: 600px) {
+    html:has(dialog[open]:not([data-closing])) .app-shell {
+      transform: scale(0.965) translateY(4px);
+      opacity: 0.82;
+    }
+  }
 }
 
 /* --- Apple Large Title Hero --- */
@@ -606,7 +627,23 @@ html[data-theme="dark"] .segmented-indicator {
   transform: translateX(18px);
 }
 
-/* Rarity Filter Strip */
+/* Animated Rarity Filter Drawer (0fr -> 1fr height transition) */
+.rarity-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.3s var(--ease-apple-sheet), opacity 0.22s var(--ease-out-quint);
+}
+
+.rarity-drawer[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.rarity-drawer-inner {
+  overflow: hidden;
+}
+
 .rarity-strip {
   display: flex;
   flex-wrap: wrap;
@@ -616,15 +653,12 @@ html[data-theme="dark"] .segmented-indicator {
   border-top: 0.5px solid var(--hairline);
 }
 
-.rarity-strip[hidden] {
-  display: none;
-}
-
 .rarity-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 34px;
+  min-height: 36px;
   padding: 5px 13px;
   border-radius: 980px;
   border: 0.5px solid var(--hairline-strong);
@@ -635,6 +669,12 @@ html[data-theme="dark"] .segmented-indicator {
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+}
+
+.rarity-chip::after {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
 }
 
 .rarity-chip:hover {
@@ -877,6 +917,7 @@ a.card-profile-link:active {
   --o: 0;
   --rx: 0deg;
   --ry: 0deg;
+  --press-scale: 1;
   --body-a: #f4f6f9;
   --body-b: #dfe5ee;
   --body-c: #cfd7e3;
@@ -897,7 +938,7 @@ a.card-profile-link:active {
   padding: 4.5%;
   background: var(--frame-bg);
   transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--press-scale));
   transition: transform 0.36s var(--ease-out-quint), box-shadow 0.24s var(--ease-out-quint);
   cursor: pointer;
   user-select: none;
@@ -914,7 +955,7 @@ a.card-profile-link:active {
 }
 
 .pkmn-card:active:not(.is-foreground) {
-  transform: scale(0.975);
+  --press-scale: 0.975;
 }
 
 .pkmn-card.is-interacting {
@@ -1635,6 +1676,7 @@ dialog#help-modal {
   max-height: calc(100dvh - 32px);
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.38), 0 0 0 0.5px var(--hairline);
   overflow-y: auto;
+  overscroll-behavior: contain;
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
   transition-duration: 0.24s;
@@ -1717,6 +1759,11 @@ dialog::backdrop {
   }
 }
 
+dialog.is-dragging {
+  transition: none !important;
+  user-select: none;
+}
+
 .sheet-grabber {
   display: none;
 }
@@ -1728,7 +1775,13 @@ dialog::backdrop {
     height: 5px;
     border-radius: 980px;
     background: var(--hairline-strong);
-    margin: 0 auto 12px;
+    margin: 2px auto 12px;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .modal-header {
+    touch-action: none;
   }
 }
 
@@ -1804,11 +1857,11 @@ dialog::backdrop {
 @keyframes modal-card-pop {
   0% {
     opacity: 0;
-    transform: scale(0.9) translateY(12px) rotateY(-8deg);
+    transform: translateX(var(--slide-x, 0px)) scale(0.92) translateY(10px) rotateY(-6deg);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0) rotateY(0deg);
+    transform: translateX(0) scale(1) translateY(0) rotateY(0deg);
   }
 }
 
@@ -1856,18 +1909,25 @@ dialog::backdrop {
 }
 
 .lineage-btn {
-  min-height: 32px;
+  position: relative;
+  min-height: 36px;
   background: var(--surface-secondary);
   color: var(--text);
   border: 0.5px solid var(--hairline);
   border-radius: 980px;
-  padding: 5px 12px;
+  padding: 6px 13px;
   font-family: inherit;
   font-variant-numeric: tabular-nums;
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.16s var(--ease-out-quint), color 0.16s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+}
+
+.lineage-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
 }
 
 .lineage-btn:hover {
@@ -2016,7 +2076,7 @@ dialog::backdrop {
 .toast-item {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   padding: 10px 16px;
   border-radius: 980px;
   background: var(--text-strong);
@@ -2033,6 +2093,11 @@ dialog::backdrop {
     opacity: 0;
     transform: translateY(12px) scale(0.96);
   }
+}
+
+.toast-check {
+  color: #30d158;
+  flex-shrink: 0;
 }
 
 .toast-item.is-leaving {
@@ -2162,7 +2227,7 @@ dialog::backdrop {
               <path d="M13.5 13.5L17 17"/>
             </svg>
             <input id="search-input" type="search" placeholder="Search trainers..." aria-label="Search contributor by name or handle" autocomplete="off" spellcheck="false" />
-            <kbd class="search-kbd" aria-hidden="true">⌘K</kbd>
+            <kbd id="search-kbd" class="search-kbd" aria-hidden="true">⌘K</kbd>
           </div>
 
           <button id="toggle-mode" class="apple-switch-btn" type="button" aria-pressed="false" title="Show all unlocked cards per contributor">
@@ -2181,13 +2246,17 @@ dialog::backdrop {
         </div>
       </div>
 
-      <div id="rarity-strip" class="rarity-strip" hidden>
-        <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">All</button>
-        <button class="rarity-chip" type="button" data-rarity="gold" aria-pressed="false"><span class="chip-dot chip-gold"></span>Gold</button>
-        <button class="rarity-chip" type="button" data-rarity="vmax" aria-pressed="false"><span class="chip-dot chip-vmax"></span>VMAX</button>
-        <button class="rarity-chip" type="button" data-rarity="v" aria-pressed="false"><span class="chip-dot chip-v"></span>V / EX</button>
-        <button class="rarity-chip" type="button" data-rarity="holo" aria-pressed="false"><span class="chip-dot chip-holo"></span>Holo</button>
-        <button class="rarity-chip" type="button" data-rarity="common" aria-pressed="false"><span class="chip-dot chip-common"></span>Common</button>
+      <div id="rarity-drawer" class="rarity-drawer" data-open="false">
+        <div class="rarity-drawer-inner">
+          <div id="rarity-strip" class="rarity-strip" aria-label="Filter by rarity">
+            <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">All</button>
+            <button class="rarity-chip" type="button" data-rarity="gold" aria-pressed="false"><span class="chip-dot chip-gold"></span>Gold</button>
+            <button class="rarity-chip" type="button" data-rarity="vmax" aria-pressed="false"><span class="chip-dot chip-vmax"></span>VMAX</button>
+            <button class="rarity-chip" type="button" data-rarity="v" aria-pressed="false"><span class="chip-dot chip-v"></span>V / EX</button>
+            <button class="rarity-chip" type="button" data-rarity="holo" aria-pressed="false"><span class="chip-dot chip-holo"></span>Holo</button>
+            <button class="rarity-chip" type="button" data-rarity="common" aria-pressed="false"><span class="chip-dot chip-common"></span>Common</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2268,7 +2337,7 @@ dialog::backdrop {
 
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T15:34:50.505Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"TypeScript","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":104,"highestRarity":"v","cards":[{"serial":2,"rarity":"holo","stage":1,"hp":100,"type":"psychic","scoreAtUnlock":66,"attacks":[{"name":"Psybeam","cost":1,"damage":40,"metric":"Hypnotic ray."},{"name":"Future Sight","cost":2,"damage":90,"metric":"Draw 2 cards."}],"statsSnapshot":{"commits":3,"prsMerged":0,"issuesClosed":0,"additions":3848,"deletions":46},"unlockedAt":"2026-12-12T14:44:33.754Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"hp":140,"type":"psychic","scoreAtUnlock":102,"attacks":[{"name":"Psybeam","cost":2,"damage":70,"metric":"Hypnotic ray."},{"name":"Psychic","cost":2,"damage":120,"metric":"+20 per opponent Energy."}],"statsSnapshot":{"commits":14,"prsMerged":0,"issuesClosed":0,"additions":26743,"deletions":1168},"unlockedAt":"2026-12-12T15:26:56.828Z","releaseTag":null}]}}}</script>
+  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T16:02:35.306Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":106,"highestRarity":"v","cards":[{"serial":2,"rarity":"holo","stage":1,"hp":100,"type":"psychic","scoreAtUnlock":66,"attacks":[{"name":"Psybeam","cost":1,"damage":40,"metric":"Hypnotic ray."},{"name":"Future Sight","cost":2,"damage":90,"metric":"Draw 2 cards."}],"statsSnapshot":{"commits":3,"prsMerged":0,"issuesClosed":0,"additions":3848,"deletions":46},"unlockedAt":"2026-12-12T14:44:33.754Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"hp":140,"type":"psychic","scoreAtUnlock":102,"attacks":[{"name":"Psybeam","cost":2,"damage":70,"metric":"Hypnotic ray."},{"name":"Psychic","cost":2,"damage":120,"metric":"+20 per opponent Energy."}],"statsSnapshot":{"commits":14,"prsMerged":0,"issuesClosed":0,"additions":26743,"deletions":1168},"unlockedAt":"2026-12-12T15:26:56.828Z","releaseTag":null}]}}}</script>
   <script>(function () {
   'use strict';
 
@@ -2339,6 +2408,8 @@ dialog::backdrop {
   var activeContributor = null;
   var activeCard = null;
   var modalStageCleanup = null;
+  var lastFocusedBeforeModal = null;
+  var rarityOpen = false;
 
   var grid = document.getElementById('binder-grid');
   var repoPill = document.getElementById('repo-pill');
@@ -2347,7 +2418,9 @@ dialog::backdrop {
   var cardCountEl = document.getElementById('card-count');
   var contribCountEl = document.getElementById('contrib-count');
   var searchInput = document.getElementById('search-input');
+  var searchKbd = document.getElementById('search-kbd');
   var raritySelect = document.getElementById('rarity-filter');
+  var rarityDrawer = document.getElementById('rarity-drawer');
   var rarityStrip = document.getElementById('rarity-strip');
   var toggleModeBtn = document.getElementById('toggle-mode');
   var themeToggleBtn = document.getElementById('theme-toggle');
@@ -2435,17 +2508,30 @@ dialog::backdrop {
       .replace(/'/g, '&#39;');
   }
 
+  if (searchKbd && typeof navigator !== 'undefined' && navigator.platform && !/Mac|iPhone|iPad|iPod/i.test(navigator.platform)) {
+    searchKbd.textContent = 'Ctrl K';
+  }
+
   function showToast(message) {
     if (!toastRegion) return;
-    toastRegion.textContent = '';
-    var item = el('div', 'toast-item', message);
+    Array.prototype.forEach.call(toastRegion.children, function (prev) {
+      prev.classList.add('is-leaving');
+      setTimeout(function () {
+        if (prev.parentNode === toastRegion) prev.remove();
+      }, 220);
+    });
+    var item = el('div', 'toast-item');
+    var check = el('span', 'toast-check', '✓');
+    check.setAttribute('aria-hidden', 'true');
+    item.appendChild(check);
+    item.appendChild(el('span', '', message));
     toastRegion.appendChild(item);
     setTimeout(function () {
       item.classList.add('is-leaving');
       setTimeout(function () {
         if (item.parentNode === toastRegion) item.remove();
       }, 260);
-    }, 1800);
+    }, 1850);
   }
 
   function updateHash(params) {
@@ -2507,8 +2593,59 @@ dialog::backdrop {
     });
   }
 
+  function wireSheetDragToDismiss(dialogEl) {
+    if (!dialogEl) return;
+    var grabber = dialogEl.querySelector('.sheet-grabber');
+    var header = dialogEl.querySelector('.modal-header');
+    var handles = [grabber, header].filter(Boolean);
+    var startY = 0;
+    var startTime = 0;
+    var deltaY = 0;
+    var dragging = false;
+
+    function onStart(e) {
+      if (window.innerWidth > 600) return;
+      if (e.target && e.target.closest && e.target.closest('button, a')) return;
+      dragging = true;
+      startY = e.touches ? e.touches[0].clientY : e.clientY;
+      startTime = performance.now();
+      deltaY = 0;
+      dialogEl.classList.add('is-dragging');
+    }
+
+    function onMove(e) {
+      if (!dragging) return;
+      var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      var raw = clientY - startY;
+      deltaY = raw < 0 ? raw * 0.18 : raw;
+      dialogEl.style.transform = 'translateY(' + deltaY.toFixed(1) + 'px)';
+    }
+
+    function onEnd() {
+      if (!dragging) return;
+      dragging = false;
+      dialogEl.classList.remove('is-dragging');
+      var elapsed = Math.max(1, performance.now() - startTime);
+      var velocity = deltaY / elapsed;
+      dialogEl.style.transform = '';
+      if (deltaY > 110 || velocity > 0.55) {
+        closeDialogAnimated(dialogEl);
+      }
+    }
+
+    handles.forEach(function (h) {
+      h.addEventListener('touchstart', onStart, { passive: true });
+      h.addEventListener('pointerdown', onStart);
+    });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('touchend', onEnd);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+  }
+
   function wireDialogDismiss(dialogEl) {
     if (!dialogEl) return;
+    wireSheetDragToDismiss(dialogEl);
     dialogEl.addEventListener('cancel', function (e) {
       e.preventDefault();
       closeDialogAnimated(dialogEl);
@@ -2785,18 +2922,21 @@ dialog::backdrop {
     ].join('\n');
   }
 
-  function openModal(index) {
+  function openModal(index, slideDir) {
     if (index < 0 || index >= visibleItems.length) return;
+    if (!modal.open) {
+      lastFocusedBeforeModal = document.activeElement;
+    }
     activeIndex = index;
     var item = visibleItems[index];
-    renderModalCard(item.contributor, item.card);
+    renderModalCard(item.contributor, item.card, slideDir || 0);
     modal.removeAttribute('data-closing');
     if (typeof modal.showModal === 'function' && !modal.open) {
       modal.showModal();
     }
   }
 
-  function renderModalCard(contributor, card) {
+  function renderModalCard(contributor, card, slideDir) {
     activeContributor = contributor;
     activeCard = card;
     modalStage.textContent = '';
@@ -2816,6 +2956,9 @@ dialog::backdrop {
     modalStage.setAttribute('data-rarity', card.rarity);
 
     var bigCard = buildCardElement(contributor, card, { foreground: true, skipBindTilt: true });
+    if (slideDir) {
+      bigCard.style.setProperty('--slide-x', (slideDir > 0 ? 22 : -22) + 'px');
+    }
     modalStage.appendChild(bigCard);
     modalStageCleanup = bindTilt(bigCard, { maxTilt: 24, foreground: true, stageEl: modalStage });
 
@@ -2831,7 +2974,8 @@ dialog::backdrop {
       btn.type = 'button';
       if (c.serial === card.serial) btn.setAttribute('aria-current', 'true');
       btn.addEventListener('click', function () {
-        renderModalCard(contributor, c);
+        var dir = c.serial > card.serial ? 1 : c.serial < card.serial ? -1 : 0;
+        renderModalCard(contributor, c, dir);
       });
       lineageStrip.appendChild(btn);
     });
@@ -2841,12 +2985,17 @@ dialog::backdrop {
     if (toggleModeBtn) {
       toggleModeBtn.setAttribute('aria-pressed', String(showAllCards));
     }
+    if (rarityDrawer) {
+      rarityDrawer.setAttribute('data-open', String(rarityOpen));
+    }
     if (tabBinders && tabAll) {
-      var rarityOpen = rarityStrip && !rarityStrip.hidden;
       var activeIdx = rarityOpen ? 2 : showAllCards ? 1 : 0;
-      tabBinders.setAttribute('aria-selected', String(activeIdx === 0));
-      tabAll.setAttribute('aria-selected', String(activeIdx === 1));
-      if (tabRarity) tabRarity.setAttribute('aria-selected', String(activeIdx === 2));
+      var tabs = [tabBinders, tabAll, tabRarity].filter(Boolean);
+      tabs.forEach(function (t, i) {
+        var selected = i === activeIdx;
+        t.setAttribute('aria-selected', String(selected));
+        t.setAttribute('tabindex', selected ? '0' : '-1');
+      });
       if (segIndicator) {
         segIndicator.style.transform = 'translateX(' + (activeIdx * 100) + '%)';
       }
@@ -2973,10 +3122,26 @@ dialog::backdrop {
   }
 
   // --- Controls Wiring ---
+  var segTabs = [tabBinders, tabAll, tabRarity].filter(Boolean);
+  segTabs.forEach(function (tab, i) {
+    tab.addEventListener('keydown', function (e) {
+      var nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (i + 1) % segTabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (i - 1 + segTabs.length) % segTabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = segTabs.length - 1;
+      if (nextIdx !== -1) {
+        e.preventDefault();
+        segTabs[nextIdx].focus();
+        segTabs[nextIdx].click();
+      }
+    });
+  });
+
   if (tabBinders) {
     tabBinders.addEventListener('click', function () {
       showAllCards = false;
-      if (rarityStrip) rarityStrip.hidden = true;
+      rarityOpen = false;
       syncTabsAndSwitch();
       renderGrid();
     });
@@ -2985,7 +3150,7 @@ dialog::backdrop {
   if (tabAll) {
     tabAll.addEventListener('click', function () {
       showAllCards = true;
-      if (rarityStrip) rarityStrip.hidden = true;
+      rarityOpen = false;
       syncTabsAndSwitch();
       renderGrid();
     });
@@ -2993,7 +3158,7 @@ dialog::backdrop {
 
   if (tabRarity) {
     tabRarity.addEventListener('click', function () {
-      if (rarityStrip) rarityStrip.hidden = !rarityStrip.hidden;
+      rarityOpen = !rarityOpen;
       syncTabsAndSwitch();
     });
   }
@@ -3010,6 +3175,16 @@ dialog::backdrop {
     searchInput.addEventListener('input', function (e) {
       searchQuery = e.target.value || '';
       renderGrid();
+    });
+    searchInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (searchInput.value) {
+          searchInput.value = '';
+          searchQuery = '';
+          renderGrid();
+        }
+        searchInput.blur();
+      }
     });
   }
 
@@ -3054,16 +3229,20 @@ dialog::backdrop {
       modalStageCleanup = null;
     }
     updateHash({});
+    if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+      try { lastFocusedBeforeModal.focus(); } catch (_e) {}
+      lastFocusedBeforeModal = null;
+    }
   });
 
   wireDialogDismiss(modal);
   wireDialogDismiss(helpModal);
 
   document.getElementById('nav-prev').addEventListener('click', function () {
-    if (visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length);
+    if (visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length, -1);
   });
   document.getElementById('nav-next').addEventListener('click', function () {
-    if (visibleItems.length) openModal((activeIndex + 1) % visibleItems.length);
+    if (visibleItems.length) openModal((activeIndex + 1) % visibleItems.length, 1);
   });
 
   if (copyLinkBtn) {
@@ -3112,8 +3291,8 @@ dialog::backdrop {
       return;
     }
     if (!modal.open) return;
-    if (e.key === 'ArrowLeft' && visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length);
-    if (e.key === 'ArrowRight' && visibleItems.length) openModal((activeIndex + 1) % visibleItems.length);
+    if (e.key === 'ArrowLeft' && visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length, -1);
+    if (e.key === 'ArrowRight' && visibleItems.length) openModal((activeIndex + 1) % visibleItems.length, 1);
   });
 
   if (window.DeviceOrientationEvent) {

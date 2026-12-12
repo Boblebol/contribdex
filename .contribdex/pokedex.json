@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T15:34:50.505Z",
+  "generatedAt": "2026-12-12T16:02:35.306Z",
   "repo": {
     "provider": "github",
     "fullName": "Boblebol/contribdex",
     "description": "Interactive 3D holographic Pokémon-style contributor binder generator for GitHub & GitLab",
-    "primaryLanguage": "TypeScript",
+    "primaryLanguage": "HTML",
     "stars": 0,
     "url": "https://github.com/Boblebol/contribdex",
     "latestRelease": null
@@ -18,7 +18,7 @@
       "name": "Boblebol",
       "avatarUrl": "https://avatars.githubusercontent.com/u/10797812?v=4",
       "profileUrl": "https://github.com/Boblebol",
-      "currentScore": 104,
+      "currentScore": 106,
       "highestRarity": "v",
       "cards": [
         {
