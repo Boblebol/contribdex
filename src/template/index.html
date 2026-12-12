@@ -2,213 +2,222 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
   <title>ContribDex — Contributor Card Binder</title>
   <style>/* CONTRIBDEX_CSS */</style>
 </head>
 <body>
-  <div class="bg-aurora" aria-hidden="true"></div>
+  <a href="#binder-grid" class="skip-link">Skip to cards</a>
+  <div class="bg-ambient" aria-hidden="true"></div>
 
-  <header class="pocket-header">
-    <div class="pocket-header-inner">
-      <div class="header-spacer">
+  <header class="apple-nav">
+    <div class="apple-nav-inner">
+      <div class="nav-left">
         <a id="repo-pill" class="repo-pill" href="#" target="_blank" rel="noopener noreferrer" hidden>
-          <span class="repo-dot"></span>
+          <span class="repo-dot" aria-hidden="true"></span>
           <span id="repo-name">ContribDex</span>
         </a>
       </div>
+
       <div class="brand-lockup">
         <span class="brand-emblem" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
             <defs>
               <linearGradient id="cdx-prism" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#38bdf8"/>
-                <stop offset="35%" stop-color="#818cf8"/>
-                <stop offset="70%" stop-color="#f472b6"/>
-                <stop offset="100%" stop-color="#fbbf24"/>
+                <stop offset="35%" stop-color="#6366f1"/>
+                <stop offset="70%" stop-color="#ec4899"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
               </linearGradient>
             </defs>
-            <rect x="3" y="2" width="26" height="28" rx="6" fill="url(#cdx-prism)"/>
-            <rect x="6" y="5" width="20" height="22" rx="3.5" fill="#0f172a" fill-opacity="0.22"/>
-            <circle cx="16" cy="16" r="6.5" stroke="#ffffff" stroke-width="2.2"/>
-            <path d="M9.5 16h13" stroke="#ffffff" stroke-width="2.2"/>
-            <circle cx="16" cy="16" r="2.6" fill="#fef08a" stroke="#ffffff" stroke-width="1.5"/>
+            <rect x="3" y="2" width="26" height="28" rx="6.5" fill="url(#cdx-prism)"/>
+            <rect x="6" y="5" width="20" height="22" rx="4" fill="#0f172a" fill-opacity="0.22"/>
+            <circle cx="16" cy="16" r="6.2" stroke="#ffffff" stroke-width="2.1"/>
+            <path d="M9.8 16h12.4" stroke="#ffffff" stroke-width="2.1"/>
+            <circle cx="16" cy="16" r="2.4" fill="#fef08a" stroke="#ffffff" stroke-width="1.4"/>
           </svg>
         </span>
-        <h1 id="repo-title" class="header-title">ContribDex</h1>
+        <span class="nav-brand-title">ContribDex</span>
       </div>
-      <div class="header-actions">
-        <button id="theme-toggle" class="circle-btn" type="button" aria-label="Toggle dark/light theme" title="Toggle theme">🌙</button>
-        <button id="help-btn" class="circle-btn" type="button" aria-label="About ContribDex" title="Scoring & Rarities">?</button>
+
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark or light theme" title="Toggle appearance">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button id="help-btn" class="icon-btn" type="button" aria-label="Card rules and rarity tiers" title="Rules &amp; Rarities">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.6-2.3 2-2.3 3.2"/>
+            <circle cx="12" cy="17" r="0.6" fill="currentColor"/>
+          </svg>
+        </button>
       </div>
     </div>
-    <div class="rainbow-bar" aria-hidden="true"></div>
   </header>
 
-  <div class="pocket-shell">
-    <section class="pocket-panel" aria-label="Collection controls">
-      <div class="panel-tabs" role="tablist" aria-label="Collection views">
-        <button id="tab-binders" class="tab-tile" type="button" role="tab" aria-selected="true" data-tab="binders">
-          <span class="tab-icon tab-icon-cyan" aria-hidden="true">
-            <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="5" y="4" width="18" height="20" rx="3"/>
-              <path d="M9 4v20"/>
-              <rect x="12" y="9" width="7" height="10" rx="1.5"/>
-            </svg>
-          </span>
-          <span class="tab-label">Contributors</span>
-        </button>
-
-        <button id="tab-all" class="tab-tile" type="button" role="tab" aria-selected="false" data-tab="all">
-          <span class="tab-icon tab-icon-pink" aria-hidden="true">
-            <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="6" width="14" height="18" rx="2.5"/>
-              <path d="M10 4h11.5A2.5 2.5 0 0 1 24 6.5V20"/>
-              <circle cx="11" cy="15" r="3"/>
-            </svg>
-          </span>
-          <span class="tab-label">All Cards</span>
-        </button>
-
-        <button id="tab-rarity" class="tab-tile" type="button" role="tab" aria-selected="false" data-tab="rarity">
-          <span class="tab-icon tab-icon-gold" aria-hidden="true">
-            <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 4l2.8 6.2L23 11l-4.6 4.4 1.2 6.6L14 18.8 8.4 22l1.2-6.6L5 11l6.2-.8L14 4z"/>
-            </svg>
-          </span>
-          <span class="tab-label">Rarities</span>
-        </button>
+  <div class="app-shell">
+    <section class="hero-bar" aria-label="Collection summary">
+      <div class="hero-copy">
+        <h1 id="repo-title" class="large-title">ContribDex</h1>
+        <p id="repo-subtitle" class="hero-subtitle">Loading collector binder...</p>
       </div>
+      <div class="hero-metrics" aria-label="Collection statistics">
+        <div class="metric-pill" title="Visible cards">
+          <span id="card-count" class="metric-num">0</span>
+          <span class="metric-label">Cards</span>
+        </div>
+        <div class="metric-pill" title="Contributors">
+          <span id="contrib-count" class="metric-num">0</span>
+          <span class="metric-label">Trainers</span>
+        </div>
+      </div>
+    </section>
 
-      <div class="panel-bar">
-        <div class="bar-stats">
-          <div class="count-pill count-pill-cards" title="Visible cards">
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="4" y="2.5" width="12" height="15" rx="2"/>
-              <line x1="7" y1="7" x2="13" y2="7"/>
-              <line x1="7" y1="10.5" x2="11" y2="10.5"/>
+    <section class="control-dock" aria-label="Collection controls">
+      <div class="dock-primary">
+        <div class="segmented-control" role="tablist" aria-label="Collection views">
+          <span id="seg-indicator" class="segmented-indicator" aria-hidden="true"></span>
+          <button id="tab-binders" class="seg-tab" type="button" role="tab" aria-selected="true" data-tab="binders" data-index="0">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3.5" y="2.5" width="13" height="15" rx="2.5"/>
+              <path d="M7 2.5v15"/>
             </svg>
-            <span id="card-count">0</span>
-            <span class="pill-unit">cards</span>
-          </div>
-          <div class="count-pill count-pill-contribs" title="Contributors">
-            <span class="pill-dot" aria-hidden="true"></span>
-            <span id="contrib-count">0</span>
-            <span class="pill-unit">trainers</span>
-          </div>
+            <span>Contributors</span>
+          </button>
+          <button id="tab-all" class="seg-tab" type="button" role="tab" aria-selected="false" data-tab="all" data-index="1">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4.5" width="10" height="13" rx="2"/>
+              <path d="M7.5 2.5h7.5A2 2 0 0 1 17 4.5v10"/>
+            </svg>
+            <span>All Cards</span>
+          </button>
+          <button id="tab-rarity" class="seg-tab" type="button" role="tab" aria-selected="false" data-tab="rarity" data-index="2">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L10 2.5z"/>
+            </svg>
+            <span>Rarities</span>
+          </button>
         </div>
 
-        <div class="bar-right">
-          <button id="toggle-mode" class="pocket-switch" type="button" aria-pressed="false" title="Toggle Best Card / All Cards">
-            <span class="switch-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="5" width="12" height="15" rx="2"/>
-                <path d="M9 3h9a2 2 0 0 1 2 2v12"/>
-                <circle cx="10" cy="12.5" r="2.5"/>
-              </svg>
-            </span>
+        <div class="dock-tools">
+          <div class="apple-search" role="search">
+            <svg class="search-glyph" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5"/>
+              <path d="M13.5 13.5L17 17"/>
+            </svg>
+            <input id="search-input" type="search" placeholder="Search trainers..." aria-label="Search contributor by name or handle" autocomplete="off" spellcheck="false" />
+            <kbd class="search-kbd" aria-hidden="true">⌘K</kbd>
+          </div>
+
+          <button id="toggle-mode" class="apple-switch-btn" type="button" aria-pressed="false" title="Show all unlocked cards per contributor">
+            <span class="switch-label">Lineage</span>
             <span class="switch-track"><span class="switch-thumb"></span></span>
           </button>
 
-          <span class="bar-divider" aria-hidden="true"></span>
-
-          <button id="search-toggle" class="search-icon-btn" type="button" aria-expanded="false" aria-controls="search-drawer" aria-label="Search contributors">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="7"/>
-              <line x1="16.5" y1="16.5" x2="21" y2="21"/>
-            </svg>
-          </button>
+          <select id="rarity-filter" aria-label="Filter by rarity" hidden>
+            <option value="all">All rarities</option>
+            <option value="gold">Gold Secret</option>
+            <option value="vmax">VMAX</option>
+            <option value="v">V / Full Art</option>
+            <option value="holo">Holo</option>
+            <option value="common">Common</option>
+          </select>
         </div>
       </div>
 
       <div id="rarity-strip" class="rarity-strip" hidden>
-        <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">✨ All</button>
-        <button class="rarity-chip" type="button" data-rarity="gold" aria-pressed="false">👑 Gold</button>
-        <button class="rarity-chip" type="button" data-rarity="vmax" aria-pressed="false">✦ VMAX</button>
-        <button class="rarity-chip" type="button" data-rarity="v" aria-pressed="false">★ V / EX</button>
-        <button class="rarity-chip" type="button" data-rarity="holo" aria-pressed="false">◆◆ Holo</button>
-        <button class="rarity-chip" type="button" data-rarity="common" aria-pressed="false">◆ Common</button>
-      </div>
-
-      <div id="search-drawer" class="search-drawer" hidden>
-        <input id="search-input" type="search" placeholder="Search contributor by name or handle..." aria-label="Search contributor" />
-        <select id="rarity-filter" aria-label="Filter by rarity" hidden>
-          <option value="all">All rarities</option>
-          <option value="gold">Gold Secret</option>
-          <option value="vmax">VMAX</option>
-          <option value="v">V / Full Art</option>
-          <option value="holo">Holo</option>
-          <option value="common">Common</option>
-        </select>
+        <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">All</button>
+        <button class="rarity-chip" type="button" data-rarity="gold" aria-pressed="false"><span class="chip-dot chip-gold"></span>Gold</button>
+        <button class="rarity-chip" type="button" data-rarity="vmax" aria-pressed="false"><span class="chip-dot chip-vmax"></span>VMAX</button>
+        <button class="rarity-chip" type="button" data-rarity="v" aria-pressed="false"><span class="chip-dot chip-v"></span>V / EX</button>
+        <button class="rarity-chip" type="button" data-rarity="holo" aria-pressed="false"><span class="chip-dot chip-holo"></span>Holo</button>
+        <button class="rarity-chip" type="button" data-rarity="common" aria-pressed="false"><span class="chip-dot chip-common"></span>Common</button>
       </div>
     </section>
 
-    <div class="sub-meta-row">
-      <p id="repo-subtitle" class="sub-meta">Loading ContribDex binder...</p>
-      <span class="tap-hint">Click any card for 3D Holo inspect</span>
+    <div class="grid-meta-bar">
+      <span class="tap-hint">Select any card to inspect in 3D Holo</span>
+      <button id="sort-fab" class="sort-pill" type="button" aria-label="Cycle sort order">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 6h12M6 10h8M8 14h4"/>
+        </svg>
+        <span class="sort-prefix">Sort:</span>
+        <span id="sort-label" class="sort-badge">Score</span>
+      </button>
     </div>
 
     <main id="binder-grid" class="binder-grid" aria-live="polite"></main>
 
     <footer class="contribdex-footer">
       <a href="https://github.com/Boblebol/contribdex" target="_blank" rel="noopener noreferrer">
-        ✦ Powered by <strong>ContribDex</strong> · Collectible Contributor Cards
+        Powered by <strong>ContribDex</strong> · Collectible Contributor Cards
       </a>
     </footer>
   </div>
 
-  <button id="sort-fab" class="sort-fab" type="button" title="Sort cards" aria-label="Sort cards">
-    <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <rect x="4" y="4" width="14" height="19" rx="2.5"/>
-      <line x1="8" y1="9" x2="14" y2="9"/>
-      <line x1="8" y1="13" x2="12" y2="13"/>
-      <path d="M19 15h6M19 19h6M20.5 12.5l-1 9M24 12.5l-1 9"/>
-    </svg>
-    <span id="sort-label" class="sort-badge">Score</span>
-  </button>
-
-  <dialog id="card-modal" aria-labelledby="modal-title">
+  <dialog id="card-modal" closedby="any" aria-labelledby="modal-title">
+    <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="modal-header">
       <div class="modal-title-wrap">
-        <strong id="modal-title">Card Inspection</strong>
+        <h2 id="modal-title" class="modal-title">Card Inspection</h2>
         <span id="modal-subtitle" class="modal-subtitle"></span>
       </div>
-      <button id="modal-close" class="circle-btn circle-btn-sm" type="button" aria-label="Close">✕</button>
+      <button id="modal-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close inspection sheet">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15"/>
+        </svg>
+      </button>
     </div>
+
     <div id="modal-stage" class="modal-stage"></div>
-    <p class="modal-holo-hint">✨ Move pointer or drag card to tilt &amp; trigger 3D Holo</p>
-    <div id="lineage-strip" class="lineage-strip"></div>
+    <p class="modal-holo-hint">Move pointer or drag card to tilt · Arrow keys to browse</p>
+    <div id="lineage-strip" class="lineage-strip" aria-label="Contributor card lineage"></div>
+
     <div class="modal-actions">
       <div class="modal-nav">
-        <button id="nav-prev" type="button">← Prev</button>
-        <button id="nav-next" type="button">Next →</button>
-        <button id="gyro-btn" type="button" hidden>Gyro</button>
+        <button id="nav-prev" class="apple-btn apple-btn-secondary" type="button" aria-label="Previous card">← Prev</button>
+        <button id="nav-next" class="apple-btn apple-btn-secondary" type="button" aria-label="Next card">Next →</button>
+        <button id="gyro-btn" class="apple-btn apple-btn-secondary" type="button" hidden>Gyro</button>
       </div>
       <div class="modal-share">
-        <button id="copy-link-btn" type="button">🔗 Link</button>
-        <button id="export-svg-btn" type="button">⬇ SVG</button>
-        <a id="profile-link" href="#" target="_blank" rel="noopener noreferrer">Profile ↗</a>
+        <button id="copy-link-btn" class="apple-btn apple-btn-secondary" type="button">Copy Link</button>
+        <button id="export-svg-btn" class="apple-btn apple-btn-secondary" type="button">Export SVG</button>
+        <a id="profile-link" class="apple-btn apple-btn-primary" href="#" target="_blank" rel="noopener noreferrer">Profile ↗</a>
       </div>
     </div>
   </dialog>
 
-  <dialog id="help-modal" aria-labelledby="help-title">
+  <dialog id="help-modal" closedby="any" aria-labelledby="help-title">
+    <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="modal-header">
-      <strong id="help-title">ContribDex · Card Rules</strong>
-      <button id="help-close" class="circle-btn circle-btn-sm" type="button" aria-label="Close">✕</button>
+      <h2 id="help-title" class="modal-title">Card Rules &amp; Rarities</h2>
+      <button id="help-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close rules">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15"/>
+        </svg>
+      </button>
     </div>
     <div class="help-body">
       <p>Every contributor unlocks collectible cards as their repository impact grows. Past editions stay frozen in their evolution lineage.</p>
       <div class="help-tiers">
-        <div class="tier-row"><span class="tier-dot tier-common"></span><strong>Common</strong><span>1+ pts · BASIC</span></div>
-        <div class="tier-row"><span class="tier-dot tier-holo"></span><strong>Holo</strong><span>50+ pts · STAGE 1</span></div>
-        <div class="tier-row"><span class="tier-dot tier-v"></span><strong>V / EX</strong><span>150+ pts · FULL ART</span></div>
-        <div class="tier-row"><span class="tier-dot tier-vmax"></span><strong>VMAX</strong><span>400+ pts · RADIANT</span></div>
-        <div class="tier-row"><span class="tier-dot tier-gold"></span><strong>Gold Secret</strong><span>1000+ pts · CROWN</span></div>
+        <div class="tier-row"><span class="tier-dot tier-common"></span><strong>Common</strong><span>1+ pts · Basic</span></div>
+        <div class="tier-row"><span class="tier-dot tier-holo"></span><strong>Holo</strong><span>50+ pts · Stage 1</span></div>
+        <div class="tier-row"><span class="tier-dot tier-v"></span><strong>V / EX</strong><span>150+ pts · Full Art</span></div>
+        <div class="tier-row"><span class="tier-dot tier-vmax"></span><strong>VMAX</strong><span>400+ pts · Radiant</span></div>
+        <div class="tier-row"><span class="tier-dot tier-gold"></span><strong>Gold Secret</strong><span>1000+ pts · Crown</span></div>
       </div>
       <p class="help-formula">Score = commits×2 + PRs×10 + issues×3 + round(log₂(1 + Δlines)×5)</p>
     </div>
   </dialog>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script id="pokedex-data" type="application/json">/* CONTRIBDEX_DATA */</script>
   <script>/* CONTRIBDEX_JS */</script>

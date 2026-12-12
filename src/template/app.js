@@ -67,6 +67,7 @@
   var activeIndex = -1;
   var activeContributor = null;
   var activeCard = null;
+  var modalStageCleanup = null;
 
   var grid = document.getElementById('binder-grid');
   var repoPill = document.getElementById('repo-pill');
@@ -75,12 +76,11 @@
   var cardCountEl = document.getElementById('card-count');
   var contribCountEl = document.getElementById('contrib-count');
   var searchInput = document.getElementById('search-input');
-  var searchToggleBtn = document.getElementById('search-toggle');
-  var searchDrawer = document.getElementById('search-drawer');
   var raritySelect = document.getElementById('rarity-filter');
   var rarityStrip = document.getElementById('rarity-strip');
   var toggleModeBtn = document.getElementById('toggle-mode');
   var themeToggleBtn = document.getElementById('theme-toggle');
+  var segIndicator = document.getElementById('seg-indicator');
   var tabBinders = document.getElementById('tab-binders');
   var tabAll = document.getElementById('tab-all');
   var tabRarity = document.getElementById('tab-rarity');
@@ -98,6 +98,7 @@
   var copyLinkBtn = document.getElementById('copy-link-btn');
   var exportSvgBtn = document.getElementById('export-svg-btn');
   var gyroBtn = document.getElementById('gyro-btn');
+  var toastRegion = document.getElementById('toast-region');
 
   // --- Theme & Presentation Runtime (?theme=light|dark&present=1) ---
   var queryParams = new URLSearchParams(window.location.search);
@@ -108,9 +109,6 @@
   function applyTheme(theme) {
     var resolved = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', resolved);
-    if (themeToggleBtn) {
-      themeToggleBtn.textContent = resolved === 'dark' ? '☀️' : '🌙';
-    }
     try {
       window.localStorage.setItem('contribdex-theme', resolved);
     } catch (_e) {}
@@ -121,6 +119,9 @@
     try {
       initialTheme = window.localStorage.getItem('contribdex-theme');
     } catch (_e) {}
+  }
+  if (!initialTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    initialTheme = 'dark';
   }
   applyTheme(initialTheme || 'light');
 
@@ -163,6 +164,19 @@
       .replace(/'/g, '&#39;');
   }
 
+  function showToast(message) {
+    if (!toastRegion) return;
+    toastRegion.textContent = '';
+    var item = el('div', 'toast-item', message);
+    toastRegion.appendChild(item);
+    setTimeout(function () {
+      item.classList.add('is-leaving');
+      setTimeout(function () {
+        if (item.parentNode === toastRegion) item.remove();
+      }, 260);
+    }, 1800);
+  }
+
   function updateHash(params) {
     var sp = new URLSearchParams();
     Object.keys(params).forEach(function (k) {
@@ -177,8 +191,74 @@
     } catch (_e) {}
   }
 
-  var modalStageCleanup = null;
+  // --- Modern Web Guidance: Top-Layer Exit Animation Fallback (Safari/Firefox) ---
+  var supportsDisplayTransition;
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS || !window.CSS.supports || !window.CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
+    }
+    var probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
 
+  function supportsTopLayerExit() {
+    return Boolean(window.CSS && window.CSS.supports && window.CSS.supports('overlay', 'auto') && canTransitionDisplay());
+  }
+
+  function closeDialogAnimated(dialogEl) {
+    if (!dialogEl || !dialogEl.open) return;
+    if (supportsTopLayerExit()) {
+      dialogEl.close();
+      return;
+    }
+    if (dialogEl.hasAttribute('data-closing')) return;
+    dialogEl.setAttribute('data-closing', '');
+    var anims = typeof dialogEl.getAnimations === 'function' ? dialogEl.getAnimations({ subtree: true }) : [];
+    if (!anims.length) {
+      dialogEl.removeAttribute('data-closing');
+      dialogEl.close();
+      return;
+    }
+    Promise.race([
+      Promise.allSettled(anims.map(function (a) { return a.finished; })),
+      new Promise(function (r) { setTimeout(r, 420); }),
+    ]).then(function () {
+      if (!dialogEl.hasAttribute('data-closing')) return;
+      dialogEl.removeAttribute('data-closing');
+      if (dialogEl.open) dialogEl.close();
+    });
+  }
+
+  function wireDialogDismiss(dialogEl) {
+    if (!dialogEl) return;
+    dialogEl.addEventListener('cancel', function (e) {
+      e.preventDefault();
+      closeDialogAnimated(dialogEl);
+    });
+    // Light-dismiss fallback for Safari (browsers without HTMLDialogElement.prototype.closedBy)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialogEl.addEventListener('click', function (e) {
+        if (e.target !== dialogEl) return;
+        var rect = dialogEl.getBoundingClientRect();
+        var inside = (
+          rect.top <= e.clientY &&
+          e.clientY <= rect.top + rect.height &&
+          rect.left <= e.clientX &&
+          e.clientX <= rect.left + rect.width
+        );
+        if (!inside) closeDialogAnimated(dialogEl);
+      });
+    }
+  }
+
+  // --- Interactive 3D Holo Engine ---
   function applyHoloCoords(cardEl, nx, ny, maxTilt) {
     var x = Math.max(0, Math.min(1, nx));
     var y = Math.max(0, Math.min(1, ny));
@@ -272,9 +352,8 @@
       cardEl.addEventListener('touchmove', onTouchMove, { passive: false });
       cardEl.addEventListener('touchend', onReset);
 
-      // Gentle entrance holo shimmer sweep so foreground foil is immediately alive
       var start = performance.now();
-      var duration = 1150;
+      var duration = 1100;
       var step = function (now) {
         var t = (now - start) / duration;
         if (t >= 1) {
@@ -286,7 +365,7 @@
         var nx = 0.5 + Math.sin(t * Math.PI * 2) * 0.24 * ease;
         var ny = 0.5 + Math.cos(t * Math.PI * 2) * 0.16 * ease;
         cardEl.classList.add('is-active');
-        applyHoloCoords(cardEl, nx, ny, maxTilt * 0.55);
+        applyHoloCoords(cardEl, nx, ny, maxTilt * 0.52);
         demoRaf = requestAnimationFrame(step);
       };
       demoRaf = requestAnimationFrame(step);
@@ -312,6 +391,7 @@
     cardEl.setAttribute('data-rarity', card.rarity);
     cardEl.setAttribute('data-type', card.type);
     cardEl.setAttribute('tabindex', '0');
+    cardEl.setAttribute('aria-label', (contributor.name || contributor.login) + ', ' + (RARITY_STAGE[card.rarity] || card.rarity) + ', ' + card.hp + ' HP');
 
     cardEl.appendChild(el('div', 'card-shine'));
     cardEl.appendChild(el('div', 'card-sparkle'));
@@ -319,7 +399,6 @@
 
     var inner = el('div', 'card-inner');
 
-    // Header: Stage + Name + HP + Energy Orb
     var head = el('div', 'card-head');
     var titleGroup = el('div', 'card-title-group');
     titleGroup.appendChild(el('span', 'stage-pill', RARITY_STAGE[card.rarity] || 'BASIC'));
@@ -333,7 +412,6 @@
     head.appendChild(hpGroup);
     inner.appendChild(head);
 
-    // Framed Illustration Box
     var artFrame = el('div', 'card-art-frame');
     var art = el('div', 'card-art');
     var fallback = el('div', 'avatar-fallback', (contributor.login || '?').slice(0, 2).toUpperCase());
@@ -341,6 +419,8 @@
       var img = document.createElement('img');
       img.src = contributor.avatarUrl;
       img.alt = contributor.login;
+      img.width = 96;
+      img.height = 96;
       img.loading = 'lazy';
       img.onerror = function () {
         img.replaceWith(fallback);
@@ -352,14 +432,12 @@
     artFrame.appendChild(art);
     inner.appendChild(artFrame);
 
-    // Metallic Caption Strip
     var serialStr = 'NO.' + String(card.serial).padStart(3, '0');
     var typeName = ELEMENT_LABEL[card.type] || 'Colorless';
     inner.appendChild(
       el('div', 'card-caption-bar', serialStr + ' · ' + typeName + ' · ' + card.scoreAtUnlock + ' pts')
     );
 
-    // Attacks with Energy Cost Orbs
     var attacks = el('div', 'card-attacks');
     (card.attacks || []).forEach(function (atk) {
       var row = el('div', 'attack-row');
@@ -380,7 +458,6 @@
     });
     inner.appendChild(attacks);
 
-    // Footer
     var foot = el('div', 'card-foot');
     foot.appendChild(el('span', '', '#' + String(card.serial).padStart(3, '0') + ' · ' + (card.releaseTag || 'main')));
     foot.appendChild(el('span', 'rarity-pips', RARITY_PIPS[card.rarity] || '◆'));
@@ -442,6 +519,7 @@
     activeIndex = index;
     var item = visibleItems[index];
     renderModalCard(item.contributor, item.card);
+    modal.removeAttribute('data-closing');
     if (typeof modal.showModal === 'function' && !modal.open) {
       modal.showModal();
     }
@@ -454,7 +532,7 @@
     lineageStrip.textContent = '';
     modalTitle.textContent = (contributor.name || contributor.login) + ' · #' + String(card.serial).padStart(3, '0');
     if (modalSubtitle) {
-      modalSubtitle.textContent = (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + contributor.currentScore + ' pts · ' + contributor.cards.length + ' card(s) in lineage';
+      modalSubtitle.textContent = (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + contributor.currentScore + ' pts · ' + contributor.cards.length + ' card(s)';
     }
 
     updateHash({ card: contributor.login, serial: card.serial });
@@ -494,9 +572,13 @@
     }
     if (tabBinders && tabAll) {
       var rarityOpen = rarityStrip && !rarityStrip.hidden;
-      tabBinders.setAttribute('aria-selected', String(!showAllCards && !rarityOpen));
-      tabAll.setAttribute('aria-selected', String(showAllCards && !rarityOpen));
-      if (tabRarity) tabRarity.setAttribute('aria-selected', String(rarityOpen));
+      var activeIdx = rarityOpen ? 2 : showAllCards ? 1 : 0;
+      tabBinders.setAttribute('aria-selected', String(activeIdx === 0));
+      tabAll.setAttribute('aria-selected', String(activeIdx === 1));
+      if (tabRarity) tabRarity.setAttribute('aria-selected', String(activeIdx === 2));
+      if (segIndicator) {
+        segIndicator.style.transform = 'translateX(' + (activeIdx * 100) + '%)';
+      }
     }
   }
 
@@ -539,13 +621,15 @@
     }
 
     if (visibleItems.length === 0) {
-      grid.appendChild(el('div', 'empty-state', 'No cards match this filter.'));
+      grid.appendChild(el('div', 'empty-state', 'No cards match this filter. Try clearing the search or selecting All rarities.'));
       return;
     }
 
     visibleItems.forEach(function (item, idx) {
       var slot = el('div', 'card-slot');
       slot.setAttribute('data-type', item.card.type);
+      slot.style.setProperty('--enter-delay', Math.min(idx, 10) * 22 + 'ms');
+
       var frameWrap = el('div', 'card-frame-wrap');
       var cardEl = buildCardElement(item.contributor, item.card);
       cardEl.addEventListener('click', function () { openModal(idx); });
@@ -582,8 +666,7 @@
   function setRarityFilter(value) {
     rarityFilter = value || 'all';
     if (raritySelect) raritySelect.value = rarityFilter;
-    var chips = document.querySelectorAll('.rarity-chip');
-    chips.forEach(function (chip) {
+    document.querySelectorAll('.rarity-chip').forEach(function (chip) {
       chip.setAttribute('aria-pressed', String(chip.getAttribute('data-rarity') === rarityFilter));
     });
     renderGrid();
@@ -596,11 +679,9 @@
     if (sp.get('rarity')) {
       setRarityFilter(sp.get('rarity'));
     }
-    if (sp.get('q')) {
+    if (sp.get('q') && searchInput) {
       searchQuery = sp.get('q');
       searchInput.value = searchQuery;
-      if (searchDrawer) searchDrawer.hidden = false;
-      if (searchToggleBtn) searchToggleBtn.setAttribute('aria-expanded', 'true');
     }
     renderGrid();
 
@@ -654,15 +735,6 @@
     });
   }
 
-  if (searchToggleBtn && searchDrawer) {
-    searchToggleBtn.addEventListener('click', function () {
-      var open = searchDrawer.hidden;
-      searchDrawer.hidden = !open;
-      searchToggleBtn.setAttribute('aria-expanded', String(open));
-      if (open && searchInput) searchInput.focus();
-    });
-  }
-
   if (searchInput) {
     searchInput.addEventListener('input', function (e) {
       searchQuery = e.target.value || '';
@@ -692,17 +764,17 @@
 
   if (helpBtn && helpModal) {
     helpBtn.addEventListener('click', function () {
+      helpModal.removeAttribute('data-closing');
       if (typeof helpModal.showModal === 'function') helpModal.showModal();
     });
   }
 
   if (helpClose && helpModal) {
-    helpClose.addEventListener('click', function () { helpModal.close(); });
+    helpClose.addEventListener('click', function () { closeDialogAnimated(helpModal); });
   }
 
   document.getElementById('modal-close').addEventListener('click', function () {
-    modal.close();
-    updateHash({});
+    closeDialogAnimated(modal);
   });
 
   modal.addEventListener('close', function () {
@@ -713,17 +785,8 @@
     updateHash({});
   });
 
-  modal.addEventListener('click', function (e) {
-    if (e.target === modal) {
-      modal.close();
-    }
-  });
-
-  if (helpModal) {
-    helpModal.addEventListener('click', function (e) {
-      if (e.target === helpModal) helpModal.close();
-    });
-  }
+  wireDialogDismiss(modal);
+  wireDialogDismiss(helpModal);
 
   document.getElementById('nav-prev').addEventListener('click', function () {
     if (visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length);
@@ -737,8 +800,7 @@
       var url = window.location.href;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function () {
-          copyLinkBtn.textContent = '✓ Copied';
-          setTimeout(function () { copyLinkBtn.textContent = '🔗 Link'; }, 1500);
+          showToast('Link copied to clipboard');
         }).catch(function () {});
       }
     });
@@ -757,10 +819,27 @@
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('SVG card exported');
     });
   }
 
+  // Keyboard shortcuts: Cmd+K / Ctrl+K / "/" for search; Left/Right inside modal
   document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if (searchInput && !modal.open) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      }
+      return;
+    }
+    if (e.key === '/' && document.activeElement !== searchInput && !modal.open && !(helpModal && helpModal.open)) {
+      if (searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+      return;
+    }
     if (!modal.open) return;
     if (e.key === 'ArrowLeft' && visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length);
     if (e.key === 'ArrowRight' && visibleItems.length) openModal((activeIndex + 1) % visibleItems.length);
@@ -780,6 +859,7 @@
           applyHoloCoords(card, nx, ny, 22);
         });
         gyroBtn.disabled = true;
+        showToast('Gyroscope enabled');
       };
       if (typeof req === 'function') {
         req().then(function (res) { if (res === 'granted') startGyro(); }).catch(function () {});
