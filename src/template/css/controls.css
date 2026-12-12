@@ -157,6 +157,15 @@ html[data-theme="dark"] .segmented-indicator {
   opacity: 0;
 }
 
+@media (pointer: coarse) {
+  .rarity-chip,
+  .sort-pill,
+  .apple-btn,
+  .lineage-btn {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 640px), (pointer: coarse) {
   .search-kbd {
     display: none;

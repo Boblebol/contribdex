@@ -585,8 +585,11 @@
     });
   }
 
-  // Keyboard shortcuts: Cmd+K / Ctrl+K / "/" for search; Left/Right inside modal
+  // Keyboard shortcuts: Cmd+K / Ctrl+K / "/" for search; Esc clears search; "?" opens help; Arrows in grid & modal; F flips card
   document.addEventListener('keydown', function (e) {
+    var activeEl = document.activeElement;
+    var isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.isContentEditable);
+
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       if (searchInput && !modal.open) {
         e.preventDefault();
@@ -595,13 +598,45 @@
       }
       return;
     }
-    if (e.key === '/' && document.activeElement !== searchInput && !modal.open && !(helpModal && helpModal.open)) {
+
+    if (e.key === 'Escape' && activeEl === searchInput && searchInput.value) {
+      e.preventDefault();
+      searchInput.value = '';
+      searchQuery = '';
+      renderGrid();
+      return;
+    }
+
+    if (e.key === '/' && !isTyping && !modal.open && !(helpModal && helpModal.open)) {
       if (searchInput) {
         e.preventDefault();
         searchInput.focus();
       }
       return;
     }
+
+    if (e.key === '?' && !isTyping && !modal.open && helpModal && !helpModal.open) {
+      e.preventDefault();
+      if (typeof helpModal.showModal === 'function') {
+        helpModal.removeAttribute('data-closing');
+        helpModal.showModal();
+      }
+      return;
+    }
+
+    if (!modal.open && !(helpModal && helpModal.open) && !isTyping) {
+      if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && activeEl && activeEl.classList && activeEl.classList.contains('pkmn-card') && grid) {
+        var cards = Array.prototype.slice.call(grid.querySelectorAll('.pkmn-card'));
+        var idx = cards.indexOf(activeEl);
+        if (idx >= 0 && cards.length > 1) {
+          e.preventDefault();
+          var nextIdx = e.key === 'ArrowRight' ? (idx + 1) % cards.length : (idx - 1 + cards.length) % cards.length;
+          cards[nextIdx].focus();
+        }
+      }
+      return;
+    }
+
     if (!modal.open) return;
     if (e.key === 'ArrowLeft' && visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length, -1);
     if (e.key === 'ArrowRight' && visibleItems.length) openModal((activeIndex + 1) % visibleItems.length, 1);
