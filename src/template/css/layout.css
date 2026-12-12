@@ -179,8 +179,12 @@ html:has(dialog[open]:not([data-closing])) {
 
   @media (max-width: 600px) {
     html:has(dialog[open]:not([data-closing])) .app-shell {
-      transform: scale(0.965) translateY(4px);
-      opacity: 0.82;
+      transform: scale(calc(0.965 + var(--sheet-drag-progress, 0) * 0.035)) translateY(calc(4px * (1 - var(--sheet-drag-progress, 0))));
+      opacity: calc(0.82 + var(--sheet-drag-progress, 0) * 0.18);
+    }
+
+    html.is-sheet-dragging .app-shell {
+      transition: none !important;
     }
   }
 }

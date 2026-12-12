@@ -1,18 +1,21 @@
-/* --- Sonner-Inspired Floating Toast (Emil Kowalski) --- */
+/* --- Sonner-Inspired Stacked Floating Toasts (Emil Kowalski) --- */
 .toast-region {
   position: fixed;
   left: 50%;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 90;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  justify-items: center;
+  align-items: end;
   pointer-events: none;
 }
 
 .toast-item {
+  grid-area: 1 / 1;
+  --toast-index: 0;
+  --swipe-x: 0px;
+  --swipe-y: 0px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -24,14 +27,31 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
-  opacity: 1;
-  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  white-space: nowrap;
+  opacity: calc(1 - var(--toast-index) * 0.16);
+  transform:
+    translate3d(var(--swipe-x), calc(var(--toast-index) * -10px + var(--swipe-y)), 0)
+    scale(calc(1 - var(--toast-index) * 0.05));
+  z-index: calc(10 - var(--toast-index));
   transition: opacity 0.22s var(--ease-apple-sheet), transform 0.28s var(--ease-apple-sheet);
 
   @starting-style {
     opacity: 0;
-    transform: translateY(12px) scale(0.96);
+    transform: translate3d(0, 14px, 0) scale(0.95);
   }
+}
+
+.toast-region[data-expanded="true"] .toast-item {
+  opacity: 1;
+  transform: translate3d(var(--swipe-x), calc(var(--toast-index) * -46px + var(--swipe-y)), 0) scale(1);
+}
+
+.toast-item.is-swiping {
+  transition: none;
+  cursor: grabbing;
 }
 
 .toast-check {
@@ -41,7 +61,8 @@
 
 .toast-item.is-leaving {
   opacity: 0;
-  transform: translateY(8px) scale(0.96);
+  transform: translate3d(var(--swipe-x), calc(10px + var(--swipe-y)), 0) scale(0.94);
+  pointer-events: none;
 }
 
 /* --- View Transitions (Card -> Modal Morph, Progressive Enhancement) --- */

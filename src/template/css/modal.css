@@ -103,6 +103,15 @@ dialog.is-dragging {
   user-select: none;
 }
 
+dialog.is-dragging::backdrop {
+  opacity: calc(1 - var(--sheet-drag-progress, 0) * 0.85);
+  transition: none !important;
+}
+
+dialog.is-snapping {
+  transition: transform 0.36s var(--ease-spring) !important;
+}
+
 .sheet-grabber {
   display: none;
 }

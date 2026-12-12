@@ -19,8 +19,17 @@
     return Boolean(window.CSS && window.CSS.supports && window.CSS.supports('overlay', 'auto') && canTransitionDisplay());
   }
 
+  function clearSheetDragState(dialogEl) {
+    dialogEl.classList.remove('is-dragging', 'is-snapping');
+    dialogEl.style.removeProperty('--sheet-drag-progress');
+    document.documentElement.classList.remove('is-sheet-dragging');
+    document.documentElement.style.removeProperty('--sheet-drag-progress');
+  }
+
   function closeDialogAnimated(dialogEl) {
     if (!dialogEl || !dialogEl.open) return;
+    clearSheetDragState(dialogEl);
+    dialogEl.style.transform = '';
     if (supportsTopLayerExit()) {
       dialogEl.close();
       return;
@@ -52,45 +61,77 @@
     var startTime = 0;
     var deltaY = 0;
     var dragging = false;
+    var activePointerId = null;
+
+    function setDragProgress(p) {
+      var clamped = Math.max(0, Math.min(1, p));
+      var val = clamped.toFixed(3);
+      dialogEl.style.setProperty('--sheet-drag-progress', val);
+      document.documentElement.style.setProperty('--sheet-drag-progress', val);
+    }
 
     function onStart(e) {
       if (window.innerWidth > 600) return;
       if (e.target && e.target.closest && e.target.closest('button, a')) return;
+      if (dragging) return;
       dragging = true;
-      startY = e.touches ? e.touches[0].clientY : e.clientY;
+      activePointerId = e.pointerId !== undefined ? e.pointerId : null;
+      startY = e.clientY;
       startTime = performance.now();
       deltaY = 0;
+      dialogEl.classList.remove('is-snapping');
       dialogEl.classList.add('is-dragging');
+      document.documentElement.classList.add('is-sheet-dragging');
+      setDragProgress(0);
     }
 
     function onMove(e) {
       if (!dragging) return;
-      var clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      var raw = clientY - startY;
-      deltaY = raw < 0 ? raw * 0.18 : raw;
+      if (activePointerId !== null && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+      var raw = e.clientY - startY;
+      if (raw < 0) {
+        // Non-linear iOS rubber-band damping when pulling upward
+        deltaY = -Math.min(48, Math.pow(-raw, 0.72) * 1.4);
+        setDragProgress(0);
+      } else {
+        deltaY = raw;
+        var sheetHeight = Math.max(240, (dialogEl.offsetHeight || 420) * 0.65);
+        setDragProgress(deltaY / sheetHeight);
+      }
       dialogEl.style.transform = 'translateY(' + deltaY.toFixed(1) + 'px)';
     }
 
-    function onEnd() {
+    function onEnd(e) {
       if (!dragging) return;
+      if (activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
       dragging = false;
-      dialogEl.classList.remove('is-dragging');
+      activePointerId = null;
       var elapsed = Math.max(1, performance.now() - startTime);
       var velocity = deltaY / elapsed;
-      dialogEl.style.transform = '';
+      dialogEl.classList.remove('is-dragging');
+      document.documentElement.classList.remove('is-sheet-dragging');
+
       if (deltaY > 110 || velocity > 0.55) {
+        dialogEl.style.transform = '';
+        clearSheetDragState(dialogEl);
         closeDialogAnimated(dialogEl);
+      } else {
+        // Spring snap-back to open resting position
+        dialogEl.classList.add('is-snapping');
+        setDragProgress(0);
+        dialogEl.style.transform = '';
+        setTimeout(function () {
+          clearSheetDragState(dialogEl);
+        }, 380);
       }
     }
 
     handles.forEach(function (h) {
-      h.addEventListener('touchstart', onStart, { passive: true });
       h.addEventListener('pointerdown', onStart);
     });
-    window.addEventListener('touchmove', onMove, { passive: true });
-    window.addEventListener('touchend', onEnd);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
   }
 
   function wireDialogDismiss(dialogEl) {
@@ -115,4 +156,3 @@
       });
     }
   }
-
