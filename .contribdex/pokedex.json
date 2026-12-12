@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T17:13:41.609Z",
+  "generatedAt": "2026-12-12T17:50:55.762Z",
   "repo": {
     "provider": "github",
     "fullName": "Boblebol/contribdex",
@@ -8,7 +8,7 @@
     "primaryLanguage": "HTML",
     "stars": 0,
     "url": "https://github.com/Boblebol/contribdex",
-    "latestRelease": null
+    "latestRelease": "v1"
   },
   "site": {
     "theme": {
@@ -51,7 +51,7 @@
       "bio": "Builds open-source dev tools and collectible contributor cards.",
       "avatarUrl": "https://avatars.githubusercontent.com/u/10797812?v=4",
       "profileUrl": "https://github.com/Boblebol",
-      "currentScore": 164,
+      "currentScore": 166,
       "highestRarity": "v",
       "cards": [
         {
