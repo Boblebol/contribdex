@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { buildDemoPokedexState } from './demo.js';
 import { loadContribDexConfig } from './config.js';
@@ -263,7 +264,16 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
   console.log(`ContribDex: ${count} contributors -> ${htmlPath}`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+function isDirectCliExecution(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+  } catch {
+    return fileURLToPath(import.meta.url) === process.argv[1];
+  }
+}
+
+if (isDirectCliExecution()) {
   runCli().catch((err) => {
     console.error(err instanceof Error ? err.message : String(err));
     process.exit(1);
