@@ -171,7 +171,7 @@
       evo ? '  <text x="26" y="53" fill="' + ink + '" fill-opacity="0.78" font-family="system-ui,sans-serif" font-size="9.5" font-style="italic" font-weight="700">' + evo + '</text>' : '',
       '  <rect x="24" y="60" width="272" height="150" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
       '  <circle cx="160" cy="135" r="44" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
-      '  <text x="160" y="146" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="28" font-weight="900">' + initials + '</text>',
+      '  <text x="160" y="146" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="28" font-weight="900">' + initials + '</text>',
       '  <text x="26" y="254" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
       '  <text x="294" y="256" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
       '  <line x1="26" y1="274" x2="294" y2="274" stroke="' + ink + '" stroke-opacity="0.2"/>',
