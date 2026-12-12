@@ -157,6 +157,51 @@ describe('Core Engine — lineage & non-regression', () => {
     assert.equal(state2.contributors['github:456'].highestRarity, 'v');
   });
 
+  it('reconciles legacy git:* contributor into forge identity without duplicating', () => {
+    const state1 = mergePokedexState({
+      previousState: null,
+      repo: MOCK_REPO,
+      rawContributors: [
+        {
+          id: 'git:abc123',
+          login: 'alex.dev',
+          name: 'Boblebol',
+          avatarUrl: 'https://www.gravatar.com/avatar/abc',
+          profileUrl: null,
+          commits: 3,
+          prsMerged: 0,
+          issuesClosed: 0,
+          additions: 500,
+          deletions: 10,
+        },
+      ],
+    });
+
+    const state2 = mergePokedexState({
+      previousState: state1,
+      repo: MOCK_REPO,
+      rawContributors: [
+        {
+          id: 'github:10797812',
+          login: 'Boblebol',
+          name: 'Boblebol',
+          avatarUrl: 'https://avatars.githubusercontent.com/u/10797812?v=4',
+          profileUrl: 'https://github.com/Boblebol',
+          commits: 5,
+          prsMerged: 0,
+          issuesClosed: 0,
+          additions: 600,
+          deletions: 20,
+        },
+      ],
+    });
+
+    assert.equal(Object.keys(state2.contributors).length, 1);
+    assert.ok(state2.contributors['github:10797812']);
+    assert.equal(state2.contributors['git:abc123'], undefined);
+    assert.equal(state2.contributors['github:10797812'].cards.length, 1);
+  });
+
   it('rejects non-https URLs', () => {
     assert.equal(sanitizeHttpsUrl('javascript:alert(1)'), null);
     assert.equal(sanitizeHttpsUrl('http://example.com/a.png'), null);

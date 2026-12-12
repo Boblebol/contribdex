@@ -32,12 +32,16 @@ node dist-cli/cli.js demo .contribdex/demo
 node dist-cli/cli.js generate --repo Boblebol/hermes_agents --out dist --update-readme --pages-url https://boblebol.github.io/hermes_agents/
 ```
 
+## Contributeurs (ContribDex)
+
 <!-- CONTRIBDEX:START -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./.contribdex/readme-preview-dark.svg" />
   <img alt="ContribDex" src="./.contribdex/readme-preview-light.svg" />
 </picture>
 <!-- CONTRIBDEX:END -->
+
+> Viewer interactif : [`.contribdex/index.html`](./.contribdex/index.html)
 
 ## Architecture (Archify)
 

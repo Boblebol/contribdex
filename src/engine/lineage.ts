@@ -68,6 +68,31 @@ export function mergePokedexState(options: MergeOptions): PokedexState {
     const unlockedRarity = resolveRarity(score, thresholds);
     if (!unlockedRarity) continue;
 
+    // Reconcile any legacy `git:*` entry matching this forge contributor by login/name
+    if (!raw.id.startsWith('git:')) {
+      const rawLoginLc = raw.login.toLowerCase();
+      const rawNameLc = (raw.name || '').toLowerCase();
+      for (const [prevId, prevEntry] of Object.entries(contributors)) {
+        if (!prevId.startsWith('git:')) continue;
+        const prevLoginLc = prevEntry.login.toLowerCase();
+        const prevNameLc = prevEntry.name.toLowerCase();
+        const matches =
+          prevLoginLc === rawLoginLc ||
+          prevNameLc === rawLoginLc ||
+          (rawNameLc !== '' && (prevLoginLc === rawNameLc || prevNameLc === rawNameLc));
+        if (!matches) continue;
+
+        if (!contributors[raw.id]) {
+          contributors[raw.id] = {
+            ...prevEntry,
+            id: raw.id,
+          };
+        }
+        delete contributors[prevId];
+        break;
+      }
+    }
+
     const existing = contributors[raw.id];
     const avatarUrl = sanitizeHttpsUrl(raw.avatarUrl);
     const profileUrl = sanitizeHttpsUrl(raw.profileUrl);
