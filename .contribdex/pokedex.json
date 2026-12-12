@@ -120,5 +120,37 @@
         }
       ]
     }
+  },
+  "site": {
+    "theme": {
+      "preset": "apple",
+      "mode": "auto"
+    },
+    "project": {
+      "name": "ContribDex",
+      "tagline": "Turn Git contributors into collectible 3D holographic Pokémon cards.",
+      "description": "Zero-dependency, Git-agnostic collector binder generator. Builds a single-file interactive 3D HTML binder, dual-theme README SVG badges, and PR evolution deltas for GitHub, GitLab, Gitea, Bitbucket, or any local Git repository.",
+      "homepage": "https://boblebol.github.io/contribdex/",
+      "links": [
+        {
+          "label": "Repository",
+          "url": "https://github.com/Boblebol/contribdex"
+        },
+        {
+          "label": "Usage Guide",
+          "url": "https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md"
+        },
+        {
+          "label": "Architecture",
+          "url": "https://boblebol.github.io/contribdex/architecture.html"
+        }
+      ],
+      "highlights": [
+        "Zero runtime deps",
+        "Git-agnostic",
+        "3D Holo CSS",
+        "SVG README Badges"
+      ]
+    }
   }
 }

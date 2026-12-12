@@ -18,7 +18,7 @@ inputs:
     required: false
     default: '.contribdex/pokedex.json'
   config:
-    description: 'Optional path to contribdex config.json (types, descriptions, attacks)'
+    description: 'Optional path to contribdex config (.yml, .yaml, or .json: theme, project, types, descriptions, attacks, thresholds)'
     required: false
     default: ''
   out:

@@ -40,6 +40,110 @@ html[data-theme="light"] {
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-apple-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --ambient-a: rgba(56, 189, 248, 0.24);
+  --ambient-b: rgba(168, 85, 247, 0.20);
+  --ambient-c: rgba(244, 114, 182, 0.16);
+}
+
+/* --- Configurable Theme Presets (data-preset="apple|pokemon|midnight|emerald|sunset|mono") --- */
+html[data-preset="pokemon"] {
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-link: #1d4ed8;
+  --focus-ring: rgba(37, 99, 235, 0.36);
+  --ambient-a: rgba(250, 204, 21, 0.30);
+  --ambient-b: rgba(59, 130, 246, 0.28);
+  --ambient-c: rgba(239, 68, 68, 0.22);
+  --ambient-opacity: 0.42;
+}
+html[data-preset="pokemon"][data-theme="dark"] {
+  --bg: #080d1a;
+  --bg-elevated: #11192e;
+  --surface-glass: rgba(17, 25, 46, 0.80);
+  --surface-solid: #11192e;
+  --accent: #facc15;
+  --accent-hover: #fde047;
+  --accent-link: #60a5fa;
+  --focus-ring: rgba(250, 204, 21, 0.38);
+}
+
+html[data-preset="midnight"] {
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-link: #4f46e5;
+  --focus-ring: rgba(99, 102, 241, 0.36);
+  --ambient-a: rgba(99, 102, 241, 0.28);
+  --ambient-b: rgba(139, 92, 246, 0.24);
+  --ambient-c: rgba(14, 165, 233, 0.20);
+}
+html[data-preset="midnight"][data-theme="dark"] {
+  --bg: #060714;
+  --bg-elevated: #111329;
+  --surface-glass: rgba(17, 19, 41, 0.80);
+  --surface-solid: #111329;
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-link: #818cf8;
+  --focus-ring: rgba(129, 140, 248, 0.40);
+}
+
+html[data-preset="emerald"] {
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-link: #047857;
+  --focus-ring: rgba(5, 150, 105, 0.34);
+  --ambient-a: rgba(16, 185, 129, 0.24);
+  --ambient-b: rgba(20, 184, 166, 0.22);
+  --ambient-c: rgba(132, 204, 22, 0.16);
+}
+html[data-preset="emerald"][data-theme="dark"] {
+  --bg: #04100d;
+  --bg-elevated: #0d211b;
+  --surface-glass: rgba(13, 33, 27, 0.80);
+  --surface-solid: #0d211b;
+  --accent: #34d399;
+  --accent-hover: #6ee7b7;
+  --accent-link: #34d399;
+  --focus-ring: rgba(52, 211, 153, 0.38);
+}
+
+html[data-preset="sunset"] {
+  --accent: #ea580c;
+  --accent-hover: #c2410c;
+  --accent-link: #c2410c;
+  --focus-ring: rgba(234, 88, 12, 0.34);
+  --ambient-a: rgba(251, 146, 60, 0.26);
+  --ambient-b: rgba(244, 63, 94, 0.22);
+  --ambient-c: rgba(234, 179, 8, 0.20);
+}
+html[data-preset="sunset"][data-theme="dark"] {
+  --bg: #13090a;
+  --bg-elevated: #231215;
+  --surface-glass: rgba(35, 18, 21, 0.80);
+  --surface-solid: #231215;
+  --accent: #fb923c;
+  --accent-hover: #fdba74;
+  --accent-link: #fb923c;
+  --focus-ring: rgba(251, 146, 60, 0.38);
+}
+
+html[data-preset="mono"] {
+  --accent: #18181b;
+  --accent-hover: #27272a;
+  --accent-link: #18181b;
+  --focus-ring: rgba(24, 24, 27, 0.28);
+  --ambient-opacity: 0;
+}
+html[data-preset="mono"][data-theme="dark"] {
+  --bg: #09090b;
+  --bg-elevated: #18181b;
+  --surface-glass: rgba(24, 24, 27, 0.82);
+  --surface-solid: #18181b;
+  --accent: #fafafa;
+  --accent-hover: #e4e4e7;
+  --accent-link: #e4e4e7;
+  --focus-ring: rgba(250, 250, 250, 0.32);
+  --ambient-opacity: 0;
 }
 
 html[data-theme="dark"] {
@@ -147,9 +251,9 @@ body {
   pointer-events: none;
   opacity: var(--ambient-opacity);
   background:
-    radial-gradient(680px 420px at 14% 0%, rgba(56, 189, 248, 0.24), transparent 65%),
-    radial-gradient(640px 420px at 86% 4%, rgba(168, 85, 247, 0.20), transparent 65%),
-    radial-gradient(580px 380px at 50% 96%, rgba(244, 114, 182, 0.16), transparent 68%);
+    radial-gradient(680px 420px at 14% 0%, var(--ambient-a), transparent 65%),
+    radial-gradient(640px 420px at 86% 4%, var(--ambient-b), transparent 65%),
+    radial-gradient(580px 380px at 50% 96%, var(--ambient-c), transparent 68%);
 }
 
 
@@ -344,19 +448,26 @@ html:has(dialog[open]:not([data-closing])) {
   }
 }
 
-/* --- Apple Large Title Hero --- */
+/* --- Apple Large Title Hero & Project About --- */
 .hero-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 2px 2px 4px;
+}
+
+.hero-top {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
-  padding: 0 2px;
 }
 
 .hero-copy {
   min-width: 0;
+  max-width: 720px;
 }
 
 .large-title {
@@ -369,12 +480,113 @@ html:has(dialog[open]:not([data-closing])) {
   color: var(--text-strong);
 }
 
-.hero-subtitle {
-  margin: 4px 0 0;
-  font-size: 0.92rem;
+.hero-tagline {
+  margin: 6px 0 0;
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.016em;
+  line-height: 1.38;
+}
+
+.hero-description {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
   font-weight: 400;
   color: var(--muted);
-  letter-spacing: -0.014em;
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+.hero-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 980px;
+  background: var(--surface-secondary);
+  border: 0.5px solid var(--hairline);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-pill-muted {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 13px;
+  border-radius: 980px;
+  background: var(--bg-elevated);
+  border: 0.5px solid var(--hairline-strong);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-xs);
+  transition: color 0.16s var(--ease-out-quint), border-color 0.16s var(--ease-out-quint), background-color 0.16s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+}
+
+.hero-link-btn:hover {
+  color: var(--accent-link);
+  border-color: var(--accent);
+}
+
+.hero-link-btn:active {
+  transform: scale(0.97);
+}
+
+.hero-link-btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+html[data-preset="mono"][data-theme="dark"] .hero-link-btn-primary,
+html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary {
+  color: #09090b;
+}
+
+.hero-link-btn-primary:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+html[data-preset="mono"][data-theme="dark"] .hero-link-btn-primary:hover,
+html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
+  color: #09090b;
 }
 
 /* --- Footer --- */
@@ -2224,11 +2436,17 @@ dialog.is-snapping {
   </header>
 
   <div class="app-shell">
-    <section class="hero-bar" aria-label="Collection summary">
-      <div class="hero-copy">
-        <h1 id="repo-title" class="large-title">ContribDex</h1>
-        <p id="repo-subtitle" class="hero-subtitle">Loading collector binder...</p>
+    <section class="hero-bar" aria-label="Project overview and collection summary">
+      <div class="hero-top">
+        <div class="hero-copy">
+          <h1 id="repo-title" class="large-title">ContribDex</h1>
+          <p id="project-tagline" class="hero-tagline" hidden></p>
+          <p id="project-description" class="hero-description" hidden></p>
+          <p id="repo-subtitle" class="hero-subtitle">Loading collector binder...</p>
+        </div>
+        <div id="project-links" class="hero-links" hidden></div>
       </div>
+      <div id="project-meta" class="hero-meta-row" hidden></div>
     </section>
 
     <section class="control-dock" aria-label="Filter cards by name and rarity">
@@ -2320,7 +2538,7 @@ dialog.is-snapping {
 
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T17:07:13.480Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","bio":"Builds open-source dev tools and collectible contributor cards.","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":162,"highestRarity":"v","cards":[{"serial":1,"rarity":"common","stage":0,"evolvesFrom":null,"hp":50,"type":"psychic","scoreAtUnlock":1,"attacks":[{"name":"Psybeam","cost":1,"damage":20,"metric":""},{"name":"Shadow Ball","cost":2,"damage":60,"metric":""}],"statsSnapshot":{"commits":1,"prsMerged":0,"issuesClosed":0,"additions":1616,"deletions":273},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":2,"rarity":"holo","stage":1,"evolvesFrom":"Boblebol (Common)","hp":90,"type":"psychic","scoreAtUnlock":30,"attacks":[{"name":"Confusion","cost":1,"damage":40,"metric":""},{"name":"Shadow Ball","cost":2,"damage":90,"metric":""}],"statsSnapshot":{"commits":6,"prsMerged":0,"issuesClosed":0,"additions":7817,"deletions":1323},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"evolvesFrom":"Boblebol (Holo)","hp":150,"type":"psychic","scoreAtUnlock":124,"attacks":[{"name":"Psybeam","cost":2,"damage":80,"metric":""},{"name":"Psychic","cost":2,"damage":120,"metric":""}],"statsSnapshot":{"commits":24,"prsMerged":0,"issuesClosed":0,"additions":32310,"deletions":5468},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null}]}}}</script>
+  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T17:07:13.480Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","bio":"Builds open-source dev tools and collectible contributor cards.","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":162,"highestRarity":"v","cards":[{"serial":1,"rarity":"common","stage":0,"evolvesFrom":null,"hp":50,"type":"psychic","scoreAtUnlock":1,"attacks":[{"name":"Psybeam","cost":1,"damage":20,"metric":""},{"name":"Shadow Ball","cost":2,"damage":60,"metric":""}],"statsSnapshot":{"commits":1,"prsMerged":0,"issuesClosed":0,"additions":1616,"deletions":273},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":2,"rarity":"holo","stage":1,"evolvesFrom":"Boblebol (Common)","hp":90,"type":"psychic","scoreAtUnlock":30,"attacks":[{"name":"Confusion","cost":1,"damage":40,"metric":""},{"name":"Shadow Ball","cost":2,"damage":90,"metric":""}],"statsSnapshot":{"commits":6,"prsMerged":0,"issuesClosed":0,"additions":7817,"deletions":1323},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"evolvesFrom":"Boblebol (Holo)","hp":150,"type":"psychic","scoreAtUnlock":124,"attacks":[{"name":"Psybeam","cost":2,"damage":80,"metric":""},{"name":"Psychic","cost":2,"damage":120,"metric":""}],"statsSnapshot":{"commits":24,"prsMerged":0,"issuesClosed":0,"additions":32310,"deletions":5468},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null}]}},"site":{"theme":{"preset":"apple","mode":"auto"},"project":{"name":"ContribDex","tagline":"Turn Git contributors into collectible 3D holographic Pokémon cards.","description":"Zero-dependency, Git-agnostic collector binder generator. Builds a single-file interactive 3D HTML binder, dual-theme README SVG badges, and PR evolution deltas for GitHub, GitLab, Gitea, Bitbucket, or any local Git repository.","homepage":"https://boblebol.github.io/contribdex/","links":[{"label":"Repository","url":"https://github.com/Boblebol/contribdex"},{"label":"Usage Guide","url":"https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md"},{"label":"Architecture","url":"https://boblebol.github.io/contribdex/architecture.html"}],"highlights":["Zero runtime deps","Git-agnostic","3D Holo CSS","SVG README Badges"]}}}</script>
   <script>(function () {
   'use strict';
 
@@ -2369,7 +2587,13 @@ dialog.is-snapping {
   var grid = document.getElementById('binder-grid');
   var repoPill = document.getElementById('repo-pill');
   var repoNameEl = document.getElementById('repo-name');
+  var repoTitleEl = document.getElementById('repo-title');
+  var projectTaglineEl = document.getElementById('project-tagline');
+  var projectDescEl = document.getElementById('project-description');
+  var projectLinksEl = document.getElementById('project-links');
+  var projectMetaEl = document.getElementById('project-meta');
   var repoSubtitle = document.getElementById('repo-subtitle');
+  var navBrandTitle = document.querySelector('.nav-brand-title');
   var searchInput = document.getElementById('search-input');
   var searchKbd = document.getElementById('search-kbd');
   var themeToggleBtn = document.getElementById('theme-toggle');
@@ -2388,10 +2612,25 @@ dialog.is-snapping {
   var gyroBtn = document.getElementById('gyro-btn');
   var toastRegion = document.getElementById('toast-region');
 
-  // --- Theme & Presentation Runtime (?theme=light|dark&present=1) ---
+  // --- Theme Preset & Appearance Runtime (?preset=...&theme=light|dark&present=1) ---
   var queryParams = new URLSearchParams(window.location.search);
   if (queryParams.get('present') === '1') {
     document.documentElement.setAttribute('data-present', '1');
+  }
+
+  var siteConfig = state.site || {};
+  var themeConfig = siteConfig.theme || {};
+  var projectConfig = siteConfig.project || {};
+
+  var VALID_PRESETS = { apple: 1, pokemon: 1, midnight: 1, emerald: 1, sunset: 1, mono: 1 };
+  var requestedPreset = (queryParams.get('preset') || themeConfig.preset || 'apple').toLowerCase();
+  var activePreset = VALID_PRESETS[requestedPreset] ? requestedPreset : 'apple';
+  document.documentElement.setAttribute('data-preset', activePreset);
+
+  if (themeConfig.accent && /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(themeConfig.accent)) {
+    document.documentElement.style.setProperty('--accent', themeConfig.accent);
+    document.documentElement.style.setProperty('--accent-hover', themeConfig.accent);
+    document.documentElement.style.setProperty('--accent-link', themeConfig.accent);
   }
 
   function applyTheme(theme) {
@@ -2408,6 +2647,9 @@ dialog.is-snapping {
       initialTheme = window.localStorage.getItem('contribdex-theme');
     } catch (_e) {}
   }
+  if (!initialTheme && (themeConfig.mode === 'light' || themeConfig.mode === 'dark')) {
+    initialTheme = themeConfig.mode;
+  }
   if (!initialTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
     initialTheme = 'dark';
   }
@@ -2421,15 +2663,81 @@ dialog.is-snapping {
   }
 
   var totalCards = contributors.reduce(function (acc, c) { return acc + c.cards.length; }, 0);
+  var displayTitle = projectConfig.name || (state.repo ? state.repo.fullName : 'ContribDex');
+  if (repoTitleEl) repoTitleEl.textContent = displayTitle;
+  if (navBrandTitle) navBrandTitle.textContent = displayTitle;
+
   if (state.repo) {
-    document.title = 'ContribDex — ' + state.repo.fullName;
+    document.title = displayTitle + ' — ContribDex';
     if (repoPill && repoNameEl) {
       repoNameEl.textContent = state.repo.fullName;
       if (state.repo.url) repoPill.href = state.repo.url;
       repoPill.hidden = false;
     }
     if (repoSubtitle) {
-      repoSubtitle.textContent = state.repo.fullName + ' · ' + contributors.length + ' contributors · ' + totalCards + ' cards';
+      repoSubtitle.textContent = state.repo.fullName + ' · ' + contributors.length + ' contributor' + (contributors.length === 1 ? '' : 's') + ' · ' + totalCards + ' cards';
+    }
+  }
+
+  if (projectTaglineEl && projectConfig.tagline) {
+    projectTaglineEl.textContent = projectConfig.tagline;
+    projectTaglineEl.hidden = false;
+  }
+
+  var descText = projectConfig.description || (state.repo && state.repo.description ? state.repo.description : '');
+  if (projectDescEl && descText && descText !== projectConfig.tagline) {
+    projectDescEl.textContent = descText;
+    projectDescEl.hidden = false;
+  }
+
+  if (projectLinksEl) {
+    var linksToRender = Array.isArray(projectConfig.links) && projectConfig.links.length > 0
+      ? projectConfig.links.slice()
+      : [];
+    if (linksToRender.length === 0 && state.repo && state.repo.url) {
+      linksToRender.push({ label: 'Repository', url: state.repo.url });
+    }
+    if (linksToRender.length > 0) {
+      linksToRender.forEach(function (item, idx) {
+        if (!item || !item.label || !item.url) return;
+        var a = document.createElement('a');
+        a.className = idx === 0 ? 'hero-link-btn hero-link-btn-primary' : 'hero-link-btn';
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = item.label + ' ↗';
+        projectLinksEl.appendChild(a);
+      });
+      projectLinksEl.hidden = false;
+    }
+  }
+
+  if (projectMetaEl) {
+    var pills = [];
+    if (state.repo && state.repo.primaryLanguage) {
+      pills.push({ text: state.repo.primaryLanguage, muted: false });
+    }
+    if (state.repo && state.repo.stars > 0) {
+      pills.push({ text: '★ ' + state.repo.stars, muted: false });
+    }
+    if (state.repo && state.repo.latestRelease) {
+      pills.push({ text: state.repo.latestRelease, muted: false });
+    }
+    if (Array.isArray(projectConfig.highlights)) {
+      projectConfig.highlights.forEach(function (h) {
+        if (typeof h === 'string' && h.trim()) {
+          pills.push({ text: h.trim(), muted: true });
+        }
+      });
+    }
+    if (pills.length > 0) {
+      pills.forEach(function (p) {
+        var span = document.createElement('span');
+        span.className = p.muted ? 'hero-pill hero-pill-muted' : 'hero-pill';
+        span.textContent = p.text;
+        projectMetaEl.appendChild(span);
+      });
+      projectMetaEl.hidden = false;
     }
   }
 

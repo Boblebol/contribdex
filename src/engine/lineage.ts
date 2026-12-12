@@ -212,10 +212,19 @@ export function mergePokedexState(options: MergeOptions): PokedexState {
     };
   }
 
+  const site =
+    config?.theme || config?.project
+      ? {
+          ...(config.theme ? { theme: config.theme } : {}),
+          ...(config.project ? { project: config.project } : {}),
+        }
+      : previousState?.site;
+
   return {
     schemaVersion: 1,
     generatedAt: now,
     repo,
+    ...(site ? { site } : {}),
     nextSerial,
     contributors,
   };

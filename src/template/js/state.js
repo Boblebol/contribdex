@@ -44,7 +44,13 @@
   var grid = document.getElementById('binder-grid');
   var repoPill = document.getElementById('repo-pill');
   var repoNameEl = document.getElementById('repo-name');
+  var repoTitleEl = document.getElementById('repo-title');
+  var projectTaglineEl = document.getElementById('project-tagline');
+  var projectDescEl = document.getElementById('project-description');
+  var projectLinksEl = document.getElementById('project-links');
+  var projectMetaEl = document.getElementById('project-meta');
   var repoSubtitle = document.getElementById('repo-subtitle');
+  var navBrandTitle = document.querySelector('.nav-brand-title');
   var searchInput = document.getElementById('search-input');
   var searchKbd = document.getElementById('search-kbd');
   var themeToggleBtn = document.getElementById('theme-toggle');
@@ -63,10 +69,25 @@
   var gyroBtn = document.getElementById('gyro-btn');
   var toastRegion = document.getElementById('toast-region');
 
-  // --- Theme & Presentation Runtime (?theme=light|dark&present=1) ---
+  // --- Theme Preset & Appearance Runtime (?preset=...&theme=light|dark&present=1) ---
   var queryParams = new URLSearchParams(window.location.search);
   if (queryParams.get('present') === '1') {
     document.documentElement.setAttribute('data-present', '1');
+  }
+
+  var siteConfig = state.site || {};
+  var themeConfig = siteConfig.theme || {};
+  var projectConfig = siteConfig.project || {};
+
+  var VALID_PRESETS = { apple: 1, pokemon: 1, midnight: 1, emerald: 1, sunset: 1, mono: 1 };
+  var requestedPreset = (queryParams.get('preset') || themeConfig.preset || 'apple').toLowerCase();
+  var activePreset = VALID_PRESETS[requestedPreset] ? requestedPreset : 'apple';
+  document.documentElement.setAttribute('data-preset', activePreset);
+
+  if (themeConfig.accent && /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(themeConfig.accent)) {
+    document.documentElement.style.setProperty('--accent', themeConfig.accent);
+    document.documentElement.style.setProperty('--accent-hover', themeConfig.accent);
+    document.documentElement.style.setProperty('--accent-link', themeConfig.accent);
   }
 
   function applyTheme(theme) {
@@ -83,6 +104,9 @@
       initialTheme = window.localStorage.getItem('contribdex-theme');
     } catch (_e) {}
   }
+  if (!initialTheme && (themeConfig.mode === 'light' || themeConfig.mode === 'dark')) {
+    initialTheme = themeConfig.mode;
+  }
   if (!initialTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
     initialTheme = 'dark';
   }
@@ -96,15 +120,81 @@
   }
 
   var totalCards = contributors.reduce(function (acc, c) { return acc + c.cards.length; }, 0);
+  var displayTitle = projectConfig.name || (state.repo ? state.repo.fullName : 'ContribDex');
+  if (repoTitleEl) repoTitleEl.textContent = displayTitle;
+  if (navBrandTitle) navBrandTitle.textContent = displayTitle;
+
   if (state.repo) {
-    document.title = 'ContribDex — ' + state.repo.fullName;
+    document.title = displayTitle + ' — ContribDex';
     if (repoPill && repoNameEl) {
       repoNameEl.textContent = state.repo.fullName;
       if (state.repo.url) repoPill.href = state.repo.url;
       repoPill.hidden = false;
     }
     if (repoSubtitle) {
-      repoSubtitle.textContent = state.repo.fullName + ' · ' + contributors.length + ' contributors · ' + totalCards + ' cards';
+      repoSubtitle.textContent = state.repo.fullName + ' · ' + contributors.length + ' contributor' + (contributors.length === 1 ? '' : 's') + ' · ' + totalCards + ' cards';
+    }
+  }
+
+  if (projectTaglineEl && projectConfig.tagline) {
+    projectTaglineEl.textContent = projectConfig.tagline;
+    projectTaglineEl.hidden = false;
+  }
+
+  var descText = projectConfig.description || (state.repo && state.repo.description ? state.repo.description : '');
+  if (projectDescEl && descText && descText !== projectConfig.tagline) {
+    projectDescEl.textContent = descText;
+    projectDescEl.hidden = false;
+  }
+
+  if (projectLinksEl) {
+    var linksToRender = Array.isArray(projectConfig.links) && projectConfig.links.length > 0
+      ? projectConfig.links.slice()
+      : [];
+    if (linksToRender.length === 0 && state.repo && state.repo.url) {
+      linksToRender.push({ label: 'Repository', url: state.repo.url });
+    }
+    if (linksToRender.length > 0) {
+      linksToRender.forEach(function (item, idx) {
+        if (!item || !item.label || !item.url) return;
+        var a = document.createElement('a');
+        a.className = idx === 0 ? 'hero-link-btn hero-link-btn-primary' : 'hero-link-btn';
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = item.label + ' ↗';
+        projectLinksEl.appendChild(a);
+      });
+      projectLinksEl.hidden = false;
+    }
+  }
+
+  if (projectMetaEl) {
+    var pills = [];
+    if (state.repo && state.repo.primaryLanguage) {
+      pills.push({ text: state.repo.primaryLanguage, muted: false });
+    }
+    if (state.repo && state.repo.stars > 0) {
+      pills.push({ text: '★ ' + state.repo.stars, muted: false });
+    }
+    if (state.repo && state.repo.latestRelease) {
+      pills.push({ text: state.repo.latestRelease, muted: false });
+    }
+    if (Array.isArray(projectConfig.highlights)) {
+      projectConfig.highlights.forEach(function (h) {
+        if (typeof h === 'string' && h.trim()) {
+          pills.push({ text: h.trim(), muted: true });
+        }
+      });
+    }
+    if (pills.length > 0) {
+      pills.forEach(function (p) {
+        var span = document.createElement('span');
+        span.className = p.muted ? 'hero-pill hero-pill-muted' : 'hero-pill';
+        span.textContent = p.text;
+        projectMetaEl.appendChild(span);
+      });
+      projectMetaEl.hidden = false;
     }
   }
 

@@ -55,6 +55,62 @@ describe('Config — loading & normalization', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('parses YAML config with theme selector, project showcase, folded description, and arrays', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'contribdex-yaml-'));
+    try {
+      const yamlPath = join(dir, 'config.yml');
+      writeFileSync(
+        yamlPath,
+        [
+          '# ContribDex YAML test',
+          'theme:',
+          '  preset: pokemon',
+          '  mode: dark',
+          '  accent: "#facc15"',
+          'project:',
+          '  name: MyApp',
+          '  tagline: Fast developer toolkit.',
+          '  description: >',
+          '    Line one of description',
+          '    and line two.',
+          '  highlights:',
+          '    - Zero deps',
+          '    - Fast CLI',
+          '  links:',
+          '    - label: Docs',
+          '      url: https://example.com/docs',
+          '    - label: Bad',
+          '      url: javascript:alert(1)',
+          'defaultType: metal',
+          'types:',
+          '  Alice: psychic',
+          'thresholds:',
+          '  holo: 40',
+        ].join('\n'),
+        'utf8',
+      );
+
+      const loaded = loadContribDexConfig(yamlPath, dir);
+      assert.deepEqual(loaded?.theme, {
+        preset: 'pokemon',
+        mode: 'dark',
+        accent: '#facc15',
+      });
+      assert.deepEqual(loaded?.project, {
+        name: 'MyApp',
+        tagline: 'Fast developer toolkit.',
+        description: 'Line one of description and line two.',
+        highlights: ['Zero deps', 'Fast CLI'],
+        links: [{ label: 'Docs', url: 'https://example.com/docs' }],
+      });
+      assert.equal(loaded?.defaultType, 'metal');
+      assert.deepEqual(loaded?.types, { alice: 'psychic' });
+      assert.deepEqual(loaded?.thresholds, { holo: 40 });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('CLI — demo, render, pr & HTML dollar-sign safety', () => {

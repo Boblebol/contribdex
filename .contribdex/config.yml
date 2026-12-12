@@ -1,0 +1,73 @@
+# ContribDex Configuration (YAML)
+# Auto-loaded from .contribdex/config.yml (or .yaml / .json, or via --config <path>)
+
+# 1. Visual Theme Selector for the deployed binder page
+theme:
+  # Available presets: apple | pokemon | midnight | emerald | sunset | mono
+  preset: apple
+  # Default appearance when visitor has no saved preference: auto | light | dark
+  mode: auto
+  # Optional custom hex accent color override (uncomment to customize)
+  # accent: "#0071e3"
+
+# 2. Project Showcase (displayed in the Hero section of the deployed binder)
+project:
+  name: ContribDex
+  tagline: Turn Git contributors into collectible 3D holographic Pokémon cards.
+  description: >
+    Zero-dependency, Git-agnostic collector binder generator. Builds a single-file
+    interactive 3D HTML binder, dual-theme README SVG badges, and PR evolution deltas
+    for GitHub, GitLab, Gitea, Bitbucket, or any local Git repository.
+  homepage: https://boblebol.github.io/contribdex/
+  highlights:
+    - Zero runtime deps
+    - Git-agnostic
+    - 3D Holo CSS
+    - SVG README Badges
+  links:
+    - label: Repository
+      url: https://github.com/Boblebol/contribdex
+    - label: Usage Guide
+      url: https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md
+    - label: Architecture
+      url: https://boblebol.github.io/contribdex/architecture.html
+
+# 3. Pokémon Element Types
+# Valid types: grass | fire | water | lightning | psychic | fighting | darkness | metal | dragon | colorless
+defaultType: colorless
+
+# Per-contributor type overrides (case-insensitive login)
+types:
+  Boblebol: psychic
+
+# Language-to-element defaults (used when contributor has no explicit override)
+languageTypes:
+  typescript: lightning
+  javascript: lightning
+  python: water
+  rust: fire
+  go: water
+  html: grass
+  css: grass
+
+# 4. Contributor Flavor Text (shown in the card bio box)
+descriptions:
+  Boblebol: Builds open-source dev tools and collectible contributor cards.
+
+# 5. Rarity Evolution Score Thresholds
+thresholds:
+  common: 1
+  holo: 30
+  v: 100
+  vmax: 300
+  gold: 800
+
+# 6. Optional Custom Attack Pools per Element Type
+# attacks:
+#   psychic:
+#     fast:
+#       - name: Psybeam
+#         effect: Confuses stale codebases.
+#     heavy:
+#       - name: Psychic
+#         effect: Ships clean architecture across the repo.

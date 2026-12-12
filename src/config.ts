@@ -1,6 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { AttackDefinition, ContribDexConfig, ElementType, Rarity, RarityThresholds } from './types.js';
+import { extname, join } from 'node:path';
+import {
+  AttackDefinition,
+  ContribDexConfig,
+  ElementType,
+  ProjectConfig,
+  ProjectLink,
+  Rarity,
+  RarityThresholds,
+  ThemeConfig,
+  ThemeMode,
+  ThemePreset,
+} from './types.js';
+import { parseSimpleYaml } from './yaml.js';
 
 const VALID_RARITIES: ReadonlySet<Rarity> = new Set<Rarity>(['common', 'holo', 'v', 'vmax', 'gold']);
 
@@ -17,14 +29,63 @@ export const VALID_ELEMENT_TYPES: ReadonlySet<ElementType> = new Set<ElementType
   'colorless',
 ]);
 
+export const VALID_THEME_PRESETS: ReadonlySet<ThemePreset> = new Set<ThemePreset>([
+  'apple',
+  'pokemon',
+  'midnight',
+  'emerald',
+  'sunset',
+  'mono',
+]);
+
+export const VALID_THEME_MODES: ReadonlySet<ThemeMode> = new Set<ThemeMode>(['auto', 'light', 'dark']);
+
 export function isValidElementType(value: unknown): value is ElementType {
   return typeof value === 'string' && VALID_ELEMENT_TYPES.has(value.toLowerCase() as ElementType);
 }
 
-const DEFAULT_CONFIG_CANDIDATES = ['.contribdex/config.json', 'contribdex.config.json'];
+export function isValidThemePreset(value: unknown): value is ThemePreset {
+  return typeof value === 'string' && VALID_THEME_PRESETS.has(value.toLowerCase() as ThemePreset);
+}
+
+const DEFAULT_CONFIG_CANDIDATES = [
+  '.contribdex/config.yml',
+  '.contribdex/config.yaml',
+  '.contribdex/config.json',
+  'contribdex.config.yml',
+  'contribdex.config.yaml',
+  'contribdex.config.json',
+];
+
+function parseConfigContent(filePath: string, content: string): ContribDexConfig {
+  const ext = extname(filePath).toLowerCase();
+  if (ext === '.yml' || ext === '.yaml') {
+    return parseSimpleYaml(content) as unknown as ContribDexConfig;
+  }
+  return JSON.parse(content) as ContribDexConfig;
+}
+
+function sanitizeSafeUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+    return trimmed;
+  }
+  return undefined;
+}
+
+function sanitizeHexColor(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed)) {
+    return trimmed.toLowerCase();
+  }
+  return undefined;
+}
 
 /**
- * Loads ContribDex configuration from an explicit path or default project locations.
+ * Loads ContribDex configuration from an explicit path or default project locations
+ * (.contribdex/config.yml, .yaml, .json, or root contribdex.config.*).
  * Returns null if no config file exists.
  */
 export function loadContribDexConfig(
@@ -35,14 +96,14 @@ export function loadContribDexConfig(
     if (!existsSync(explicitPath)) {
       throw new Error(`ContribDex config file not found: ${explicitPath}`);
     }
-    const raw = JSON.parse(readFileSync(explicitPath, 'utf8')) as ContribDexConfig;
+    const raw = parseConfigContent(explicitPath, readFileSync(explicitPath, 'utf8'));
     return normalizeConfig(raw);
   }
 
   for (const rel of DEFAULT_CONFIG_CANDIDATES) {
     const candidate = join(cwd, rel);
     if (!existsSync(candidate)) continue;
-    const raw = JSON.parse(readFileSync(candidate, 'utf8')) as ContribDexConfig;
+    const raw = parseConfigContent(candidate, readFileSync(candidate, 'utf8'));
     return normalizeConfig(raw);
   }
   return null;
@@ -52,6 +113,70 @@ export function normalizeConfig(raw: ContribDexConfig | null | undefined): Contr
   if (!raw || typeof raw !== 'object') return {};
 
   const normalized: ContribDexConfig = {};
+
+  const rawTheme: unknown = raw.theme;
+  if (typeof rawTheme === 'string' && isValidThemePreset(rawTheme)) {
+    normalized.theme = { preset: rawTheme.toLowerCase() as ThemePreset };
+  } else if (rawTheme && typeof rawTheme === 'object') {
+    const t = rawTheme as ThemeConfig;
+    const theme: ThemeConfig = {};
+    if (isValidThemePreset(t.preset)) {
+      theme.preset = t.preset.toLowerCase() as ThemePreset;
+    }
+    if (typeof t.mode === 'string' && VALID_THEME_MODES.has(t.mode.toLowerCase() as ThemeMode)) {
+      theme.mode = t.mode.toLowerCase() as ThemeMode;
+    }
+    const accent = sanitizeHexColor(t.accent);
+    if (accent) {
+      theme.accent = accent;
+    }
+    if (Object.keys(theme).length > 0) {
+      normalized.theme = theme;
+    }
+  }
+
+  if (raw.project && typeof raw.project === 'object') {
+    const project: ProjectConfig = {};
+    if (typeof raw.project.name === 'string' && raw.project.name.trim()) {
+      project.name = raw.project.name.trim();
+    }
+    if (typeof raw.project.tagline === 'string' && raw.project.tagline.trim()) {
+      project.tagline = raw.project.tagline.trim();
+    }
+    if (typeof raw.project.description === 'string' && raw.project.description.trim()) {
+      project.description = raw.project.description.trim();
+    }
+    const homepage = sanitizeSafeUrl(raw.project.homepage);
+    if (homepage) {
+      project.homepage = homepage;
+    }
+    if (Array.isArray(raw.project.links)) {
+      const links: ProjectLink[] = [];
+      for (const item of raw.project.links) {
+        if (!item || typeof item !== 'object') continue;
+        const label = typeof item.label === 'string' ? item.label.trim() : '';
+        const url = sanitizeSafeUrl(item.url);
+        if (label && url) {
+          links.push({ label, url });
+        }
+      }
+      if (links.length > 0) {
+        project.links = links.slice(0, 6);
+      }
+    }
+    if (Array.isArray(raw.project.highlights)) {
+      const highlights = raw.project.highlights
+        .filter((h): h is string => typeof h === 'string' && h.trim().length > 0)
+        .map((h) => h.trim())
+        .slice(0, 6);
+      if (highlights.length > 0) {
+        project.highlights = highlights;
+      }
+    }
+    if (Object.keys(project).length > 0) {
+      normalized.project = project;
+    }
+  }
 
   if (isValidElementType(raw.defaultType)) {
     normalized.defaultType = raw.defaultType.toLowerCase() as ElementType;

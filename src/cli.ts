@@ -143,6 +143,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
       allowPositionals: true,
       options: {
         out: { type: 'string', default: 'dist' },
+        config: { type: 'string' },
         'pages-url': { type: 'string' },
         'update-readme': { type: 'boolean', default: false },
         'readme-mode': { type: 'string', default: 'preview' },
@@ -150,9 +151,17 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
     });
     const inputPath = positionals[0];
     if (!inputPath || !existsSync(inputPath)) {
-      throw new Error('Usage: contribdex render <pokedex.json> [--out dist]');
+      throw new Error('Usage: contribdex render <pokedex.json> [--out dist] [--config .contribdex/config.yml]');
     }
     const state = JSON.parse(readFileSync(inputPath, 'utf8')) as PokedexState;
+    const renderConfig = loadContribDexConfig(values.config);
+    if (renderConfig?.theme || renderConfig?.project) {
+      state.site = {
+        ...(state.site ?? {}),
+        ...(renderConfig.theme ? { theme: renderConfig.theme } : {}),
+        ...(renderConfig.project ? { project: renderConfig.project } : {}),
+      };
+    }
     const { htmlPath } = writeArtifacts(state, values.out || 'dist', {
       updateReadme: Boolean(values['update-readme']),
       readmeMode: values['readme-mode'] === 'badges' ? 'badges' : 'preview',

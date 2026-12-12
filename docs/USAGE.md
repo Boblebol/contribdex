@@ -315,8 +315,9 @@ The generated `index.html` file is a standalone web application. It requires no 
 
 | Parameter | Example | Effect |
 | :--- | :--- | :--- |
-| `?theme=dark` | `index.html?theme=dark` | Forces dark theme. |
-| `?theme=light` | `index.html?theme=light` | Forces light theme. |
+| `?preset=<name>` | `index.html?preset=pokemon` | Selects a visual theme preset (`apple`, `pokemon`, `midnight`, `emerald`, `sunset`, `mono`). |
+| `?theme=dark` | `index.html?theme=dark` | Forces dark appearance. |
+| `?theme=light` | `index.html?theme=light` | Forces light appearance. |
 | `?present=1` | `index.html?present=1` | Hides the top header and filter controls for clean embeds. |
 | `#card=<login>&serial=<n>` | `index.html#card=Boblebol&serial=2` | Opens the inspection modal on the specified card. |
 | `#rarity=<tier>` | `index.html#rarity=gold` | Filters the binder to the specified rarity tier. |
@@ -324,7 +325,66 @@ The generated `index.html` file is a standalone web application. It requires no 
 
 ---
 
-## 11. Troubleshooting
+## 11. Configuration (`.contribdex/config.yml`)
+
+ContribDex automatically loads `.contribdex/config.yml` (`.yaml` or `.json`), or any file passed with `--config <path>`.
+
+### Theme Presets
+
+| Preset | Visual Style |
+| :--- | :--- |
+| `apple` (default) | Clean translucent glass, subtle prism glow, Apple blue accent. |
+| `pokemon` | Vibrant collector blue and gold accent, energetic ambient backdrop. |
+| `midnight` | Deep indigo and violet studio dark palette. |
+| `emerald` | Botanical emerald and teal accent. |
+| `sunset` | Warm amber, coral, and rose ambient palette. |
+| `mono` | Pure monochrome editorial aesthetic with zero ambient glow. |
+
+### Complete Example
+
+```yaml
+theme:
+  preset: apple     # apple | pokemon | midnight | emerald | sunset | mono
+  mode: auto        # auto | light | dark
+  # accent: "#0071e3"
+
+project:
+  name: ContribDex
+  tagline: Turn Git contributors into collectible 3D holographic Pokémon cards.
+  description: >
+    Zero-dependency, Git-agnostic collector binder generator for GitHub,
+    GitLab, Gitea, Bitbucket, or any local Git repository.
+  homepage: https://boblebol.github.io/contribdex/
+  highlights:
+    - Zero runtime deps
+    - Git-agnostic
+    - 3D Holo CSS
+  links:
+    - label: Repository
+      url: https://github.com/Boblebol/contribdex
+    - label: Usage Guide
+      url: https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md
+
+defaultType: colorless
+types:
+  Boblebol: psychic
+languageTypes:
+  typescript: lightning
+  python: water
+  rust: fire
+descriptions:
+  Boblebol: Builds open-source dev tools and collectible contributor cards.
+thresholds:
+  common: 1
+  holo: 30
+  v: 100
+  vmax: 300
+  gold: 800
+```
+
+---
+
+## 12. Troubleshooting
 
 > [!WARNING]
 > **`fetch-depth` Warning or Missing Commits in CI**

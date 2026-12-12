@@ -189,19 +189,26 @@ html:has(dialog[open]:not([data-closing])) {
   }
 }
 
-/* --- Apple Large Title Hero --- */
+/* --- Apple Large Title Hero & Project About --- */
 .hero-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 2px 2px 4px;
+}
+
+.hero-top {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
-  padding: 0 2px;
 }
 
 .hero-copy {
   min-width: 0;
+  max-width: 720px;
 }
 
 .large-title {
@@ -214,12 +221,113 @@ html:has(dialog[open]:not([data-closing])) {
   color: var(--text-strong);
 }
 
-.hero-subtitle {
-  margin: 4px 0 0;
-  font-size: 0.92rem;
+.hero-tagline {
+  margin: 6px 0 0;
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.016em;
+  line-height: 1.38;
+}
+
+.hero-description {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
   font-weight: 400;
   color: var(--muted);
-  letter-spacing: -0.014em;
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+.hero-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 980px;
+  background: var(--surface-secondary);
+  border: 0.5px solid var(--hairline);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-pill-muted {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 13px;
+  border-radius: 980px;
+  background: var(--bg-elevated);
+  border: 0.5px solid var(--hairline-strong);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-xs);
+  transition: color 0.16s var(--ease-out-quint), border-color 0.16s var(--ease-out-quint), background-color 0.16s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+}
+
+.hero-link-btn:hover {
+  color: var(--accent-link);
+  border-color: var(--accent);
+}
+
+.hero-link-btn:active {
+  transform: scale(0.97);
+}
+
+.hero-link-btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+html[data-preset="mono"][data-theme="dark"] .hero-link-btn-primary,
+html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary {
+  color: #09090b;
+}
+
+.hero-link-btn-primary:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+html[data-preset="mono"][data-theme="dark"] .hero-link-btn-primary:hover,
+html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
+  color: #09090b;
 }
 
 /* --- Footer --- */

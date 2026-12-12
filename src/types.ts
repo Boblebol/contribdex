@@ -14,6 +14,44 @@ export type ElementType =
 
 export type ProviderName = 'auto' | 'git' | 'github' | 'gitlab';
 
+export type ThemePreset = 'apple' | 'pokemon' | 'midnight' | 'emerald' | 'sunset' | 'mono';
+
+export type ThemeMode = 'auto' | 'light' | 'dark';
+
+export interface ThemeConfig {
+  /** Visual preset for the binder page. */
+  preset?: ThemePreset;
+  /** Default appearance mode when the visitor has not overridden it. */
+  mode?: ThemeMode;
+  /** Optional hex accent color override (e.g. "#0071e3"). */
+  accent?: string;
+}
+
+export interface ProjectLink {
+  label: string;
+  url: string;
+}
+
+export interface ProjectConfig {
+  /** Display name shown in the binder hero (defaults to repo fullName). */
+  name?: string;
+  /** Short one-line tagline shown directly under the project title. */
+  tagline?: string;
+  /** Longer project description shown in the hero about block. */
+  description?: string;
+  /** Optional project homepage or documentation URL. */
+  homepage?: string;
+  /** Optional quick action links (Docs, Architecture, Issues, Releases, etc.). */
+  links?: ProjectLink[];
+  /** Optional short feature/stack highlights displayed as subtle pills. */
+  highlights?: string[];
+}
+
+export interface SiteConfig {
+  theme?: ThemeConfig;
+  project?: ProjectConfig;
+}
+
 export interface RarityThresholds {
   common: number;
   holo: number;
@@ -77,6 +115,7 @@ export interface PokedexState {
   schemaVersion: 1;
   generatedAt: string;
   repo: RepoMeta;
+  site?: SiteConfig;
   nextSerial: number;
   contributors: Record<string, ContributorEntry>;
 }
@@ -102,6 +141,10 @@ export interface AttackDefinition {
 }
 
 export interface ContribDexConfig {
+  /** Visual theme selector & default appearance for the deployed binder page. */
+  theme?: ThemeConfig;
+  /** Project presentation metadata displayed on the deployed binder page. */
+  project?: ProjectConfig;
   /** Fallback Pokémon type when no contributor or language mapping matches. */
   defaultType?: ElementType;
   /** Per-contributor Pokémon type overrides keyed by login (case-insensitive). */
