@@ -35,7 +35,7 @@
     <circle cx="78" cy="71.5" r="18" fill="#ffffff" fill-opacity="0.95"/>
     <text x="78" y="77" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="14" font-weight="900">BO</text>
     <rect x="11" y="117" width="134" height="12" rx="3" fill="rgba(255,255,255,0.68)"/>
-    <text x="78" y="125.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="7" font-weight="800">#002 · HOLO · 95 pts</text>
+    <text x="78" y="125.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="7" font-weight="800">#002 · HOLO · 97 pts</text>
     <circle cx="16" cy="140" r="4" fill="#eab308" stroke="#ffffff" stroke-width="0.9"/>
     <text x="28" y="143" fill="#2a2003" font-family="system-ui,sans-serif" font-size="8.8" font-weight="800">Commit Burst</text>
     <text x="144" y="143" text-anchor="end" fill="#2a2003" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">10</text>
