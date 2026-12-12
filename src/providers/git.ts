@@ -195,7 +195,11 @@ export function parseGitNumstat(logOutput: string, includeBots = false): ParsedG
     if (parts.length < 3) continue;
     const addStr = parts[0].trim();
     const delStr = parts[1].trim();
-    const filePath = parts.slice(2).join('\t').trim();
+    const rawPath = parts.slice(2).join('\t').trim();
+    // Normalize git rename syntax: "src/{old.ts => new.ts}" or "old.ts => new.ts"
+    const filePath = rawPath.includes('=>')
+      ? rawPath.replace(/\{[^{}]*?=>\s*([^{}]*?)\}/g, '$1').replace(/^.*=>\s*/, '').replace(/\/+/g, '/')
+      : rawPath;
 
     if (isGeneratedPath(filePath)) continue;
 
