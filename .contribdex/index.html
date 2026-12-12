@@ -448,19 +448,19 @@ html:has(dialog[open]:not([data-closing])) {
 }
 
 
-/* --- Apple Vibrancy Control Dock --- */
+/* --- Minimal Control Bar (Name Search + Rarity Filter Only) --- */
 .control-dock {
   background: var(--surface-glass);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-radius: 20px;
+  border-radius: 18px;
   border: 0.5px solid var(--hairline);
   box-shadow: var(--shadow-sm);
-  padding: 8px;
-  margin-bottom: 16px;
+  padding: 10px;
+  margin-bottom: 20px;
 }
 
-.dock-primary {
+.dock-simple {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -468,92 +468,12 @@ html:has(dialog[open]:not([data-closing])) {
   flex-wrap: wrap;
 }
 
-/* iOS / macOS Sliding Segmented Control */
-.segmented-control {
-  position: relative;
-  display: inline-grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 3px;
-  border-radius: 14px;
-  background: var(--surface-secondary);
-  border: 0.5px solid var(--hairline);
-  min-width: min(100%, 340px);
-  flex: 0 1 360px;
-}
-
-.segmented-indicator {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc((100% - 6px) / 3);
-  border-radius: 11px;
-  background: var(--bg-elevated);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10), 0 0.5px 1px rgba(0, 0, 0, 0.08);
-  transform: translateX(0%);
-  transition: transform 0.34s var(--ease-apple-sheet);
-  pointer-events: none;
-  z-index: 0;
-}
-
-html[data-theme="dark"] .segmented-indicator {
-  background: #3a3a3c;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42), inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
-}
-
-.seg-tab {
-  position: relative;
-  z-index: 1;
-  min-height: 36px;
-  padding: 6px 12px;
-  border: none;
-  background: transparent;
-  color: var(--muted);
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: -0.012em;
-  border-radius: 11px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
-}
-
-.seg-tab:hover {
-  color: var(--text);
-}
-
-.seg-tab:active {
-  transform: scale(0.97);
-}
-
-.seg-tab[aria-selected="true"] {
-  color: var(--text-strong);
-}
-
-.seg-tab[aria-selected="true"] svg {
-  color: var(--accent);
-}
-
-/* Right Dock Tools: Apple Search + iOS Switch */
-.dock-tools {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1 1 280px;
-  justify-content: flex-end;
-}
-
 .apple-search {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 200px;
-  max-width: 300px;
+  flex: 1 1 220px;
+  max-width: 320px;
 }
 
 .search-glyph {
@@ -565,8 +485,8 @@ html[data-theme="dark"] .segmented-indicator {
 
 .apple-search input {
   width: 100%;
-  min-height: 40px;
-  padding: 8px 42px 8px 34px;
+  min-height: 38px;
+  padding: 7px 42px 7px 34px;
   border-radius: 12px;
   border: 0.5px solid var(--hairline);
   background: var(--surface-secondary);
@@ -607,119 +527,11 @@ html[data-theme="dark"] .segmented-indicator {
   opacity: 0;
 }
 
-@media (pointer: coarse) {
-  .rarity-chip,
-  .sort-pill,
-  .apple-btn,
-  .lineage-btn {
-    min-height: 44px;
-  }
-}
-
-@media (max-width: 640px), (pointer: coarse) {
-  .search-kbd {
-    display: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .apple-search {
-    max-width: none;
-  }
-  .segmented-control {
-    flex: 1 1 100%;
-  }
-}
-
-/* Native iOS Toggle Switch */
-.apple-switch-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 4px 6px 4px 10px;
-  border-radius: 12px;
-  border: none;
-  background: transparent;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
-}
-
-.apple-switch-btn:hover {
-  background: var(--surface-secondary);
-}
-
-.apple-switch-btn:active {
-  transform: scale(0.97);
-}
-
-.switch-label {
-  color: var(--muted);
-  transition: color 0.18s var(--ease-out-quint);
-}
-
-.apple-switch-btn[aria-pressed="true"] .switch-label {
-  color: var(--text-strong);
-}
-
-.switch-track {
-  position: relative;
-  width: 44px;
-  height: 26px;
-  border-radius: 980px;
-  background: var(--switch-track);
-  transition: background-color 0.24s var(--ease-apple-sheet);
-}
-
-.apple-switch-btn[aria-pressed="true"] .switch-track {
-  background: var(--switch-track-on);
-}
-
-.switch-thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.12);
-  transition: transform 0.28s var(--ease-spring);
-}
-
-.apple-switch-btn[aria-pressed="true"] .switch-thumb {
-  transform: translateX(18px);
-}
-
-/* Animated Rarity Filter Drawer (0fr -> 1fr height transition) */
-.rarity-drawer {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 0.3s var(--ease-apple-sheet), opacity 0.22s var(--ease-out-quint);
-}
-
-.rarity-drawer[data-open="true"] {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.rarity-drawer-inner {
-  overflow: hidden;
-}
-
 .rarity-strip {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
-  padding: 10px 4px 4px;
-  margin-top: 8px;
-  border-top: 0.5px solid var(--hairline);
 }
 
 .rarity-chip {
@@ -727,8 +539,8 @@ html[data-theme="dark"] .segmented-indicator {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 5px 13px;
+  min-height: 34px;
+  padding: 5px 12px;
   border-radius: 980px;
   border: 0.5px solid var(--hairline-strong);
   background: var(--bg-elevated);
@@ -778,59 +590,26 @@ html[data-theme="dark"] .segmented-indicator {
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
 }
 
-/* --- Sub-bar (Hint + Sort Pill) --- */
-.grid-meta-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 0 2px 16px;
+@media (pointer: coarse) {
+  .rarity-chip,
+  .apple-btn,
+  .lineage-btn {
+    min-height: 44px;
+  }
 }
 
-.tap-hint {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--muted);
+@media (max-width: 640px), (pointer: coarse) {
+  .search-kbd {
+    display: none;
+  }
 }
 
-.sort-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: 980px;
-  border: 0.5px solid var(--hairline);
-  background: var(--bg-elevated);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: var(--shadow-xs);
-  transition: background-color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+@media (max-width: 640px) {
+  .apple-search {
+    max-width: none;
+    flex: 1 1 100%;
+  }
 }
-
-.sort-pill:hover {
-  border-color: var(--hairline-strong);
-  background: var(--surface-secondary);
-}
-
-.sort-pill:active {
-  transform: scale(0.96);
-}
-
-.sort-prefix {
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.sort-badge {
-  color: var(--accent-link);
-  font-weight: 600;
-}
-
 
 /* --- Binder Grid --- */
 .binder-grid {
@@ -1048,7 +827,7 @@ a.card-profile-link:active {
     radial-gradient(circle at 82% 76%, rgba(255, 255, 255, 0.22), transparent 48%),
     linear-gradient(160deg, var(--body-a) 0%, var(--body-b) 50%, var(--body-c) 100%);
   color: var(--ink);
-  padding: 5.5% 6.5% 11%;
+  padding: 5% 6% 5.5%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1248,8 +1027,20 @@ a.card-profile-link:active {
   justify-content: space-between;
   gap: 3px;
   z-index: 2;
-  margin-bottom: 3%;
+  margin-bottom: 1.5%;
   min-width: 0;
+}
+
+.card-evolves {
+  font-size: clamp(5px, 3.8cqi, 7.5px);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--ink-muted);
+  margin: -1% 0 2% 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 2;
 }
 
 .card-title-group {
@@ -1421,8 +1212,8 @@ a.card-profile-link:active {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 5%;
-  margin-top: 4%;
+  gap: 4%;
+  margin-top: 3%;
   z-index: 2;
 }
 
@@ -1489,24 +1280,81 @@ a.card-profile-link:active {
   line-height: 1;
 }
 
+/* Official Pokémon TCG Weakness / Retreat Strip */
+.card-wr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2.5% 0;
+  margin-top: 2%;
+  border-top: 1px solid rgba(0, 0, 0, 0.14);
+  font-size: clamp(4.8px, 3.8cqi, 7.5px);
+  font-weight: 700;
+  color: var(--ink-muted);
+  z-index: 2;
+}
+
+.pkmn-card[data-rarity="v"] .card-wr-bar,
+.pkmn-card[data-rarity="vmax"] .card-wr-bar,
+.pkmn-card[data-rarity="gold"] .card-wr-bar {
+  border-top-color: rgba(255, 255, 255, 0.2);
+}
+
+.wr-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.wr-orb {
+  width: clamp(7px, 5cqi, 11px);
+  height: clamp(7px, 5cqi, 11px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(4.5px, 3.4cqi, 7px);
+  font-weight: 900;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* Official Pokémon TCG Flavor Text / User Description Box */
+.card-bio-box {
+  margin-top: 2%;
+  padding: 2.5% 4%;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: rgba(255, 255, 255, 0.42);
+  color: var(--ink);
+  font-size: clamp(5px, 4cqi, 8px);
+  font-style: italic;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.pkmn-card[data-rarity="v"] .card-bio-box,
+.pkmn-card[data-rarity="vmax"] .card-bio-box,
+.pkmn-card[data-rarity="gold"] .card-bio-box {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(255, 255, 255, 0.92);
+}
+
 .card-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(5.5px, 4.6cqi, 9px);
+  font-size: clamp(5px, 4.2cqi, 8px);
   font-weight: 800;
   color: var(--ink-muted);
-  padding-top: 3%;
-  border-top: 1px solid rgba(0, 0, 0, 0.12);
-  margin-top: auto;
+  padding-top: 2%;
+  margin-top: 2%;
   z-index: 2;
-}
-
-.pkmn-card[data-rarity="v"] .card-foot,
-.pkmn-card[data-rarity="vmax"] .card-foot,
-.pkmn-card[data-rarity="gold"] .card-foot {
-  border-top-color: rgba(255, 255, 255, 0.18);
 }
 
 .rarity-pips {
@@ -2428,7 +2276,7 @@ dialog.is-snapping {
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
         </button>
-        <button id="help-btn" class="icon-btn" type="button" aria-label="Card rules and rarity tiers" title="Rules &amp; Rarities">
+        <button id="help-btn" class="icon-btn" type="button" aria-label="Evolution rules and rarity tiers" title="Rules &amp; Rarities">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"/>
             <path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.6-2.3 2-2.3 3.2"/>
@@ -2445,100 +2293,35 @@ dialog.is-snapping {
         <h1 id="repo-title" class="large-title">ContribDex</h1>
         <p id="repo-subtitle" class="hero-subtitle">Loading collector binder...</p>
       </div>
-      <div class="hero-metrics" aria-label="Collection statistics">
-        <div class="metric-pill" title="Visible cards">
-          <span id="card-count" class="metric-num">0</span>
-          <span class="metric-label">Cards</span>
+    </section>
+
+    <section class="control-dock" aria-label="Filter cards by name and rarity">
+      <div class="dock-simple">
+        <div class="apple-search" role="search">
+          <svg class="search-glyph" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5"/>
+            <path d="M13.5 13.5L17 17"/>
+          </svg>
+          <input id="search-input" type="search" placeholder="Search by name..." aria-label="Search contributor by name" autocomplete="off" spellcheck="false" />
+          <kbd id="search-kbd" class="search-kbd" aria-hidden="true">⌘K</kbd>
         </div>
-        <div class="metric-pill" title="Contributors">
-          <span id="contrib-count" class="metric-num">0</span>
-          <span class="metric-label">Trainers</span>
+
+        <div id="rarity-strip" class="rarity-strip" role="group" aria-label="Filter by rarity">
+          <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">All</button>
+          <button class="rarity-chip" type="button" data-rarity="common" aria-pressed="false"><span class="chip-dot chip-common"></span>Common</button>
+          <button class="rarity-chip" type="button" data-rarity="holo" aria-pressed="false"><span class="chip-dot chip-holo"></span>Holo</button>
+          <button class="rarity-chip" type="button" data-rarity="v" aria-pressed="false"><span class="chip-dot chip-v"></span>V</button>
+          <button class="rarity-chip" type="button" data-rarity="vmax" aria-pressed="false"><span class="chip-dot chip-vmax"></span>VMAX</button>
+          <button class="rarity-chip" type="button" data-rarity="gold" aria-pressed="false"><span class="chip-dot chip-gold"></span>Gold</button>
         </div>
       </div>
     </section>
-
-    <section class="control-dock" aria-label="Collection controls">
-      <div class="dock-primary">
-        <div class="segmented-control" role="tablist" aria-label="Collection views">
-          <span id="seg-indicator" class="segmented-indicator" aria-hidden="true"></span>
-          <button id="tab-binders" class="seg-tab" type="button" role="tab" aria-selected="true" data-tab="binders" data-index="0">
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3.5" y="2.5" width="13" height="15" rx="2.5"/>
-              <path d="M7 2.5v15"/>
-            </svg>
-            <span>Contributors</span>
-          </button>
-          <button id="tab-all" class="seg-tab" type="button" role="tab" aria-selected="false" data-tab="all" data-index="1">
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4.5" width="10" height="13" rx="2"/>
-              <path d="M7.5 2.5h7.5A2 2 0 0 1 17 4.5v10"/>
-            </svg>
-            <span>All Cards</span>
-          </button>
-          <button id="tab-rarity" class="seg-tab" type="button" role="tab" aria-selected="false" data-tab="rarity" data-index="2">
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L10 2.5z"/>
-            </svg>
-            <span>Rarities</span>
-          </button>
-        </div>
-
-        <div class="dock-tools">
-          <div class="apple-search" role="search">
-            <svg class="search-glyph" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="9" cy="9" r="5.5"/>
-              <path d="M13.5 13.5L17 17"/>
-            </svg>
-            <input id="search-input" type="search" placeholder="Search trainers..." aria-label="Search contributor by name or handle" autocomplete="off" spellcheck="false" />
-            <kbd id="search-kbd" class="search-kbd" aria-hidden="true">⌘K</kbd>
-          </div>
-
-          <button id="toggle-mode" class="apple-switch-btn" type="button" aria-pressed="false" title="Show all unlocked cards per contributor">
-            <span class="switch-label">Lineage</span>
-            <span class="switch-track"><span class="switch-thumb"></span></span>
-          </button>
-
-          <select id="rarity-filter" aria-label="Filter by rarity" hidden>
-            <option value="all">All rarities</option>
-            <option value="gold">Gold Secret</option>
-            <option value="vmax">VMAX</option>
-            <option value="v">V / Full Art</option>
-            <option value="holo">Holo</option>
-            <option value="common">Common</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="rarity-drawer" class="rarity-drawer" data-open="false">
-        <div class="rarity-drawer-inner">
-          <div id="rarity-strip" class="rarity-strip" aria-label="Filter by rarity">
-            <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">All</button>
-            <button class="rarity-chip" type="button" data-rarity="gold" aria-pressed="false"><span class="chip-dot chip-gold"></span>Gold</button>
-            <button class="rarity-chip" type="button" data-rarity="vmax" aria-pressed="false"><span class="chip-dot chip-vmax"></span>VMAX</button>
-            <button class="rarity-chip" type="button" data-rarity="v" aria-pressed="false"><span class="chip-dot chip-v"></span>V / EX</button>
-            <button class="rarity-chip" type="button" data-rarity="holo" aria-pressed="false"><span class="chip-dot chip-holo"></span>Holo</button>
-            <button class="rarity-chip" type="button" data-rarity="common" aria-pressed="false"><span class="chip-dot chip-common"></span>Common</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="grid-meta-bar">
-      <span class="tap-hint">Select any card to inspect in 3D Holo</span>
-      <button id="sort-fab" class="sort-pill" type="button" aria-label="Cycle sort order">
-        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 6h12M6 10h8M8 14h4"/>
-        </svg>
-        <span class="sort-prefix">Sort:</span>
-        <span id="sort-label" class="sort-badge">Score</span>
-      </button>
-    </div>
 
     <main id="binder-grid" class="binder-grid" aria-live="polite"></main>
 
     <footer class="contribdex-footer">
       <a href="https://github.com/Boblebol/contribdex" target="_blank" rel="noopener noreferrer">
-        Powered by <strong>ContribDex</strong> · Collectible Contributor Cards
+        Powered by <strong>ContribDex</strong>
       </a>
     </footer>
   </div>
@@ -2559,7 +2342,7 @@ dialog.is-snapping {
 
     <div id="modal-stage" class="modal-stage"></div>
     <p class="modal-holo-hint">Move pointer to tilt · Press F or Flip for stats · Arrows to browse</p>
-    <div id="lineage-strip" class="lineage-strip" aria-label="Contributor card lineage"></div>
+    <div id="lineage-strip" class="lineage-strip" aria-label="Evolution lineage"></div>
 
     <div class="modal-actions">
       <div class="modal-nav">
@@ -2579,7 +2362,7 @@ dialog.is-snapping {
   <dialog id="help-modal" closedby="any" aria-labelledby="help-title">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="modal-header">
-      <h2 id="help-title" class="modal-title">Card Rules &amp; Rarities</h2>
+      <h2 id="help-title" class="modal-title">Evolution &amp; Rarities</h2>
       <button id="help-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close rules">
         <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <path d="M5 5l10 10M15 5L5 15"/>
@@ -2587,12 +2370,12 @@ dialog.is-snapping {
       </button>
     </div>
     <div class="help-body">
-      <p>Every contributor unlocks collectible cards as their repository impact grows. Past editions stay frozen in their evolution lineage.</p>
+      <p>Each new card for a contributor is an evolution that unlocks a higher rarity tier while preserving earlier cards.</p>
       <div class="help-tiers">
         <div class="tier-row"><span class="tier-dot tier-common"></span><strong>Common</strong><span>1+ pts · Basic</span></div>
         <div class="tier-row"><span class="tier-dot tier-holo"></span><strong>Holo</strong><span>50+ pts · Stage 1</span></div>
-        <div class="tier-row"><span class="tier-dot tier-v"></span><strong>V / EX</strong><span>150+ pts · Full Art</span></div>
-        <div class="tier-row"><span class="tier-dot tier-vmax"></span><strong>VMAX</strong><span>400+ pts · Radiant</span></div>
+        <div class="tier-row"><span class="tier-dot tier-v"></span><strong>V</strong><span>150+ pts · Stage 2</span></div>
+        <div class="tier-row"><span class="tier-dot tier-vmax"></span><strong>VMAX</strong><span>400+ pts · VMAX</span></div>
         <div class="tier-row"><span class="tier-dot tier-gold"></span><strong>Gold Secret</strong><span>1000+ pts · Crown</span></div>
       </div>
       <p class="help-formula">Score = commits×2 + PRs×10 + issues×3 + round(log₂(1 + Δlines)×5)</p>
@@ -2601,7 +2384,7 @@ dialog.is-snapping {
 
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T16:36:23.566Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":122,"highestRarity":"v","cards":[{"serial":2,"rarity":"holo","stage":1,"hp":100,"type":"psychic","scoreAtUnlock":66,"attacks":[{"name":"Psybeam","cost":1,"damage":40,"metric":"Hypnotic ray."},{"name":"Future Sight","cost":2,"damage":90,"metric":"Draw 2 cards."}],"statsSnapshot":{"commits":3,"prsMerged":0,"issuesClosed":0,"additions":3848,"deletions":46},"unlockedAt":"2026-12-12T14:44:33.754Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"hp":140,"type":"psychic","scoreAtUnlock":102,"attacks":[{"name":"Psybeam","cost":2,"damage":70,"metric":"Hypnotic ray."},{"name":"Psychic","cost":2,"damage":120,"metric":"+20 per opponent Energy."}],"statsSnapshot":{"commits":14,"prsMerged":0,"issuesClosed":0,"additions":26743,"deletions":1168},"unlockedAt":"2026-12-12T15:26:56.828Z","releaseTag":null}]}}}</script>
+  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T16:42:16.647Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":null},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":124,"highestRarity":"v","cards":[{"serial":2,"rarity":"holo","stage":1,"hp":100,"type":"psychic","scoreAtUnlock":66,"attacks":[{"name":"Psybeam","cost":1,"damage":40,"metric":"Hypnotic ray."},{"name":"Future Sight","cost":2,"damage":90,"metric":"Draw 2 cards."}],"statsSnapshot":{"commits":3,"prsMerged":0,"issuesClosed":0,"additions":3848,"deletions":46},"unlockedAt":"2026-12-12T14:44:33.754Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"hp":140,"type":"psychic","scoreAtUnlock":102,"attacks":[{"name":"Psybeam","cost":2,"damage":70,"metric":"Hypnotic ray."},{"name":"Psychic","cost":2,"damage":120,"metric":"+20 per opponent Energy."}],"statsSnapshot":{"commits":14,"prsMerged":0,"issuesClosed":0,"additions":26743,"deletions":1168},"unlockedAt":"2026-12-12T15:26:56.828Z","releaseTag":null,"evolvesFrom":"Boblebol (Holo)"}],"bio":"Builds open-source dev tools and collectible contributor cards."}}}</script>
   <script>(function () {
   'use strict';
 
@@ -2610,35 +2393,34 @@ dialog.is-snapping {
 
   var state = JSON.parse(dataEl.textContent || '{}');
   var contributors = Object.values(state.contributors || {});
-  var showAllCards = false;
   var searchQuery = '';
   var rarityFilter = 'all';
-  var sortModeIndex = 0;
-  var SORT_MODES = [
-    { key: 'score', label: 'Score' },
-    { key: 'serial', label: '# Serial' },
-    { key: 'rarity', label: 'Rarity' },
-    { key: 'name', label: 'A–Z' },
-  ];
-  var SHARED_PALETTE = {"rarities":{"common":{"label":"COMMON","stageLabel":"BASIC","pips":"◆","borderStart":"#e5e9f0","borderMid":"#c4ccd8","borderEnd":"#d8dee8","accent":"#64748b","frame":"#cfd7e2","holo":false,"fullArt":false},"holo":{"label":"HOLO","stageLabel":"STAGE 1","pips":"◆◆","borderStart":"#bae6fd","borderMid":"#f5d0fe","borderEnd":"#fde68a","accent":"#0284c7","frame":"#93c5fd","holo":true,"fullArt":false},"v":{"label":"V","stageLabel":"EX","pips":"★","borderStart":"#67e8f9","borderMid":"#c084fc","borderEnd":"#f472b6","accent":"#a855f7","frame":"#c084fc","holo":true,"fullArt":true},"vmax":{"label":"VMAX","stageLabel":"VMAX","pips":"★★","borderStart":"#fb7185","borderMid":"#facc15","borderEnd":"#38bdf8","accent":"#f43f5e","frame":"#f43f5e","holo":true,"fullArt":true},"gold":{"label":"GOLD","stageLabel":"GOLD","pips":"👑","borderStart":"#fef9c3","borderMid":"#eab308","borderEnd":"#a16207","accent":"#ca8a04","frame":"#eab308","holo":true,"fullArt":true}},"elements":{"lightning":{"label":"Lightning","symbol":"⚡","bodyA":"#fff26b","bodyB":"#f0b60c","ink":"#1f1600","artA":"#facc15","artB":"#713f12","orb":"#eab308","orbInk":"#1f1600"},"fire":{"label":"Fire","symbol":"🔥","bodyA":"#ffa468","bodyB":"#ea5d3b","ink":"#1a0602","artA":"#f97316","artB":"#7c1d12","orb":"#c2410c","orbInk":"#ffffff"},"water":{"label":"Water","symbol":"💧","bodyA":"#8de1ff","bodyB":"#47a3e0","ink":"#041726","artA":"#38bdf8","artB":"#0c4a6e","orb":"#0369a1","orbInk":"#ffffff"},"metal":{"label":"Metal","symbol":"⚙","bodyA":"#dce3ea","bodyB":"#9aa7b4","ink":"#10171f","artA":"#94a3b8","artB":"#1e293b","orb":"#475569","orbInk":"#ffffff"},"psychic":{"label":"Psychic","symbol":"✦","bodyA":"#e4b2ec","bodyB":"#b574c9","ink":"#1c0722","artA":"#a855f7","artB":"#3b0764","orb":"#7e22ce","orbInk":"#ffffff"},"fighting":{"label":"Fighting","symbol":"★","bodyA":"#f0bc74","bodyB":"#d17c38","ink":"#1c0c02","artA":"#d97706","artB":"#5c240a","orb":"#b45309","orbInk":"#ffffff"},"darkness":{"label":"Darkness","symbol":"☾","bodyA":"#4e6177","bodyB":"#222f3f","ink":"#f8fafc","artA":"#334155","artB":"#0f172a","orb":"#1e293b","orbInk":"#f8fafc"},"dragon":{"label":"Dragon","symbol":"❖","bodyA":"#e6c87e","bodyB":"#b59442","ink":"#1c1403","artA":"#ca8a04","artB":"#3f340e","orb":"#854d0e","orbInk":"#fef9c3"},"grass":{"label":"Grass","symbol":"♣","bodyA":"#b8ea6f","bodyB":"#74bf39","ink":"#102106","artA":"#4cb848","artB":"#165b28","orb":"#15803d","orbInk":"#ffffff"},"colorless":{"label":"Colorless","symbol":"◈","bodyA":"#f8fafd","bodyB":"#cfd7e3","ink":"#141a26","artA":"#94a3b8","artB":"#334155","orb":"#cbd5e1","orbInk":"#141a26"}}};
+
+  var SHARED_PALETTE = {"rarities":{"common":{"label":"COMMON","stageLabel":"BASIC","pips":"◆","borderStart":"#e5e9f0","borderMid":"#c4ccd8","borderEnd":"#d8dee8","accent":"#64748b","frame":"#cfd7e2","holo":false,"fullArt":false},"holo":{"label":"HOLO","stageLabel":"STAGE 1","pips":"◆◆","borderStart":"#bae6fd","borderMid":"#f5d0fe","borderEnd":"#fde68a","accent":"#0284c7","frame":"#93c5fd","holo":true,"fullArt":false},"v":{"label":"V","stageLabel":"STAGE 2","pips":"★","borderStart":"#67e8f9","borderMid":"#c084fc","borderEnd":"#f472b6","accent":"#a855f7","frame":"#c084fc","holo":true,"fullArt":true},"vmax":{"label":"VMAX","stageLabel":"VMAX","pips":"★★","borderStart":"#fb7185","borderMid":"#facc15","borderEnd":"#38bdf8","accent":"#f43f5e","frame":"#f43f5e","holo":true,"fullArt":true},"gold":{"label":"GOLD","stageLabel":"GOLD","pips":"👑","borderStart":"#fef9c3","borderMid":"#eab308","borderEnd":"#a16207","accent":"#ca8a04","frame":"#eab308","holo":true,"fullArt":true}},"elements":{"lightning":{"label":"Lightning","symbol":"⚡","weakness":"fighting","retreat":1,"bodyA":"#fff26b","bodyB":"#f0b60c","ink":"#1f1600","artA":"#facc15","artB":"#713f12","orb":"#eab308","orbInk":"#1f1600"},"fire":{"label":"Fire","symbol":"🔥","weakness":"water","retreat":2,"bodyA":"#ffa468","bodyB":"#ea5d3b","ink":"#1a0602","artA":"#f97316","artB":"#7c1d12","orb":"#c2410c","orbInk":"#ffffff"},"water":{"label":"Water","symbol":"💧","weakness":"lightning","retreat":1,"bodyA":"#8de1ff","bodyB":"#47a3e0","ink":"#041726","artA":"#38bdf8","artB":"#0c4a6e","orb":"#0369a1","orbInk":"#ffffff"},"metal":{"label":"Metal","symbol":"⚙","weakness":"fire","retreat":2,"bodyA":"#dce3ea","bodyB":"#9aa7b4","ink":"#10171f","artA":"#94a3b8","artB":"#1e293b","orb":"#475569","orbInk":"#ffffff"},"psychic":{"label":"Psychic","symbol":"✦","weakness":"darkness","retreat":1,"bodyA":"#e4b2ec","bodyB":"#b574c9","ink":"#1c0722","artA":"#a855f7","artB":"#3b0764","orb":"#7e22ce","orbInk":"#ffffff"},"fighting":{"label":"Fighting","symbol":"★","weakness":"psychic","retreat":2,"bodyA":"#f0bc74","bodyB":"#d17c38","ink":"#1c0c02","artA":"#d97706","artB":"#5c240a","orb":"#b45309","orbInk":"#ffffff"},"darkness":{"label":"Darkness","symbol":"☾","weakness":"grass","retreat":1,"bodyA":"#4e6177","bodyB":"#222f3f","ink":"#f8fafc","artA":"#334155","artB":"#0f172a","orb":"#1e293b","orbInk":"#f8fafc"},"dragon":{"label":"Dragon","symbol":"❖","weakness":"dragon","retreat":2,"bodyA":"#e6c87e","bodyB":"#b59442","ink":"#1c1403","artA":"#ca8a04","artB":"#3f340e","orb":"#854d0e","orbInk":"#fef9c3"},"grass":{"label":"Grass","symbol":"♣","weakness":"fire","retreat":1,"bodyA":"#b8ea6f","bodyB":"#74bf39","ink":"#102106","artA":"#4cb848","artB":"#165b28","orb":"#15803d","orbInk":"#ffffff"},"colorless":{"label":"Colorless","symbol":"◈","weakness":"fighting","retreat":1,"bodyA":"#f8fafd","bodyB":"#cfd7e3","ink":"#141a26","artA":"#94a3b8","artB":"#334155","orb":"#cbd5e1","orbInk":"#141a26"}}};
   var RARITY_RANK = { common: 1, holo: 2, v: 3, vmax: 4, gold: 5 };
   var RARITY_STAGE = {};
   var RARITY_PIPS = {};
   var RARITY_FRAME = {};
+  var RARITY_LABEL = {};
   Object.keys(SHARED_PALETTE.rarities || {}).forEach(function (k) {
     var r = SHARED_PALETTE.rarities[k];
     RARITY_STAGE[k] = r.stageLabel;
     RARITY_PIPS[k] = r.pips;
     RARITY_FRAME[k] = r.frame;
+    RARITY_LABEL[k] = r.label;
   });
   var ELEMENT_SYMBOL = {};
   var ELEMENT_LABEL = {};
   var ELEMENT_COLORS = {};
+  var ELEMENT_WEAKNESS = {};
+  var ELEMENT_RETREAT = {};
   Object.keys(SHARED_PALETTE.elements || {}).forEach(function (k) {
     var e = SHARED_PALETTE.elements[k];
     ELEMENT_SYMBOL[k] = e.symbol;
     ELEMENT_LABEL[k] = e.label;
-    ELEMENT_COLORS[k] = { a: e.bodyA, b: e.bodyB, ink: e.ink, orb: e.orb };
+    ELEMENT_COLORS[k] = { a: e.bodyA, b: e.bodyB, ink: e.ink, orb: e.orb, orbInk: e.orbInk };
+    ELEMENT_WEAKNESS[k] = e.weakness || 'fighting';
+    ELEMENT_RETREAT[k] = e.retreat || 1;
   });
 
   var visibleItems = [];
@@ -2647,27 +2429,14 @@ dialog.is-snapping {
   var activeCard = null;
   var modalStageCleanup = null;
   var lastFocusedBeforeModal = null;
-  var rarityOpen = false;
 
   var grid = document.getElementById('binder-grid');
   var repoPill = document.getElementById('repo-pill');
   var repoNameEl = document.getElementById('repo-name');
   var repoSubtitle = document.getElementById('repo-subtitle');
-  var cardCountEl = document.getElementById('card-count');
-  var contribCountEl = document.getElementById('contrib-count');
   var searchInput = document.getElementById('search-input');
   var searchKbd = document.getElementById('search-kbd');
-  var raritySelect = document.getElementById('rarity-filter');
-  var rarityDrawer = document.getElementById('rarity-drawer');
-  var rarityStrip = document.getElementById('rarity-strip');
-  var toggleModeBtn = document.getElementById('toggle-mode');
   var themeToggleBtn = document.getElementById('theme-toggle');
-  var segIndicator = document.getElementById('seg-indicator');
-  var tabBinders = document.getElementById('tab-binders');
-  var tabAll = document.getElementById('tab-all');
-  var tabRarity = document.getElementById('tab-rarity');
-  var sortFab = document.getElementById('sort-fab');
-  var sortLabel = document.getElementById('sort-label');
   var helpBtn = document.getElementById('help-btn');
   var helpModal = document.getElementById('help-modal');
   var helpClose = document.getElementById('help-close');
@@ -2716,9 +2485,6 @@ dialog.is-snapping {
   }
 
   var totalCards = contributors.reduce(function (acc, c) { return acc + c.cards.length; }, 0);
-  if (contribCountEl) {
-    contribCountEl.textContent = String(contributors.length);
-  }
   if (state.repo) {
     document.title = 'ContribDex — ' + state.repo.fullName;
     if (repoPill && repoNameEl) {
@@ -2765,8 +2531,6 @@ dialog.is-snapping {
     titleObserver.observe(heroTitleEl);
   }
 
-
-
   function updateHash(params) {
     var sp = new URLSearchParams();
     Object.keys(params).forEach(function (k) {
@@ -2780,7 +2544,6 @@ dialog.is-snapping {
       window.history.replaceState(null, '', url);
     } catch (_e) {}
   }
-
 
   // --- Sonner-Inspired Stacked Toasts (max 3 depth, hover pause, swipe-to-dismiss) ---
   var MAX_VISIBLE_TOASTS = 3;
@@ -3250,6 +3013,20 @@ dialog.is-snapping {
     };
   }
 
+  function getContributorBio(contributor) {
+    if (contributor.bio && String(contributor.bio).trim()) {
+      return String(contributor.bio).trim();
+    }
+    var repoName = (state.repo && state.repo.fullName) ? state.repo.fullName : 'this repository';
+    return 'Contributor on ' + repoName + '.';
+  }
+
+  function getEvolutionLabel(contributor, card) {
+    if (card.evolvesFrom) return 'Evolves from ' + card.evolvesFrom;
+    if (card.stage > 0) return 'Evolves from ' + (contributor.name || contributor.login);
+    return '';
+  }
+
   function buildCardElement(contributor, card, opts) {
     var options = opts || {};
     var cardEl = el('article', 'pkmn-card' + (options.foreground ? ' is-foreground' : ''));
@@ -3264,6 +3041,7 @@ dialog.is-snapping {
 
     var inner = el('div', 'card-inner');
 
+    // 1. Official Top Header: [STAGE] Name | HP + Energy Orb
     var head = el('div', 'card-head');
     var titleGroup = el('div', 'card-title-group');
     titleGroup.appendChild(el('span', 'stage-pill', RARITY_STAGE[card.rarity] || 'BASIC'));
@@ -3277,6 +3055,13 @@ dialog.is-snapping {
     head.appendChild(hpGroup);
     inner.appendChild(head);
 
+    // 2. Official Evolution Line (for evolved cards)
+    var evoText = getEvolutionLabel(contributor, card);
+    if (evoText) {
+      inner.appendChild(el('div', 'card-evolves', evoText));
+    }
+
+    // 3. Framed Artwork Window
     var artFrame = el('div', 'card-art-frame');
     var art = el('div', 'card-art');
     var fallback = el('div', 'avatar-fallback', (contributor.login || '?').slice(0, 2).toUpperCase());
@@ -3297,12 +3082,14 @@ dialog.is-snapping {
     artFrame.appendChild(art);
     inner.appendChild(artFrame);
 
+    // 4. Official Pokédex Metallic Info Strip
     var serialStr = 'NO.' + String(card.serial).padStart(3, '0');
     var typeName = ELEMENT_LABEL[card.type] || 'Colorless';
     inner.appendChild(
       el('div', 'card-caption-bar', serialStr + ' · ' + typeName + ' · ' + card.scoreAtUnlock + ' pts')
     );
 
+    // 5. Classic Simple Pokémon Attacks
     var attacks = el('div', 'card-attacks');
     (card.attacks || []).forEach(function (atk) {
       var row = el('div', 'attack-row');
@@ -3315,7 +3102,9 @@ dialog.is-snapping {
 
       var info = el('div', 'attack-info');
       info.appendChild(el('div', 'attack-title', atk.name));
-      info.appendChild(el('div', 'attack-meta', atk.metric));
+      if (atk.metric && String(atk.metric).trim()) {
+        info.appendChild(el('div', 'attack-meta', atk.metric));
+      }
       row.appendChild(info);
 
       row.appendChild(el('span', 'attack-dmg', atk.damage));
@@ -3323,8 +3112,37 @@ dialog.is-snapping {
     });
     inner.appendChild(attacks);
 
+    // 6. Official Weakness / Retreat Strip
+    var wrBar = el('div', 'card-wr-bar');
+    var weakType = ELEMENT_WEAKNESS[card.type] || 'fighting';
+    var weakColors = ELEMENT_COLORS[weakType] || ELEMENT_COLORS.colorless;
+    var weakItem = el('span', 'wr-item');
+    weakItem.appendChild(el('span', '', 'Weakness'));
+    var weakOrb = el('span', 'wr-orb', ELEMENT_SYMBOL[weakType] || '◈');
+    weakOrb.style.background = weakColors.orb;
+    weakOrb.style.color = weakColors.orbInk || '#ffffff';
+    weakItem.appendChild(weakOrb);
+    weakItem.appendChild(el('span', '', '×2'));
+    wrBar.appendChild(weakItem);
+
+    var retreatItem = el('span', 'wr-item');
+    retreatItem.appendChild(el('span', '', 'Retreat'));
+    var retreatCount = Math.max(1, Math.min(3, Number(ELEMENT_RETREAT[card.type]) || 1));
+    for (var r = 0; r < retreatCount; r++) {
+      var retOrb = el('span', 'wr-orb', '◈');
+      retOrb.style.background = '#e2e8f0';
+      retOrb.style.color = '#1e293b';
+      retreatItem.appendChild(retOrb);
+    }
+    wrBar.appendChild(retreatItem);
+    inner.appendChild(wrBar);
+
+    // 7. Official Pokédex Flavor Box (User Description / Bio)
+    inner.appendChild(el('div', 'card-bio-box', getContributorBio(contributor)));
+
+    // 8. Official Micro-Footer (Serial · Rarity + Pips)
     var foot = el('div', 'card-foot');
-    foot.appendChild(el('span', '', '#' + String(card.serial).padStart(3, '0') + ' · ' + (card.releaseTag || 'main')));
+    foot.appendChild(el('span', '', '#' + String(card.serial).padStart(3, '0') + ' · ' + (RARITY_LABEL[card.rarity] || card.rarity.toUpperCase())));
     foot.appendChild(el('span', 'rarity-pips', RARITY_PIPS[card.rarity] || '◆'));
     inner.appendChild(foot);
 
@@ -3347,8 +3165,10 @@ dialog.is-snapping {
     var serial = '#' + String(card.serial).padStart(3, '0');
     var stage = RARITY_STAGE[card.rarity] || 'BASIC';
     var sym = ELEMENT_SYMBOL[card.type] || '◈';
-    var atk1 = (card.attacks && card.attacks[0]) || { name: 'Commit', metric: '', damage: 10 };
-    var atk2 = (card.attacks && card.attacks[1]) || { name: 'Merge', metric: '', damage: 20 };
+    var evo = escapeXml(getEvolutionLabel(contributor, card).slice(0, 38));
+    var bio = escapeXml(getContributorBio(contributor).slice(0, 56));
+    var atk1 = (card.attacks && card.attacks[0]) || { name: 'Tackle', metric: '', damage: 20 };
+    var atk2 = (card.attacks && card.attacks[1]) || { name: 'Body Slam', metric: '', damage: 50 };
 
     return [
       '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448">',
@@ -3357,26 +3177,27 @@ dialog.is-snapping {
       '  </defs>',
       '  <rect x="4" y="4" width="312" height="440" rx="18" fill="' + border + '"/>',
       '  <rect x="14" y="14" width="292" height="420" rx="12" fill="url(#bg)"/>',
-      '  <rect x="24" y="24" width="54" height="18" rx="9" fill="#ffffff" fill-opacity="0.9"/>',
-      '  <text x="51" y="36.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="10" font-weight="900">' + stage + '</text>',
-      '  <text x="86" y="39" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="17" font-weight="900">' + name + '</text>',
-      '  <text x="268" y="39" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="900">HP ' + card.hp + '</text>',
+      '  <rect x="24" y="24" width="56" height="18" rx="9" fill="#ffffff" fill-opacity="0.9"/>',
+      '  <text x="52" y="36.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">' + stage + '</text>',
+      '  <text x="86" y="39" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="16" font-weight="900">' + name + '</text>',
+      '  <text x="268" y="39" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="14" font-weight="900">HP ' + card.hp + '</text>',
       '  <circle cx="284" cy="34" r="10" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="1.5"/>',
-      '  <text x="284" y="38" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11" font-weight="900">' + sym + '</text>',
-      '  <rect x="24" y="54" width="272" height="162" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
-      '  <circle cx="160" cy="135" r="46" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
-      '  <text x="160" y="147" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="30" font-weight="900">' + initials + '</text>',
-      '  <text x="26" y="260" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
-      '  <text x="26" y="278" fill="' + ink + '" fill-opacity="0.72" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk1.metric) + '</text>',
-      '  <text x="294" y="266" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
-      '  <line x1="26" y1="296" x2="294" y2="296" stroke="' + ink + '" stroke-opacity="0.2"/>',
-      '  <text x="26" y="326" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
-      '  <text x="26" y="344" fill="' + ink + '" fill-opacity="0.72" font-family="system-ui,sans-serif" font-size="11">' + escapeXml(atk2.metric) + '</text>',
-      '  <text x="294" y="332" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
+      '  <text x="284" y="38" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="11" font-weight="900">' + sym + '</text>',
+      evo ? '  <text x="26" y="53" fill="' + ink + '" fill-opacity="0.78" font-family="system-ui,sans-serif" font-size="9.5" font-style="italic" font-weight="700">' + evo + '</text>' : '',
+      '  <rect x="24" y="60" width="272" height="150" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
+      '  <circle cx="160" cy="135" r="44" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
+      '  <text x="160" y="146" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="28" font-weight="900">' + initials + '</text>',
+      '  <text x="26" y="254" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
+      '  <text x="294" y="256" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
+      '  <line x1="26" y1="274" x2="294" y2="274" stroke="' + ink + '" stroke-opacity="0.2"/>',
+      '  <text x="26" y="304" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
+      '  <text x="294" y="306" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
+      '  <rect x="24" y="346" width="272" height="44" rx="6" fill="' + (isFullArt ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.45)') + '" stroke="' + ink + '" stroke-opacity="0.2"/>',
+      '  <text x="34" y="372" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="10.5" font-style="italic">' + bio + '</text>',
       '  <text x="26" y="418" fill="' + ink + '" fill-opacity="0.75" font-family="system-ui,sans-serif" font-size="11" font-weight="700">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
       '  <text x="294" y="418" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="12" font-weight="800">' + (RARITY_PIPS[card.rarity] || '◆') + '</text>',
       '</svg>',
-    ].join('\n');
+    ].filter(Boolean).join('\n');
   }
 
   function openModal(index, slideDir) {
@@ -3437,7 +3258,7 @@ dialog.is-snapping {
     titleGroup.appendChild(el('div', 'back-name', contributor.name || contributor.login));
     titleGroup.appendChild(el('div', 'back-handle', '@' + contributor.login + ' · ' + (ELEMENT_LABEL[card.type] || card.type)));
     header.appendChild(titleGroup);
-    header.appendChild(el('span', 'back-tier-pill', (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + card.scoreSnapshot + ' pts'));
+    header.appendChild(el('span', 'back-tier-pill', (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + card.scoreAtUnlock + ' pts'));
     back.appendChild(header);
 
     var stats = card.statsSnapshot || {};
@@ -3471,7 +3292,7 @@ dialog.is-snapping {
 
     var unlockedDate = card.unlockedAt ? String(card.unlockedAt).slice(0, 10) : '—';
     var footer = el('div', 'back-footer');
-    footer.appendChild(el('span', '', 'NO.' + String(card.serial).padStart(3, '0') + ' · ' + (card.primaryLanguage || 'Code')));
+    footer.appendChild(el('span', '', 'NO.' + String(card.serial).padStart(3, '0') + ' · ' + (ELEMENT_LABEL[card.type] || card.type)));
     footer.appendChild(el('span', '', 'Unlocked ' + unlockedDate));
     back.appendChild(footer);
 
@@ -3486,7 +3307,8 @@ dialog.is-snapping {
     lineageStrip.textContent = '';
     modalTitle.textContent = (contributor.name || contributor.login) + ' · #' + String(card.serial).padStart(3, '0');
     if (modalSubtitle) {
-      modalSubtitle.textContent = (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + ' · ' + contributor.currentScore + ' pts · ' + contributor.cards.length + ' card(s)';
+      var evo = getEvolutionLabel(contributor, card);
+      modalSubtitle.textContent = (RARITY_STAGE[card.rarity] || card.rarity.toUpperCase()) + (evo ? ' · ' + evo : '') + ' · ' + contributor.currentScore + ' pts';
     }
 
     updateHash({ card: contributor.login, serial: card.serial });
@@ -3527,8 +3349,9 @@ dialog.is-snapping {
       profileLink.hidden = true;
     }
 
-    contributor.cards.forEach(function (c) {
-      var btn = el('button', 'lineage-btn', '#' + String(c.serial).padStart(3, '0') + ' ' + (RARITY_STAGE[c.rarity] || c.rarity.toUpperCase()));
+    contributor.cards.forEach(function (c, idx) {
+      var prefix = idx > 0 ? '→ ' : '';
+      var btn = el('button', 'lineage-btn', prefix + '#' + String(c.serial).padStart(3, '0') + ' ' + (RARITY_STAGE[c.rarity] || c.rarity.toUpperCase()));
       btn.type = 'button';
       if (c.serial === card.serial) btn.setAttribute('aria-current', 'true');
       btn.addEventListener('click', function () {
@@ -3539,67 +3362,29 @@ dialog.is-snapping {
     });
   }
 
-  function syncTabsAndSwitch() {
-    if (toggleModeBtn) {
-      toggleModeBtn.setAttribute('aria-pressed', String(showAllCards));
-    }
-    if (rarityDrawer) {
-      rarityDrawer.setAttribute('data-open', String(rarityOpen));
-    }
-    if (tabBinders && tabAll) {
-      var activeIdx = rarityOpen ? 2 : showAllCards ? 1 : 0;
-      var tabs = [tabBinders, tabAll, tabRarity].filter(Boolean);
-      tabs.forEach(function (t, i) {
-        var selected = i === activeIdx;
-        t.setAttribute('aria-selected', String(selected));
-        t.setAttribute('tabindex', selected ? '0' : '-1');
-      });
-      if (segIndicator) {
-        segIndicator.style.transform = 'translateX(' + (activeIdx * 100) + '%)';
-      }
-    }
-  }
-
-  function sortItems(items) {
-    var mode = SORT_MODES[sortModeIndex].key;
-    return items.slice().sort(function (a, b) {
-      if (mode === 'serial') return a.card.serial - b.card.serial;
-      if (mode === 'rarity') {
-        var diff = (RARITY_RANK[b.card.rarity] || 0) - (RARITY_RANK[a.card.rarity] || 0);
-        return diff !== 0 ? diff : b.contributor.currentScore - a.contributor.currentScore;
-      }
-      if (mode === 'name') {
-        return (a.contributor.name || a.contributor.login).localeCompare(b.contributor.name || b.contributor.login);
-      }
-      return b.contributor.currentScore - a.contributor.currentScore || b.card.serial - a.card.serial;
-    });
-  }
-
   function renderGrid() {
     grid.textContent = '';
     visibleItems = [];
 
-    contributors.forEach(function (c) {
+    var sortedContributors = contributors.slice().sort(function (a, b) {
+      return b.currentScore - a.currentScore;
+    });
+
+    sortedContributors.forEach(function (c) {
       var q = searchQuery.trim().toLowerCase();
       if (q && c.login.toLowerCase().indexOf(q) === -1 && (c.name || '').toLowerCase().indexOf(q) === -1) {
         return;
       }
 
-      var cardsToShow = showAllCards ? c.cards : [c.cards[c.cards.length - 1]];
-      cardsToShow.forEach(function (card) {
+      (c.cards || []).forEach(function (card) {
         if (!card) return;
         if (rarityFilter !== 'all' && card.rarity !== rarityFilter) return;
         visibleItems.push({ contributor: c, card: card });
       });
     });
 
-    visibleItems = sortItems(visibleItems);
-    if (cardCountEl) {
-      cardCountEl.textContent = String(visibleItems.length);
-    }
-
     if (visibleItems.length === 0) {
-      grid.appendChild(el('div', 'empty-state', 'No cards match this filter. Try clearing the search or selecting All rarities.'));
+      grid.appendChild(el('div', 'empty-state', 'No cards match this filter.'));
       return;
     }
 
@@ -3618,9 +3403,6 @@ dialog.is-snapping {
         }
       });
       frameWrap.appendChild(cardEl);
-
-      var countValue = showAllCards ? 1 : item.contributor.cards.length;
-      frameWrap.appendChild(el('span', 'card-count-tab', String(countValue)));
       slot.appendChild(frameWrap);
 
       var label = '@' + item.contributor.login;
@@ -3643,7 +3425,6 @@ dialog.is-snapping {
 
   function setRarityFilter(value) {
     rarityFilter = value || 'all';
-    if (raritySelect) raritySelect.value = rarityFilter;
     document.querySelectorAll('.rarity-chip').forEach(function (chip) {
       chip.setAttribute('aria-pressed', String(chip.getAttribute('data-rarity') === rarityFilter));
     });
@@ -3667,68 +3448,21 @@ dialog.is-snapping {
     if (targetLogin) {
       var targetSerial = sp.get('serial') ? Number(sp.get('serial')) : null;
       var foundIdx = visibleItems.findIndex(function (it) {
-        return it.contributor.login.toLowerCase() === targetLogin.toLowerCase();
+        if (it.contributor.login.toLowerCase() !== targetLogin.toLowerCase()) return false;
+        return targetSerial ? it.card.serial === targetSerial : true;
       });
+      if (foundIdx === -1) {
+        foundIdx = visibleItems.findIndex(function (it) {
+          return it.contributor.login.toLowerCase() === targetLogin.toLowerCase();
+        });
+      }
       if (foundIdx !== -1) {
         openModal(foundIdx);
-        if (targetSerial) {
-          var exact = visibleItems[foundIdx].contributor.cards.find(function (c) { return c.serial === targetSerial; });
-          if (exact) renderModalCard(visibleItems[foundIdx].contributor, exact);
-        }
       }
     }
   }
 
-  // --- Controls Wiring ---
-  var segTabs = [tabBinders, tabAll, tabRarity].filter(Boolean);
-  segTabs.forEach(function (tab, i) {
-    tab.addEventListener('keydown', function (e) {
-      var nextIdx = -1;
-      if (e.key === 'ArrowRight') nextIdx = (i + 1) % segTabs.length;
-      else if (e.key === 'ArrowLeft') nextIdx = (i - 1 + segTabs.length) % segTabs.length;
-      else if (e.key === 'Home') nextIdx = 0;
-      else if (e.key === 'End') nextIdx = segTabs.length - 1;
-      if (nextIdx !== -1) {
-        e.preventDefault();
-        segTabs[nextIdx].focus();
-        segTabs[nextIdx].click();
-      }
-    });
-  });
-
-  if (tabBinders) {
-    tabBinders.addEventListener('click', function () {
-      showAllCards = false;
-      rarityOpen = false;
-      syncTabsAndSwitch();
-      renderGrid();
-    });
-  }
-
-  if (tabAll) {
-    tabAll.addEventListener('click', function () {
-      showAllCards = true;
-      rarityOpen = false;
-      syncTabsAndSwitch();
-      renderGrid();
-    });
-  }
-
-  if (tabRarity) {
-    tabRarity.addEventListener('click', function () {
-      rarityOpen = !rarityOpen;
-      syncTabsAndSwitch();
-    });
-  }
-
-  if (toggleModeBtn) {
-    toggleModeBtn.addEventListener('click', function () {
-      showAllCards = !showAllCards;
-      syncTabsAndSwitch();
-      renderGrid();
-    });
-  }
-
+  // --- Controls Wiring (Name Search + Rarity Pills) ---
   if (searchInput) {
     searchInput.addEventListener('input', function (e) {
       searchQuery = e.target.value || '';
@@ -3746,25 +3480,11 @@ dialog.is-snapping {
     });
   }
 
-  if (raritySelect) {
-    raritySelect.addEventListener('change', function (e) {
-      setRarityFilter(e.target.value || 'all');
-    });
-  }
-
   document.querySelectorAll('.rarity-chip').forEach(function (chip) {
     chip.addEventListener('click', function () {
       setRarityFilter(chip.getAttribute('data-rarity') || 'all');
     });
   });
-
-  if (sortFab && sortLabel) {
-    sortFab.addEventListener('click', function () {
-      sortModeIndex = (sortModeIndex + 1) % SORT_MODES.length;
-      sortLabel.textContent = SORT_MODES[sortModeIndex].label;
-      renderGrid();
-    });
-  }
 
   if (helpBtn && helpModal) {
     helpBtn.addEventListener('click', function () {
@@ -3837,7 +3557,7 @@ dialog.is-snapping {
     });
   }
 
-  // Keyboard shortcuts: Cmd+K / Ctrl+K / "/" for search; Esc clears search; "?" opens help; Arrows in grid & modal; F flips card
+  // Keyboard shortcuts: Cmd+K / "/" for search; Esc clears search; "?" opens help; Arrows in grid & modal; F flips card
   document.addEventListener('keydown', function (e) {
     var activeEl = document.activeElement;
     var isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.isContentEditable);
@@ -3851,15 +3571,7 @@ dialog.is-snapping {
       return;
     }
 
-    if (e.key === 'Escape' && activeEl === searchInput && searchInput.value) {
-      e.preventDefault();
-      searchInput.value = '';
-      searchQuery = '';
-      renderGrid();
-      return;
-    }
-
-    if (e.key === '/' && !isTyping && !modal.open && !(helpModal && helpModal.open)) {
+    if (!modal.open && !isTyping && e.key === '/') {
       if (searchInput) {
         e.preventDefault();
         searchInput.focus();
@@ -3867,65 +3579,76 @@ dialog.is-snapping {
       return;
     }
 
-    if (e.key === '?' && !isTyping && !modal.open && helpModal && !helpModal.open) {
+    if (!modal.open && !isTyping && e.key === '?' && helpModal && !helpModal.open) {
       e.preventDefault();
-      if (typeof helpModal.showModal === 'function') {
-        helpModal.removeAttribute('data-closing');
-        helpModal.showModal();
-      }
+      helpModal.removeAttribute('data-closing');
+      if (typeof helpModal.showModal === 'function') helpModal.showModal();
       return;
     }
 
-    if (!modal.open && !(helpModal && helpModal.open) && !isTyping) {
-      if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && activeEl && activeEl.classList && activeEl.classList.contains('pkmn-card') && grid) {
-        var cards = Array.prototype.slice.call(grid.querySelectorAll('.pkmn-card'));
-        var idx = cards.indexOf(activeEl);
-        if (idx >= 0 && cards.length > 1) {
-          e.preventDefault();
-          var nextIdx = e.key === 'ArrowRight' ? (idx + 1) % cards.length : (idx - 1 + cards.length) % cards.length;
-          cards[nextIdx].focus();
-        }
+    if (!modal.open && !isTyping && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('.pkmn-card'));
+      var focusedIdx = cards.indexOf(activeEl);
+      if (focusedIdx !== -1 && cards.length > 1) {
+        e.preventDefault();
+        var nextCardIdx = e.key === 'ArrowRight'
+          ? (focusedIdx + 1) % cards.length
+          : (focusedIdx - 1 + cards.length) % cards.length;
+        cards[nextCardIdx].focus();
       }
       return;
     }
 
     if (!modal.open) return;
-    if (e.key === 'ArrowLeft' && visibleItems.length) openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length, -1);
-    if (e.key === 'ArrowRight' && visibleItems.length) openModal((activeIndex + 1) % visibleItems.length, 1);
-    if (e.key.toLowerCase() === 'f' && activeFlipInner) {
+    if (e.key === 'ArrowLeft' && visibleItems.length) {
       e.preventDefault();
-      setModalCardFlipped(!activeFlipInner.classList.contains('is-flipped'));
+      openModal((activeIndex - 1 + visibleItems.length) % visibleItems.length, -1);
+    } else if (e.key === 'ArrowRight' && visibleItems.length) {
+      e.preventDefault();
+      openModal((activeIndex + 1) % visibleItems.length, 1);
+    } else if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      if (activeFlipInner) {
+        setModalCardFlipped(!activeFlipInner.classList.contains('is-flipped'));
+      }
     }
   });
 
-  if (window.DeviceOrientationEvent) {
+  // Mobile gyro support on iOS/Android
+  if (gyroBtn && typeof DeviceOrientationEvent !== 'undefined') {
     gyroBtn.hidden = false;
     gyroBtn.addEventListener('click', function () {
-      var req = window.DeviceOrientationEvent.requestPermission;
-      var startGyro = function () {
+      var attach = function () {
         window.addEventListener('deviceorientation', function (ev) {
-          var card = modalStage.querySelector('.pkmn-card');
-          if (!card || ev.gamma === null || ev.beta === null) return;
-          var nx = Math.max(0, Math.min(1, 0.5 + ev.gamma / 50));
-          var ny = Math.max(0, Math.min(1, 0.5 + (ev.beta - 45) / 50));
-          card.classList.add('is-active', 'is-interacting');
-          applyHoloCoords(card, nx, ny, 22);
+          var activeCardEl = modalStage.querySelector('.pkmn-card');
+          if (!activeCardEl || !modal.open) return;
+          var rx = Math.max(-24, Math.min(24, ((ev.beta || 0) - 45) * 0.6));
+          var ry = Math.max(-24, Math.min(24, (ev.gamma || 0) * 0.6));
+          var px = Math.max(0, Math.min(100, 50 + ry * 2));
+          var py = Math.max(0, Math.min(100, 50 - rx * 2));
+          activeCardEl.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+          activeCardEl.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+          activeCardEl.style.setProperty('--mx', px.toFixed(1) + '%');
+          activeCardEl.style.setProperty('--my', py.toFixed(1) + '%');
+          activeCardEl.style.setProperty('--posx', px.toFixed(1) + '%');
+          activeCardEl.style.setProperty('--posy', py.toFixed(1) + '%');
+          activeCardEl.style.setProperty('--o', '1');
         });
+        gyroBtn.textContent = 'Gyro On';
         gyroBtn.disabled = true;
-        showToast('Gyroscope enabled');
       };
-      if (typeof req === 'function') {
-        req().then(function (res) { if (res === 'granted') startGyro(); }).catch(function () {});
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (res) {
+          if (res === 'granted') attach();
+        }).catch(function () {});
       } else {
-        startGyro();
+        attach();
       }
     });
   }
 
-  syncTabsAndSwitch();
   renderGrid();
   applyHashRoute();
-  window.addEventListener('hashchange', applyHashRoute);
 
 })();</script>
 </body>

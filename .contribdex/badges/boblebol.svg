@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="172" height="236" viewBox="0 0 172 236" role="img" aria-label="Boblebol · V · 122 pts">
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="236" viewBox="0 0 172 236" role="img" aria-label="Boblebol · V · 124 pts">
   <defs>
     <linearGradient id="card-frame" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#67e8f9"/>
@@ -22,29 +22,31 @@
   </defs>
     <rect width="172" height="236" rx="12" fill="url(#card-frame)"/>
     <rect x="6" y="6" width="160" height="224" rx="8" fill="url(#card-body)"/>
-    <rect x="10" y="11" width="38" height="12" rx="6" fill="#ffffff" fill-opacity="0.92"/>
-    <text x="29" y="19.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="6.8" font-weight="900">EX</text>
-    <text x="52" y="20.5" fill="#ffffff" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">Boblebol</text>
-    <text x="147" y="20.5" text-anchor="end" fill="#ffffff" font-family="system-ui,sans-serif" font-size="8.8" font-weight="900">HP 140</text>
-    <circle cx="157" cy="17" r="6.5" fill="#7e22ce" stroke="#ffffff" stroke-width="1"/>
-    <text x="157" y="20" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="7.5" font-weight="900">✦</text>
-    <rect x="11" y="30" width="150" height="87" rx="5" fill="url(#card-art)" stroke="#e2e8f0" stroke-width="2"/>
-    <circle cx="86" cy="73.5" r="26" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.8"/>
-    <circle cx="86" cy="73.5" r="18" fill="#ffffff" fill-opacity="0.95"/>
-    <text x="86" y="79" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="14" font-weight="900">BO</text>
-    <rect x="11" y="121" width="150" height="12" rx="3" fill="rgba(0,0,0,0.34)"/>
-    <text x="86" y="129.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="7" font-weight="800">#003 · V · 122 pts</text>
-    <circle cx="16" cy="144" r="4" fill="#7e22ce" stroke="#ffffff" stroke-width="0.9"/>
-    <circle cx="26" cy="144" r="4" fill="#7e22ce" stroke="#ffffff" stroke-width="0.9"/>
-    <text x="38" y="147" fill="#ffffff" font-family="system-ui,sans-serif" font-size="8.8" font-weight="800">Psybeam</text>
-    <text x="160" y="147" text-anchor="end" fill="#ffffff" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">70</text>
-    <line x1="12" y1="155" x2="160" y2="155" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.9"/>
-    <circle cx="16" cy="170" r="4" fill="#7e22ce" stroke="#ffffff" stroke-width="0.9"/>
-    <circle cx="26" cy="170" r="4" fill="#7e22ce" stroke="#ffffff" stroke-width="0.9"/>
-    <text x="38" y="173" fill="#ffffff" font-family="system-ui,sans-serif" font-size="8.8" font-weight="800">Psychic</text>
-    <text x="160" y="173" text-anchor="end" fill="#ffffff" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">120</text>
-    <path d="M 0 217 L 62 217 L 76 236 L 12 236 Q 0 236 0 224 Z" fill="#5d687e"/>
-    <text x="33" y="230" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">2</text>
+    <rect x="10" y="10" width="40" height="12" rx="6" fill="#ffffff" fill-opacity="0.92"/>
+    <text x="30" y="18.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="6.5" font-weight="900">STAGE 2</text>
+    <text x="54" y="19.5" fill="#ffffff" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">Boblebol</text>
+    <text x="147" y="19.5" text-anchor="end" fill="#ffffff" font-family="system-ui,sans-serif" font-size="8.6" font-weight="900">HP 140</text>
+    <circle cx="157" cy="16" r="6.5" fill="#7e22ce" stroke="#ffffff" stroke-width="1"/>
+    <text x="157" y="19" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="7.5" font-weight="900">✦</text>
+    <text x="12" y="30" fill="rgba(255,255,255,0.78)" font-family="system-ui,sans-serif" font-size="6.4" font-style="italic" font-weight="700">Evolves from Boblebol (Holo)</text>
+    <rect x="11" y="34" width="150" height="80" rx="5" fill="url(#card-art)" stroke="#e2e8f0" stroke-width="2"/>
+    <circle cx="86" cy="74" r="24" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.8"/>
+    <circle cx="86" cy="74" r="16" fill="#ffffff" fill-opacity="0.95"/>
+    <text x="86" y="79" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="13" font-weight="900">BO</text>
+    <rect x="11" y="118" width="150" height="11" rx="3" fill="rgba(0,0,0,0.34)"/>
+    <text x="86" y="126" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="6.8" font-weight="800">#003 · Psychic · 124 pts</text>
+    <circle cx="16" cy="138" r="4" fill="#7e22ce" stroke="#ffffff" stroke-width="0.9"/>
+    <circle cx="26" cy="138" r="4" fill="#7e22ce" stroke="#ffffff" stroke-width="0.9"/>
+    <text x="38" y="141" fill="#ffffff" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800">Psybeam</text>
+    <text x="160" y="141" text-anchor="end" fill="#ffffff" font-family="system-ui,sans-serif" font-size="9.2" font-weight="900">70</text>
+    <line x1="12" y1="147" x2="160" y2="147" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.9"/>
+    <circle cx="16" cy="159" r="4" fill="#7e22ce" stroke="#ffffff" stroke-width="0.9"/>
+    <circle cx="26" cy="159" r="4" fill="#7e22ce" stroke="#ffffff" stroke-width="0.9"/>
+    <text x="38" y="162" fill="#ffffff" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800">Psychic</text>
+    <text x="160" y="162" text-anchor="end" fill="#ffffff" font-family="system-ui,sans-serif" font-size="9.2" font-weight="900">120</text>
+    <rect x="11" y="198" width="150" height="16" rx="3" fill="rgba(0,0,0,0.28)" stroke="#ffffff" stroke-opacity="0.18" stroke-width="0.8"/>
+    <text x="86" y="208.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="6.3" font-style="italic">Builds open-source dev tools and…</text>
+    <text x="12" y="227" fill="rgba(255,255,255,0.78)" font-family="system-ui,sans-serif" font-size="7" font-weight="800">#003 · V</text>
     <text x="161" y="227" text-anchor="end" fill="rgba(255,255,255,0.78)" font-family="system-ui,sans-serif" font-size="8.5" font-weight="900">★</text>
     <rect x="6" y="6" width="160" height="224" rx="8" fill="url(#card-sheen)"/>
 </svg>
