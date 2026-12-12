@@ -43,11 +43,11 @@ export function renderHtmlBundle(state: PokedexState): string {
     readFileSync(join(TEMPLATE_DIR, 'js', file), 'utf8')
   ).join('\n');
   const safePalette = escapeJsonForHtml(SHARED_PALETTE_PAYLOAD);
-  const js = `(function () {\n  'use strict';\n${jsBody.replace('/* CONTRIBDEX_PALETTE */', safePalette)}\n})();`;
+  const js = `(function () {\n  'use strict';\n${jsBody.replace('/* CONTRIBDEX_PALETTE */', () => safePalette)}\n})();`;
   const safeJson = escapeJsonForHtml(state);
 
   return html
-    .replace('/* CONTRIBDEX_CSS */', css)
-    .replace('/* CONTRIBDEX_DATA */', safeJson)
-    .replace('/* CONTRIBDEX_JS */', js);
+    .replace('/* CONTRIBDEX_CSS */', () => css)
+    .replace('/* CONTRIBDEX_DATA */', () => safeJson)
+    .replace('/* CONTRIBDEX_JS */', () => js);
 }
