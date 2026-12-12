@@ -287,6 +287,12 @@
   function renderModalCard(contributor, card, slideDir) {
     activeContributor = contributor;
     activeCard = card;
+    var matchedIdx = visibleItems.findIndex(function (it) {
+      return it.contributor.id === contributor.id && it.card.serial === card.serial;
+    });
+    if (matchedIdx !== -1) {
+      activeIndex = matchedIdx;
+    }
     activeFlipInner = null;
     modalStage.textContent = '';
     lineageStrip.textContent = '';
