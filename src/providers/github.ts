@@ -162,14 +162,23 @@ export const githubProvider: RepoProvider = {
     }
 
     // 2. Fetch closed PRs (count merged) and closed issues (exclude PRs to avoid double-count)
+    const safePaginated = async <T>(url: string): Promise<T[]> => {
+      try {
+        return await httpGetPaginated<T>(url, { headers, maxPages, fetchFn });
+      } catch (err) {
+        if (err instanceof HttpError && (err.status === 403 || err.status === 410)) {
+          return [];
+        }
+        throw err;
+      }
+    };
+
     const [prs, issues] = await Promise.all([
-      httpGetPaginated<GhIssueOrPr & { merged_at: string | null }>(
+      safePaginated<GhIssueOrPr & { merged_at: string | null }>(
         `${baseUrl}/repos/${repo}/pulls?state=closed&per_page=100`,
-        { headers, maxPages, fetchFn },
       ),
-      httpGetPaginated<GhIssueOrPr>(
+      safePaginated<GhIssueOrPr>(
         `${baseUrl}/repos/${repo}/issues?state=closed&per_page=100`,
-        { headers, maxPages, fetchFn },
       ),
     ]);
 
