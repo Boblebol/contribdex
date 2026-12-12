@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "ContribDex — Git-Agnostic Contributor Pokédex",
+    "output": ".archify/architecture.html",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "git", "type": "cloud", "label": "git.ts", "sublabel": "git log --numstat + .mailmap", "pos": [40, 80], "size": [170, 60] },
+    { "id": "github", "type": "cloud", "label": "github.ts", "sublabel": "REST API + fallback", "pos": [40, 180], "size": [170, 60] },
+    { "id": "gitlab", "type": "cloud", "label": "gitlab.ts", "sublabel": "MRs + issues + commits", "pos": [40, 280], "size": [170, 60] },
+    { "id": "auto", "type": "backend", "label": "autoProvider", "sublabel": "Merge git + forge profiles", "pos": [280, 180], "size": [170, 60], "emphasis": true },
+    { "id": "score", "type": "backend", "label": "score.ts", "sublabel": "Log-capped score + 5 tiers", "pos": [510, 80], "size": [170, 60] },
+    { "id": "builder", "type": "backend", "label": "card-builder.ts", "sublabel": "Element type + HP + attacks", "pos": [510, 180], "size": [170, 60] },
+    { "id": "lineage", "type": "database", "label": "lineage.ts", "sublabel": "Append-only pokedex.json", "pos": [510, 280], "size": [170, 60] },
+    { "id": "html", "type": "frontend", "label": "html.ts", "sublabel": "Single-file 3D Holo Viewer", "pos": [750, 80], "size": [170, 60] },
+    { "id": "svg", "type": "frontend", "label": "svg.ts", "sublabel": "Dual-theme Camo-safe SVG", "pos": [750, 180], "size": [170, 60] },
+    { "id": "pr", "type": "frontend", "label": "pr.ts", "sublabel": "PR Delta (NEW / EVOLVED)", "pos": [750, 280], "size": [170, 60] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Core Engine", "wraps": ["score", "builder", "lineage"] },
+    { "kind": "region", "label": "Renderers & CI", "wraps": ["html", "svg", "pr"] }
+  ],
+  "connections": [
+    { "id": "git-auto", "from": "git", "to": "auto", "label": "numstat" },
+    { "id": "gh-auto", "from": "github", "to": "auto", "label": "profiles" },
+    { "id": "gl-auto", "from": "gitlab", "to": "auto", "label": "profiles" },
+    { "id": "auto-score", "from": "auto", "to": "score", "label": "RawContributor[]", "variant": "emphasis" },
+    { "id": "score-builder", "from": "score", "to": "builder", "label": "tier + score" },
+    { "id": "builder-lineage", "from": "builder", "to": "lineage", "label": "CardSnapshot" },
+    { "id": "lineage-html", "from": "lineage", "to": "html", "label": "pokedex.json" },
+    { "id": "lineage-svg", "from": "lineage", "to": "svg", "label": "top cards" },
+    { "id": "lineage-pr", "from": "lineage", "to": "pr", "label": "prev vs next" }
+  ]
+}

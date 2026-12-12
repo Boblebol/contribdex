@@ -38,3 +38,12 @@ node dist-cli/cli.js generate --repo Boblebol/hermes_agents --out dist --update-
   <img alt="ContribDex" src="./.contribdex/readme-preview-light.svg" />
 </picture>
 <!-- CONTRIBDEX:END -->
+
+## Architecture (Archify)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./.archify/architecture-dark.svg" />
+  <img alt="ContribDex Architecture" src="./.archify/architecture-light.svg" />
+</picture>
+
+> Viewer interactif : [`.archify/architecture.html`](./.archify/architecture.html)
