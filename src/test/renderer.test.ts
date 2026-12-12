@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { escapeJsonForHtml, renderHtmlBundle } from '../renderer/html.js';
-import { renderReadmeSvg } from '../renderer/svg.js';
-import { renderPrDeltaMarkdown, updateReadmeContent } from '../renderer/readme.js';
+import { renderCardBadgeSvg, renderReadmeSvg, renderRepoBadgeSvg, sanitizeBadgeFilename } from '../renderer/svg.js';
+import { renderPrDeltaMarkdown, updateReadmeBadgesContent, updateReadmeContent } from '../renderer/readme.js';
 import { mergePokedexState } from '../engine/lineage.js';
 import { buildDemoPokedexState } from '../demo.js';
 import { RepoMeta } from '../types.js';
@@ -88,5 +88,40 @@ describe('Renderer — HTML, SVG, README & PR Delta', () => {
     assert.ok(md.includes('NEW'));
     assert.ok(md.includes('#card=alex'));
     assert.ok(md.includes('#card=sara'));
+  });
+
+  it('renders Camo-safe Pokémon card badges, repo summary badge, and README badges wall', () => {
+    const state = buildDemoPokedexState();
+    const first = Object.values(state.contributors)[0];
+
+    const cardSvg = renderCardBadgeSvg(first, 'dark');
+    assert.ok(cardSvg.includes('<svg'));
+    assert.ok(cardSvg.includes('HP '));
+    assert.ok(cardSvg.includes('pts'));
+    assert.ok(!cardSvg.includes('<image'));
+    assert.ok(!cardSvg.includes('<script'));
+
+    const repoBadgeDark = renderRepoBadgeSvg(state, 'dark');
+    const repoBadgeLight = renderRepoBadgeSvg(state, 'light');
+    assert.ok(repoBadgeDark.includes('ContribDex'));
+    assert.ok(repoBadgeDark.includes('Contributors'));
+    assert.ok(repoBadgeLight.includes('#ffffff'));
+    assert.ok(!repoBadgeDark.includes('<image'));
+
+    assert.equal(sanitizeBadgeFilename('Bob Le Bol!'), 'bob-le-bol');
+
+    const readme = updateReadmeBadgesContent(
+      '# Repo\n',
+      state,
+      './.contribdex/badges',
+      'https://example.github.io/repo/',
+    );
+    assert.ok(readme.includes('<!-- CONTRIBDEX:START -->'));
+    assert.ok(readme.includes('./.contribdex/badges/'));
+    assert.ok(readme.includes('https://example.github.io/repo/#card='));
+    assert.equal(
+      readme,
+      updateReadmeBadgesContent(readme, state, './.contribdex/badges', 'https://example.github.io/repo/'),
+    );
   });
 });

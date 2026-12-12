@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="236" viewBox="0 0 172 236" role="img" aria-label="Boblebol · HOLO · 87 pts">
+  <defs>
+    <linearGradient id="card-frame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="card-art" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#422006"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <linearGradient id="card-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="52%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+    <rect width="172" height="236" rx="13" fill="url(#card-frame)"/>
+    <rect x="4" y="4" width="164" height="228" rx="10" fill="#131b2e"/>
+    <rect x="10" y="10" width="54" height="14" rx="7" fill="#0f172a" stroke="#3b82f6" stroke-width="0.8"/>
+    <text x="37" y="20" text-anchor="middle" fill="#3b82f6" font-family="system-ui,sans-serif" font-size="7.5" font-weight="800">STAGE 1</text>
+    <text x="144" y="21" text-anchor="end" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="9.5" font-weight="800">HP 100</text>
+    <circle cx="156" cy="17" r="7" fill="#facc15"/>
+    <text x="156" y="20.5" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="8.5" font-weight="800">⚡</text>
+    <text x="11" y="32" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="11" font-weight="800">Boblebol</text>
+    <rect x="10" y="36" width="152" height="99" rx="7" fill="url(#card-art)" stroke="#3b82f6" stroke-width="1.2"/>
+    <circle cx="86" cy="85.5" r="28" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+    <line x1="58" y1="85.5" x2="114" y2="85.5" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+    <circle cx="86" cy="85.5" r="21" fill="url(#card-frame)"/>
+    <circle cx="86" cy="85.5" r="18" fill="#131b2e"/>
+    <text x="86" y="91.5" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="15" font-weight="800">BO</text>
+    <rect x="10" y="143" width="152" height="24" rx="6" fill="#1e293b"/>
+    <circle cx="21" cy="155" r="5" fill="#facc15"/>
+    <text x="31" y="158.5" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="9" font-weight="700">Commit Burst</text>
+    <text x="156" y="158.5" text-anchor="end" fill="#3b82f6" font-family="system-ui,sans-serif" font-size="10" font-weight="800">10</text>
+    <line x1="10" y1="204" x2="162" y2="204" stroke="#334155" stroke-width="1"/>
+    <text x="11" y="222" fill="#3b82f6" font-family="system-ui,sans-serif" font-size="8.5" font-weight="800">HOLO · 87 pts</text>
+    <text x="161" y="222" text-anchor="end" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="8.5" font-weight="700">#002 ×1</text>
+    <rect x="4" y="4" width="164" height="228" rx="10" fill="url(#card-sheen)"/>
+    <text x="154" y="50" fill="#ffffff" fill-opacity="0.7" font-family="system-ui,sans-serif" font-size="10">✦</text>
+</svg>

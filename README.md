@@ -7,9 +7,15 @@
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![Zero Dependencies](https://img.shields.io/badge/runtime_deps-0-0ea5e9?style=flat-square)](#-why-contribdex)
 [![Git-Agnostic](https://img.shields.io/badge/forges-GitHub_%7C_GitLab_%7C_Any_Git-6366f1?style=flat-square)](./docs/USAGE.md#4-data-providers)
+[![Free GitHub Pages](https://img.shields.io/badge/GitHub_Pages-free_deploy-22c55e?style=flat-square)](./docs/USAGE.md#8-free-github-pages-deployment)
 [![License: MIT](https://img.shields.io/badge/license-MIT-eab308?style=flat-square)](./package.json)
 
-[📖 **Complete Usage Guide (ASD-STE100)**](./docs/USAGE.md) · [⚡ Quick Start](#-30-second-quick-start) · [🏆 Contributors](#-contributors) · [🧩 Architecture](#-architecture)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./.contribdex/badge-dark.svg" />
+  <img alt="ContribDex Summary Badge" src="./.contribdex/badge-light.svg" />
+</picture>
+
+[📖 **Complete Usage Guide (ASD-STE100)**](./docs/USAGE.md) · [⚡ Quick Start](#-30-second-quick-start) · [🏆 Contributors](#-contributors) · [🚀 Free Pages Deploy](#-free-github-pages-thank-you-site) · [🧩 Architecture](#-architecture)
 
 </div>
 
@@ -32,6 +38,8 @@
 
 Inspired by [Archify](https://github.com/tt-a1i/archify)'s offline-first HTML and typed-JSON workflow, **ContribDex** transforms raw Git history and forge activity into a collectible, zero-backend card showcase.
 
+- **🃏 Pokémon Card Badges for README** — Generates Camo-safe SVG Pokémon card badges per contributor (`.contribdex/badges/<login>.svg`), a compact repo summary badge (`badge-dark.svg` / `badge-light.svg`), and a top-5 dual-theme showcase (`readme-preview-{dark,light}.svg`).
+- **🌐 Free GitHub Pages & GitLab Pages Thank-You Site** — Drop-in workflow ([`templates/contribdex-pages.yml`](./templates/contribdex-pages.yml)) publishes the interactive 3D holographic binder for free so clicking any README card opens that contributor's full 3D card and evolution history.
 - **🪩 3D Holographic Binder (`index.html`)** — Single-file offline viewer with 3D pointer tilt, gyroscope support, full-screen inspection modal, dark/light themes, presentation mode, deep links, and 1-click SVG card export.
 - **📈 Persistent Evolution Lineages** — Contributors never lose past cards. Crossing a rarity threshold appends a new card (`Common` → `Holo` → `V` → `VMAX` → `Gold`) to their lineage in `pokedex.json`.
 - **🌍 Git-Agnostic by Design** — Works on GitHub, GitLab, Gitea, Bitbucket, or any local Git repository. Reads `git log --numstat` (filtering lockfiles and generated assets) with zero tokens, and enriches profiles when a forge API token is available.
@@ -80,6 +88,17 @@ Want to add ContribDex to **GitHub Actions**, **GitLab CI**, or customize the vi
 
 ---
 
+## 🚀 Free GitHub Pages Thank-You Site
+
+GitHub strips JavaScript and custom CSS from `README.md`. ContribDex solves this cleanly:
+
+1. **In `README.md`** — Display Camo-safe **Pokémon card SVG badges** (`preview` top-5 showcase or `badges` individual card wall) + the compact summary badge.
+2. **One click away (Free)** — Deploy `.contribdex/` to **GitHub Pages** (free on public repos) or **GitLab Pages** (free on public and private repos) using [`templates/contribdex-pages.yml`](./templates/contribdex-pages.yml). Every README card links directly to `#card=<login>&serial=<n>` in the live 3D holographic binder.
+
+👉 **[Follow the 3-step Free GitHub Pages Guide (`docs/USAGE.md`)](./docs/USAGE.md#8-free-github-pages-deployment)**
+
+---
+
 ## 🧩 Architecture
 
 <picture>
@@ -98,4 +117,5 @@ Want to add ContribDex to **GitHub Actions**, **GitLab CI**, or customize the vi
 | [**`docs/USAGE.md`**](./docs/USAGE.md) | Complete setup, CLI reference, CI/CD workflows, and troubleshooting (ASD-STE100). |
 | [**`SKILL.md`**](./SKILL.md) | Installable Agent Skill definition for AI coding assistants. |
 | [**`action.yml`**](./action.yml) | Composite GitHub Action inputs and defaults. |
-| [**`.gitlab-ci.yml`**](./.gitlab-ci.yml) | Ready-to-use GitLab CI template for main and merge requests. |
+| [**`templates/contribdex-pages.yml`**](./templates/contribdex-pages.yml) | Drop-in GitHub Actions workflow for README badges + free GitHub Pages deployment. |
+| [**`.gitlab-ci.yml`**](./.gitlab-ci.yml) | Ready-to-use GitLab CI template for main, merge requests, and free GitLab Pages. |

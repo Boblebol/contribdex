@@ -26,9 +26,13 @@ inputs:
     required: false
     default: ''
   update-readme:
-    description: 'Inject dual-theme preview SVG into README.md'
+    description: 'Inject Pokémon card preview or badges into README.md'
     required: false
     default: 'false'
+  readme-mode:
+    description: 'README embed mode: preview (dual-theme showcase SVG) or badges (clickable individual Pokémon card SVGs)'
+    required: false
+    default: 'preview'
   pr-out:
     description: 'Optional output path for PR delta Markdown summary'
     required: false
@@ -48,6 +52,6 @@ runs:
         ARGS="--repo ${{ inputs.repo }} --provider ${{ inputs.provider }} --out ${{ inputs.out }}"
         if [ -n "${{ inputs.state }}" ]; then ARGS="$ARGS --state ${{ inputs.state }}"; fi
         if [ -n "${{ inputs.pages-url }}" ]; then ARGS="$ARGS --pages-url ${{ inputs.pages-url }}"; fi
-        if [ "${{ inputs.update-readme }}" = "true" ]; then ARGS="$ARGS --update-readme"; fi
+        if [ "${{ inputs.update-readme }}" = "true" ]; then ARGS="$ARGS --update-readme --readme-mode ${{ inputs.readme-mode }}"; fi
         if [ -n "${{ inputs.pr-out }}" ]; then ARGS="$ARGS --pr-out ${{ inputs.pr-out }}"; fi
         GITHUB_TOKEN="${{ inputs.token }}" node ${{ github.action_path }}/dist-cli/cli.js $ARGS

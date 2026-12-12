@@ -1,0 +1,135 @@
+name: ContribDex & Free GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  contribdex-main:
+    name: Update ContribDex Binder & Badges
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate Binder, Badges & README Preview
+        uses: Boblebol/contribdex@main
+        with:
+          repo: ${{ github.repository }}
+          provider: auto
+          token: ${{ secrets.GITHUB_TOKEN }}
+          state: .contribdex/pokedex.json
+          out: .contribdex
+          pages-url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          update-readme: 'true'
+          # Use 'preview' for the top-5 dual-theme showcase or 'badges' for individual clickable cards
+          readme-mode: preview
+
+      - name: Commit updated binder and badges
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .contribdex README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(contribdex): update contributor binder & badges [skip ci]"
+            git push
+          fi
+
+      - name: Upload site artifact for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .contribdex
+
+  deploy-pages:
+    name: Deploy Free GitHub Pages Thank-You Binder
+    needs: contribdex-main
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  contribdex-pr:
+    name: ContribDex PR Delta Comment
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: Boblebol/contribdex@main
+        with:
+          repo: ${{ github.repository }}
+          provider: auto
+          token: ${{ secrets.GITHUB_TOKEN }}
+          state: .contribdex/pokedex.json
+          out: dist
+          pages-url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          pr-out: dist/pr-delta.md
+
+      - name: Post or update PR comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const body = fs.readFileSync("dist/pr-delta.md", "utf8");
+            const headers = {
+              Authorization: `Bearer ${process.env.GH_TOKEN}`,
+              Accept: "application/vnd.github+json",
+              "User-Agent": "contribdex-ci",
+            };
+            const base = `https://api.github.com/repos/${process.env.REPO}`;
+            (async () => {
+              const res = await fetch(`${base}/issues/${process.env.PR_NUMBER}/comments?per_page=100`, { headers });
+              const comments = res.ok ? await res.json() : [];
+              const existing = Array.isArray(comments)
+                ? comments.find((c) => typeof c.body === "string" && c.body.includes("<!-- CONTRIBDEX-PR -->"))
+                : null;
+              const url = existing
+                ? `${base}/issues/comments/${existing.id}`
+                : `${base}/issues/${process.env.PR_NUMBER}/comments`;
+              const method = existing ? "PATCH" : "POST";
+              const out = await fetch(url, {
+                method,
+                headers: { ...headers, "Content-Type": "application/json" },
+                body: JSON.stringify({ body }),
+              });
+              if (!out.ok) process.exit(1);
+            })();
+          '

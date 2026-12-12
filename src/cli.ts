@@ -7,8 +7,13 @@ import { mergePokedexState } from './engine/lineage.js';
 import { detectLocalGitRemote } from './providers/git.js';
 import { resolveProvider } from './providers/index.js';
 import { renderHtmlBundle } from './renderer/html.js';
-import { renderPrDeltaMarkdown, updateReadmeContent } from './renderer/readme.js';
-import { renderReadmeSvg } from './renderer/svg.js';
+import { ReadmeMode, renderPrDeltaMarkdown, updateReadmeBadgesContent, updateReadmeContent } from './renderer/readme.js';
+import {
+  renderCardBadgeSvg,
+  renderReadmeSvg,
+  renderRepoBadgeSvg,
+  sanitizeBadgeFilename,
+} from './renderer/svg.js';
 import { PokedexState, ProviderName } from './types.js';
 
 export function detectGitRemote(cwd: string = process.cwd()): {
@@ -38,19 +43,27 @@ async function loadPreviousState(stateSource?: string): Promise<PokedexState | n
 export function writeArtifacts(
   state: PokedexState,
   outDir: string,
-  options: { updateReadme?: boolean; pagesUrl?: string; readmePath?: string } = {},
+  options: { updateReadme?: boolean; readmeMode?: ReadmeMode; pagesUrl?: string; readmePath?: string } = {},
 ): {
   jsonPath: string;
   htmlPath: string;
   darkSvgPath: string;
   lightSvgPath: string;
+  badgeDarkPath: string;
+  badgeLightPath: string;
+  badgesDir: string;
 } {
   mkdirSync(outDir, { recursive: true });
+  const badgesDir = join(outDir, 'badges');
+  mkdirSync(badgesDir, { recursive: true });
+
   const jsonPath = join(outDir, 'pokedex.json');
   const htmlPath = join(outDir, 'index.html');
   const darkSvgPath = join(outDir, 'readme-preview-dark.svg');
   const lightSvgPath = join(outDir, 'readme-preview-light.svg');
   const legacySvgPath = join(outDir, 'readme-preview.svg');
+  const badgeDarkPath = join(outDir, 'badge-dark.svg');
+  const badgeLightPath = join(outDir, 'badge-light.svg');
 
   const darkSvg = renderReadmeSvg(state, 'dark');
   const lightSvg = renderReadmeSvg(state, 'light');
@@ -60,19 +73,32 @@ export function writeArtifacts(
   writeFileSync(darkSvgPath, darkSvg, 'utf8');
   writeFileSync(lightSvgPath, lightSvg, 'utf8');
   writeFileSync(legacySvgPath, darkSvg, 'utf8');
+  writeFileSync(badgeDarkPath, renderRepoBadgeSvg(state, 'dark'), 'utf8');
+  writeFileSync(badgeLightPath, renderRepoBadgeSvg(state, 'light'), 'utf8');
+
+  for (const entry of Object.values(state.contributors)) {
+    const fileName = `${sanitizeBadgeFilename(entry.login)}.svg`;
+    writeFileSync(join(badgesDir, fileName), renderCardBadgeSvg(entry, 'dark'), 'utf8');
+  }
 
   if (options.updateReadme) {
     const readmePath = options.readmePath || 'README.md';
     const existing = existsSync(readmePath)
       ? readFileSync(readmePath, 'utf8')
       : `# ${state.repo.fullName}\n`;
-    const relDark = `./${relative(process.cwd(), darkSvgPath).replace(/\\/g, '/')}`;
-    const relLight = `./${relative(process.cwd(), lightSvgPath).replace(/\\/g, '/')}`;
-    const updated = updateReadmeContent(existing, relDark, options.pagesUrl, relLight);
+    let updated: string;
+    if (options.readmeMode === 'badges') {
+      const relBadgesDir = `./${relative(process.cwd(), badgesDir).replace(/\\/g, '/')}`;
+      updated = updateReadmeBadgesContent(existing, state, relBadgesDir, options.pagesUrl);
+    } else {
+      const relDark = `./${relative(process.cwd(), darkSvgPath).replace(/\\/g, '/')}`;
+      const relLight = `./${relative(process.cwd(), lightSvgPath).replace(/\\/g, '/')}`;
+      updated = updateReadmeContent(existing, relDark, options.pagesUrl, relLight);
+    }
     writeFileSync(readmePath, updated, 'utf8');
   }
 
-  return { jsonPath, htmlPath, darkSvgPath, lightSvgPath };
+  return { jsonPath, htmlPath, darkSvgPath, lightSvgPath, badgeDarkPath, badgeLightPath, badgesDir };
 }
 
 function runDoctor(): void {
@@ -118,6 +144,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
         out: { type: 'string', default: 'dist' },
         'pages-url': { type: 'string' },
         'update-readme': { type: 'boolean', default: false },
+        'readme-mode': { type: 'string', default: 'preview' },
       },
     });
     const inputPath = positionals[0];
@@ -127,6 +154,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
     const state = JSON.parse(readFileSync(inputPath, 'utf8')) as PokedexState;
     const { htmlPath } = writeArtifacts(state, values.out || 'dist', {
       updateReadme: Boolean(values['update-readme']),
+      readmeMode: values['readme-mode'] === 'badges' ? 'badges' : 'preview',
       pagesUrl: values['pages-url'],
     });
     console.log(`ContribDex render: ${Object.keys(state.contributors).length} contributors -> ${htmlPath}`);
@@ -169,6 +197,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
       out: { type: 'string', default: 'dist' },
       'pages-url': { type: 'string' },
       'update-readme': { type: 'boolean', default: false },
+      'readme-mode': { type: 'string', default: 'preview' },
       'pr-out': { type: 'string' },
       'max-pages': { type: 'string', default: '5' },
       'include-bots': { type: 'boolean', default: false },
@@ -216,6 +245,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
 
   const { htmlPath } = writeArtifacts(nextState, outDir, {
     updateReadme: Boolean(values['update-readme']),
+    readmeMode: values['readme-mode'] === 'badges' ? 'badges' : 'preview',
     pagesUrl: values['pages-url'],
   });
 

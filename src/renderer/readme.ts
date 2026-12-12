@@ -1,14 +1,12 @@
 import { PokedexState } from '../types.js';
+import { sanitizeBadgeFilename } from './svg.js';
 
 const START_TAG = '<!-- CONTRIBDEX:START -->';
 const END_TAG = '<!-- CONTRIBDEX:END -->';
 
-export function updateReadmeContent(
-  existing: string,
-  darkSvgPath: string,
-  pagesUrl?: string,
-  lightSvgPath?: string,
-): string {
+export type ReadmeMode = 'preview' | 'badges';
+
+function injectBetweenMarkers(existing: string, body: string): string {
   const hasStart = existing.includes(START_TAG);
   const hasEnd = existing.includes(END_TAG);
 
@@ -16,6 +14,24 @@ export function updateReadmeContent(
     throw new Error('Orphan CONTRIBDEX marker found in README.md; aborting to prevent corruption.');
   }
 
+  const block = `${START_TAG}\n${body}\n${END_TAG}`;
+
+  if (hasStart && hasEnd) {
+    const startIdx = existing.indexOf(START_TAG);
+    const endIdx = existing.indexOf(END_TAG) + END_TAG.length;
+    return existing.slice(0, startIdx) + block + existing.slice(endIdx);
+  }
+
+  const sep = existing.endsWith('\n') ? '\n' : '\n\n';
+  return `${existing}${sep}${block}\n`;
+}
+
+export function updateReadmeContent(
+  existing: string,
+  darkSvgPath: string,
+  pagesUrl?: string,
+  lightSvgPath?: string,
+): string {
   let body: string;
   if (lightSvgPath) {
     const picture = [
@@ -30,16 +46,41 @@ export function updateReadmeContent(
     body = pagesUrl ? `[${img}](${pagesUrl})` : img;
   }
 
-  const block = `${START_TAG}\n${body}\n${END_TAG}`;
+  return injectBetweenMarkers(existing, body);
+}
 
-  if (hasStart && hasEnd) {
-    const startIdx = existing.indexOf(START_TAG);
-    const endIdx = existing.indexOf(END_TAG) + END_TAG.length;
-    return existing.slice(0, startIdx) + block + existing.slice(endIdx);
+export function updateReadmeBadgesContent(
+  existing: string,
+  state: PokedexState,
+  badgesRelDir: string,
+  pagesUrl?: string,
+  maxCards = 12,
+): string {
+  const entries = Object.values(state.contributors)
+    .sort((a, b) => b.currentScore - a.currentScore)
+    .slice(0, maxCards);
+
+  if (entries.length === 0) {
+    return injectBetweenMarkers(existing, '_No ranked contributors yet._');
   }
 
-  const sep = existing.endsWith('\n') ? '\n' : '\n\n';
-  return `${existing}${sep}${block}\n`;
+  const cleanDir = badgesRelDir.replace(/\/+$/, '');
+  const basePages = pagesUrl ? pagesUrl.replace(/#.*$/, '') : null;
+
+  const items = entries.map((c) => {
+    const file = `${cleanDir}/${sanitizeBadgeFilename(c.login)}.svg`;
+    const latest = c.cards[c.cards.length - 1];
+    const serial = latest ? latest.serial : 1;
+    const alt = `${c.name || c.login} (${c.highestRarity.toUpperCase()} · ${c.currentScore} pts)`.replace(/"/g, '&quot;');
+    const href = basePages
+      ? `${basePages}#card=${encodeURIComponent(c.login)}&serial=${serial}`
+      : c.profileUrl;
+    const img = `<img src="${file}" width="160" alt="${alt}" />`;
+    return href ? `  <a href="${href}">${img}</a>` : `  ${img}`;
+  });
+
+  const body = `<p align="center">\n${items.join('\n')}\n</p>`;
+  return injectBetweenMarkers(existing, body);
 }
 
 export interface PrCardUnlock {

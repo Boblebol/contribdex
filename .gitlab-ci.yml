@@ -7,10 +7,24 @@ contribdex:main:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:
     - apk add --no-cache git
-    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out .contribdex --update-readme
+    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out .contribdex --pages-url "$CI_PAGES_URL" --update-readme
   artifacts:
     paths:
       - .contribdex/
+
+pages:
+  image: alpine:latest
+  needs:
+    - contribdex:main
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - mkdir -p public
+    - cp -r .contribdex/* public/
+    - if [ -f .archify/architecture.html ]; then cp .archify/architecture.html public/architecture.html; fi
+  artifacts:
+    paths:
+      - public
 
 contribdex:mr:
   image: node:20-alpine
@@ -18,7 +32,7 @@ contribdex:mr:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   script:
     - apk add --no-cache git
-    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out dist --pr-out dist/pr-delta.md
+    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out dist --pages-url "$CI_PAGES_URL" --pr-out dist/pr-delta.md
     - cat dist/pr-delta.md
   artifacts:
     paths:

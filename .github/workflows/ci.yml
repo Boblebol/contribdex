@@ -57,6 +57,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           state: .contribdex/pokedex.json
           out: .contribdex
+          pages-url: ${{ (github.event.repository.visibility == 'public' || vars.ENABLE_GITHUB_PAGES == 'true') && format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) || '' }}
           update-readme: 'true'
 
       - name: Verify generated artifacts
@@ -65,7 +66,25 @@ jobs:
           test -s .contribdex/pokedex.json
           test -s .contribdex/readme-preview-dark.svg
           test -s .contribdex/readme-preview-light.svg
-          ls -lh .contribdex/
+          test -s .contribdex/badge-dark.svg
+          test -s .contribdex/badge-light.svg
+          test -d .contribdex/badges
+          ls -lh .contribdex/ .contribdex/badges/
+
+      - name: Prepare GitHub Pages site bundle
+        if: github.event.repository.visibility == 'public' || vars.ENABLE_GITHUB_PAGES == 'true'
+        run: |
+          mkdir -p _site
+          cp -r .contribdex/* _site/
+          if [ -f .archify/architecture.html ]; then
+            cp .archify/architecture.html _site/architecture.html
+          fi
+
+      - name: Upload GitHub Pages artifact
+        if: github.event.repository.visibility == 'public' || vars.ENABLE_GITHUB_PAGES == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
 
       - name: Upload ContribDex bundle
         uses: actions/upload-artifact@v4
@@ -78,13 +97,32 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .contribdex/pokedex.json .contribdex/readme-preview-dark.svg .contribdex/readme-preview-light.svg .contribdex/readme-preview.svg .contribdex/index.html README.md
+          git add .contribdex/pokedex.json .contribdex/readme-preview-dark.svg .contribdex/readme-preview-light.svg .contribdex/readme-preview.svg .contribdex/badge-dark.svg .contribdex/badge-light.svg .contribdex/badges .contribdex/index.html README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(contribdex): update contributor binder [skip ci]"
             git push
           else
             echo "No ContribDex changes to commit."
           fi
+
+  deploy-pages:
+    name: Deploy Free GitHub Pages Binder
+    needs: contribdex-main
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.event.repository.visibility == 'public' || vars.ENABLE_GITHUB_PAGES == 'true')
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
   contribdex-pr:
     name: ContribDex PR Delta Comment
