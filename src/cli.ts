@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { basename, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { buildDemoPokedexState } from './demo.js';
@@ -180,6 +180,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
     const nextState = JSON.parse(readFileSync(values.next, 'utf8')) as PokedexState;
     const md = renderPrDeltaMarkdown(prevState, nextState, values['pages-url']);
     if (values.out) {
+      mkdirSync(dirname(values.out), { recursive: true });
       writeFileSync(values.out, md, 'utf8');
       console.log(`ContribDex PR delta -> ${values.out}`);
     } else {
@@ -231,8 +232,8 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
   const maxPages = Math.max(1, Number(values['max-pages'] || '5'));
 
   const provider = resolveProvider(providerName);
-  const [previousState, snapshot] = await Promise.all([
-    values.recalculate ? Promise.resolve(null) : loadPreviousState(values.state),
+  const [loadedPreviousState, snapshot] = await Promise.all([
+    loadPreviousState(values.state),
     provider.fetchSnapshot({
       repo,
       token,
@@ -240,6 +241,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
       includeBots: Boolean(values['include-bots']),
     }),
   ]);
+  const previousState = values.recalculate ? null : loadedPreviousState;
 
   const config = loadContribDexConfig(values.config);
   const nextState = mergePokedexState({
@@ -256,7 +258,8 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
   });
 
   if (values['pr-out']) {
-    const md = renderPrDeltaMarkdown(previousState, nextState, values['pages-url']);
+    const md = renderPrDeltaMarkdown(loadedPreviousState, nextState, values['pages-url']);
+    mkdirSync(dirname(values['pr-out']), { recursive: true });
     writeFileSync(values['pr-out'], md, 'utf8');
   }
 
