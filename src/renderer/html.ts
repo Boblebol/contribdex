@@ -15,10 +15,33 @@ export function escapeJsonForHtml(value: unknown): string {
     .replace(/\u2029/g, '\\u2029');
 }
 
+const CSS_MODULES = [
+  'tokens.css',
+  'layout.css',
+  'controls.css',
+  'cards.css',
+  'holo.css',
+  'modal.css',
+  'motion.css',
+];
+
+const JS_MODULES = [
+  'state.js',
+  'toast.js',
+  'sheet.js',
+  'holo.js',
+  'render.js',
+];
+
 export function renderHtmlBundle(state: PokedexState): string {
   const html = readFileSync(join(TEMPLATE_DIR, 'index.html'), 'utf8');
-  const css = readFileSync(join(TEMPLATE_DIR, 'cards.css'), 'utf8');
-  const js = readFileSync(join(TEMPLATE_DIR, 'app.js'), 'utf8');
+  const css = CSS_MODULES.map((file) =>
+    readFileSync(join(TEMPLATE_DIR, 'css', file), 'utf8')
+  ).join('\n');
+  const jsBody = JS_MODULES.map((file) =>
+    readFileSync(join(TEMPLATE_DIR, 'js', file), 'utf8')
+  ).join('\n');
+  const js = `(function () {\n  'use strict';\n${jsBody}\n})();`;
   const safeJson = escapeJsonForHtml(state);
 
   return html

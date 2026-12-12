@@ -1,0 +1,371 @@
+/* --- Apple Vibrancy Control Dock --- */
+.control-dock {
+  background: var(--surface-glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-radius: 20px;
+  border: 0.5px solid var(--hairline);
+  box-shadow: var(--shadow-sm);
+  padding: 8px;
+  margin-bottom: 16px;
+}
+
+.dock-primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* iOS / macOS Sliding Segmented Control */
+.segmented-control {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--surface-secondary);
+  border: 0.5px solid var(--hairline);
+  min-width: min(100%, 340px);
+  flex: 0 1 360px;
+}
+
+.segmented-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 11px;
+  background: var(--bg-elevated);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10), 0 0.5px 1px rgba(0, 0, 0, 0.08);
+  transform: translateX(0%);
+  transition: transform 0.34s var(--ease-apple-sheet);
+  pointer-events: none;
+  z-index: 0;
+}
+
+html[data-theme="dark"] .segmented-indicator {
+  background: #3a3a3c;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42), inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+}
+
+.seg-tab {
+  position: relative;
+  z-index: 1;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+}
+
+.seg-tab:hover {
+  color: var(--text);
+}
+
+.seg-tab:active {
+  transform: scale(0.97);
+}
+
+.seg-tab[aria-selected="true"] {
+  color: var(--text-strong);
+}
+
+.seg-tab[aria-selected="true"] svg {
+  color: var(--accent);
+}
+
+/* Right Dock Tools: Apple Search + iOS Switch */
+.dock-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 280px;
+  justify-content: flex-end;
+}
+
+.apple-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 200px;
+  max-width: 300px;
+}
+
+.search-glyph {
+  position: absolute;
+  left: 11px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.apple-search input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 42px 8px 34px;
+  border-radius: 12px;
+  border: 0.5px solid var(--hairline);
+  background: var(--surface-secondary);
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+  transition: background-color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), box-shadow 0.18s var(--ease-out-quint);
+}
+
+.apple-search input::placeholder {
+  color: var(--muted);
+}
+
+.apple-search input:focus {
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3.5px var(--focus-ring);
+  outline: none;
+}
+
+.search-kbd {
+  position: absolute;
+  right: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 0.5px solid var(--hairline-strong);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  pointer-events: none;
+  transition: opacity 0.15s var(--ease-out-quint);
+}
+
+.apple-search:focus-within .search-kbd {
+  opacity: 0;
+}
+
+@media (max-width: 640px) {
+  .search-kbd {
+    display: none;
+  }
+  .apple-search {
+    max-width: none;
+  }
+  .segmented-control {
+    flex: 1 1 100%;
+  }
+}
+
+/* Native iOS Toggle Switch */
+.apple-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+}
+
+.apple-switch-btn:hover {
+  background: var(--surface-secondary);
+}
+
+.apple-switch-btn:active {
+  transform: scale(0.97);
+}
+
+.switch-label {
+  color: var(--muted);
+  transition: color 0.18s var(--ease-out-quint);
+}
+
+.apple-switch-btn[aria-pressed="true"] .switch-label {
+  color: var(--text-strong);
+}
+
+.switch-track {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 980px;
+  background: var(--switch-track);
+  transition: background-color 0.24s var(--ease-apple-sheet);
+}
+
+.apple-switch-btn[aria-pressed="true"] .switch-track {
+  background: var(--switch-track-on);
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: transform 0.28s var(--ease-spring);
+}
+
+.apple-switch-btn[aria-pressed="true"] .switch-thumb {
+  transform: translateX(18px);
+}
+
+/* Animated Rarity Filter Drawer (0fr -> 1fr height transition) */
+.rarity-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.3s var(--ease-apple-sheet), opacity 0.22s var(--ease-out-quint);
+}
+
+.rarity-drawer[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.rarity-drawer-inner {
+  overflow: hidden;
+}
+
+.rarity-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 4px 4px;
+  margin-top: 8px;
+  border-top: 0.5px solid var(--hairline);
+}
+
+.rarity-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 13px;
+  border-radius: 980px;
+  border: 0.5px solid var(--hairline-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+}
+
+.rarity-chip::after {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
+
+.rarity-chip:hover {
+  background: var(--surface-secondary);
+}
+
+.rarity-chip:active {
+  transform: scale(0.96);
+}
+
+.rarity-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 2px 10px var(--focus-ring);
+}
+
+.chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.chip-gold   { background: linear-gradient(135deg, #fde047, #ca8a04); }
+.chip-vmax   { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
+.chip-v      { background: linear-gradient(135deg, #a855f7, #38bdf8); }
+.chip-holo   { background: linear-gradient(135deg, #38bdf8, #34d399); }
+.chip-common { background: #34c759; }
+
+.rarity-chip[aria-pressed="true"] .chip-dot {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+}
+
+/* --- Sub-bar (Hint + Sort Pill) --- */
+.grid-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 2px 16px;
+}
+
+.tap-hint {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.sort-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 980px;
+  border: 0.5px solid var(--hairline);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+}
+
+.sort-pill:hover {
+  border-color: var(--hairline-strong);
+  background: var(--surface-secondary);
+}
+
+.sort-pill:active {
+  transform: scale(0.96);
+}
+
+.sort-prefix {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.sort-badge {
+  color: var(--accent-link);
+  font-weight: 600;
+}
+

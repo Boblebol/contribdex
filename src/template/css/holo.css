@@ -1,0 +1,185 @@
+/* --- Multi-Layer Interactive CSS Holo Shaders --- */
+.card-shine,
+.card-sparkle,
+.card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 4;
+}
+
+.card-shine {
+  opacity: calc(var(--o) * 0.88);
+  transition: opacity 0.25s var(--ease-out-quint);
+}
+
+.card-sparkle {
+  opacity: 0;
+  z-index: 5;
+  transition: opacity 0.28s var(--ease-out-quint);
+  background-image:
+    radial-gradient(circle at 18% 24%, rgba(255, 255, 255, 0.9) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 74% 18%, rgba(254, 240, 138, 0.9) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 42% 62%, rgba(125, 211, 252, 0.95) 0 1.3px, transparent 2.2px),
+    radial-gradient(circle at 84% 58%, rgba(244, 114, 182, 0.9) 0 1.5px, transparent 2.4px),
+    radial-gradient(circle at 26% 82%, rgba(167, 243, 208, 0.9) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 64% 86%, rgba(255, 255, 255, 0.95) 0 1.1px, transparent 1.9px),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0px 2px, transparent 2px 6px);
+  background-size: 130% 130%, 140% 140%, 125% 125%, 135% 135%, 150% 150%, 120% 120%, 16px 16px;
+  background-position:
+    calc(100% - var(--posx)) calc(100% - var(--posy)),
+    var(--posx) calc(100% - var(--posy)),
+    calc(100% - var(--posx)) var(--posy),
+    var(--posx) var(--posy),
+    calc(50% + (var(--posx) - 50%) * -0.8) calc(50% + (var(--posy) - 50%) * -0.8),
+    calc(50% + (var(--posx) - 50%) * 0.9) calc(50% + (var(--posy) - 50%) * 0.9),
+    var(--posx) var(--posy);
+  mix-blend-mode: color-dodge;
+}
+
+.card-glare {
+  z-index: 6;
+  opacity: calc(var(--o) * 0.92);
+  background: radial-gradient(
+    farthest-corner circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.28) 22%,
+    rgba(255, 255, 255, 0.0) 62%
+  );
+  mix-blend-mode: overlay;
+  transition: opacity 0.22s var(--ease-out-quint);
+}
+
+.pkmn-card[data-rarity="common"] .card-shine {
+  background: linear-gradient(
+    var(--angle),
+    transparent 24%,
+    rgba(255, 255, 255, 0.36) 48%,
+    rgba(186, 230, 253, 0.22) 54%,
+    transparent 74%
+  );
+  background-size: 240% 240%;
+  background-position: var(--posx) var(--posy);
+  mix-blend-mode: soft-light;
+}
+
+.pkmn-card[data-rarity="holo"] .card-shine {
+  opacity: max(0.24, calc(var(--o) * 0.95));
+  background:
+    repeating-linear-gradient(
+      var(--angle),
+      rgba(255, 59, 154, 0.0) 0%,
+      rgba(255, 59, 154, 0.42) 8%,
+      rgba(255, 230, 0, 0.44) 16%,
+      rgba(0, 245, 160, 0.42) 24%,
+      rgba(0, 217, 245, 0.46) 32%,
+      rgba(168, 85, 247, 0.42) 40%,
+      rgba(255, 59, 154, 0.0) 48%
+    ),
+    radial-gradient(
+      farthest-corner circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0.12) 45%,
+      transparent 75%
+    );
+  background-size: 260% 260%, 100% 100%;
+  background-position: var(--posx) var(--posy), center;
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc(0.85 + var(--hyp) * 0.35)) contrast(1.25) saturate(1.35);
+}
+
+.pkmn-card[data-rarity="holo"].is-active .card-sparkle,
+.pkmn-card[data-rarity="holo"].is-foreground .card-sparkle {
+  opacity: calc(var(--o) * 0.65);
+}
+
+.pkmn-card[data-rarity="v"] .card-shine {
+  opacity: max(0.32, calc(var(--o) * 1));
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 0, 128, 0.45) 0%,
+      rgba(0, 229, 255, 0.48) 12%,
+      rgba(255, 230, 0, 0.44) 24%,
+      rgba(74, 222, 128, 0.45) 36%,
+      rgba(168, 85, 247, 0.48) 48%
+    ),
+    repeating-linear-gradient(-55deg, transparent 0%, rgba(255, 255, 255, 0.28) 12%, transparent 24%),
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.68), transparent 58%);
+  background-size: 280% 280%, 220% 220%, 100% 100%;
+  background-position: var(--posx) var(--posy), calc(100% - var(--posx)) calc(100% - var(--posy)), center;
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc(0.82 + var(--hyp) * 0.42)) contrast(1.35) saturate(1.5);
+}
+
+.pkmn-card[data-rarity="v"].is-active .card-sparkle,
+.pkmn-card[data-rarity="v"].is-foreground .card-sparkle {
+  opacity: calc(var(--o) * 0.85);
+}
+
+.pkmn-card[data-rarity="vmax"] .card-shine {
+  opacity: max(0.38, calc(var(--o) * 1));
+  background:
+    conic-gradient(
+      from var(--angle) at var(--mx) var(--my),
+      rgba(255, 59, 200, 0.65),
+      rgba(56, 189, 248, 0.65),
+      rgba(250, 204, 21, 0.65),
+      rgba(74, 222, 128, 0.65),
+      rgba(168, 85, 247, 0.65),
+      rgba(255, 59, 200, 0.65)
+    ),
+    repeating-linear-gradient(130deg, rgba(255, 255, 255, 0.0) 0%, rgba(255, 255, 255, 0.35) 10%, rgba(255, 255, 255, 0.0) 20%);
+  background-size: 140% 140%, 260% 260%;
+  background-position: center, var(--posx) var(--posy);
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc(0.84 + var(--hyp) * 0.45)) contrast(1.4) saturate(1.65);
+}
+
+.pkmn-card[data-rarity="vmax"].is-active .card-sparkle,
+.pkmn-card[data-rarity="vmax"].is-foreground .card-sparkle {
+  opacity: calc(var(--o) * 0.95);
+}
+
+.pkmn-card[data-rarity="gold"] .card-shine {
+  opacity: max(0.4, calc(var(--o) * 1));
+  background:
+    linear-gradient(
+      var(--angle),
+      rgba(254, 240, 138, 0.06) 14%,
+      rgba(255, 251, 214, 0.78) 46%,
+      rgba(250, 204, 21, 0.58) 54%,
+      rgba(254, 240, 138, 0.06) 84%
+    ),
+    radial-gradient(circle at var(--mx) var(--my), rgba(254, 249, 195, 0.85), transparent 56%);
+  background-size: 260% 260%, 100% 100%;
+  background-position: var(--posx) var(--posy), center;
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc(0.88 + var(--hyp) * 0.42)) contrast(1.35) saturate(1.45);
+}
+
+.pkmn-card[data-rarity="gold"].is-active .card-sparkle,
+.pkmn-card[data-rarity="gold"].is-foreground .card-sparkle {
+  opacity: calc(var(--o) * 0.95);
+}
+
+.pkmn-card.is-foreground {
+  --o: 0.45;
+  touch-action: none;
+}
+
+.pkmn-card.is-foreground.is-active {
+  --o: 1;
+}
+
+.pkmn-card.is-foreground .card-glare {
+  background: radial-gradient(
+    farthest-corner circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.30) 20%,
+    rgba(56, 189, 248, 0.14) 44%,
+    transparent 72%
+  );
+}
+

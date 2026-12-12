@@ -1,0 +1,682 @@
+/* --- Binder Grid --- */
+.binder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+
+@media (min-width: 720px) {
+  .binder-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 18px;
+  }
+}
+
+@media (min-width: 980px) {
+  .binder-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 26px 20px;
+  }
+}
+
+@media (max-width: 390px) {
+  .binder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 56px 20px;
+  color: var(--muted);
+  background: var(--bg-elevated);
+  border-radius: 20px;
+  border: 0.5px solid var(--hairline);
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+
+/* --- Card Slot + Subtle Stagger Entrance + Apple Profile Pill --- */
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.card-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  --slot-accent: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-slot {
+    animation: card-enter 0.36s var(--ease-out-quint) backwards;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+}
+
+.card-slot[data-type="grass"]     { --slot-accent: #16a34a; }
+.card-slot[data-type="fire"]      { --slot-accent: #ea580c; }
+.card-slot[data-type="water"]     { --slot-accent: #0284c7; }
+.card-slot[data-type="lightning"] { --slot-accent: #ca8a04; }
+.card-slot[data-type="psychic"]   { --slot-accent: #9333ea; }
+.card-slot[data-type="fighting"]  { --slot-accent: #c2410c; }
+.card-slot[data-type="darkness"]  { --slot-accent: #475569; }
+.card-slot[data-type="dragon"]    { --slot-accent: #a16207; }
+.card-slot[data-type="metal"]     { --slot-accent: #64748b; }
+.card-slot[data-type="colorless"] { --slot-accent: var(--accent); }
+
+.card-frame-wrap {
+  perspective: 960px;
+  position: relative;
+  width: 100%;
+}
+
+.card-profile-link {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 980px;
+  background: var(--bg-elevated);
+  border: 0.5px solid var(--hairline);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.18s var(--ease-out-quint), color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+}
+
+a.card-profile-link:hover {
+  color: #ffffff;
+  background: var(--slot-accent);
+  border-color: transparent;
+  transform: translateY(-1px);
+}
+
+a.card-profile-link:active {
+  transform: scale(0.97);
+}
+
+.card-profile-link.is-static {
+  cursor: default;
+  opacity: 0.74;
+}
+
+.card-count-tab {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  min-width: 40%;
+  height: 22px;
+  padding: 0 13px 0 9px;
+  background: var(--count-tab-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(0 0, 82% 0, 100% 100%, 0 100%);
+  border-bottom-left-radius: 12px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* --- Authentic Colorful Pokémon TCG Card Shell --- */
+.pkmn-card {
+  --mx: 50%;
+  --my: 50%;
+  --posx: 50%;
+  --posy: 50%;
+  --hyp: 0;
+  --angle: 130deg;
+  --o: 0;
+  --rx: 0deg;
+  --ry: 0deg;
+  --press-scale: 1;
+  --body-a: #f4f6f9;
+  --body-b: #dfe5ee;
+  --body-c: #cfd7e3;
+  --ink: #181d26;
+  --ink-muted: rgba(24, 29, 38, 0.68);
+  --orb-a: #e2e8f0;
+  --orb-b: #94a3b8;
+  --orb-ink: #1e293b;
+  --art-a: #64748b;
+  --art-b: #1e293b;
+  --glow: rgba(0, 113, 227, 0.38);
+  --frame-bg: linear-gradient(135deg, #eef2f9 0%, #c8d3e3 45%, #f5f8fc 75%, #b8c5d6 100%);
+
+  position: relative;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 12px;
+  padding: 4.5%;
+  background: var(--frame-bg);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--press-scale));
+  transition: transform 0.36s var(--ease-out-quint), box-shadow 0.24s var(--ease-out-quint);
+  cursor: pointer;
+  user-select: none;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.pkmn-card:hover {
+  will-change: transform;
+  box-shadow: var(--shadow-card-hover), 0 0 20px color-mix(in srgb, var(--glow) 38%, transparent);
+}
+
+.pkmn-card:active:not(.is-foreground) {
+  --press-scale: 0.975;
+}
+
+.pkmn-card.is-interacting {
+  will-change: transform;
+  transition: transform 0.04s linear, box-shadow 0.14s ease;
+}
+
+.pkmn-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Concentric Inner Printed Card Surface */
+.card-inner {
+  position: relative;
+  flex: 1;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.42), transparent 50%),
+    radial-gradient(circle at 82% 76%, rgba(255, 255, 255, 0.22), transparent 48%),
+    linear-gradient(160deg, var(--body-a) 0%, var(--body-b) 50%, var(--body-c) 100%);
+  color: var(--ink);
+  padding: 5.5% 6.5% 11%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+/* --- Vibrant Element Palettes (Classic Pokémon TCG) --- */
+.pkmn-card[data-type="grass"] {
+  --body-a: #c3f56e;
+  --body-b: #82d93b;
+  --body-c: #52b824;
+  --ink: #122607;
+  --ink-muted: rgba(18, 38, 7, 0.72);
+  --orb-a: #7ce043;
+  --orb-b: #248a18;
+  --orb-ink: #ffffff;
+  --art-a: #4ade80;
+  --art-b: #14532d;
+  --glow: rgba(74, 222, 128, 0.65);
+}
+
+.pkmn-card[data-type="fire"] {
+  --body-a: #ffad66;
+  --body-b: #ff6333;
+  --body-c: #dc2f1c;
+  --ink: #240803;
+  --ink-muted: rgba(36, 8, 3, 0.72);
+  --orb-a: #ff8538;
+  --orb-b: #c82214;
+  --orb-ink: #ffffff;
+  --art-a: #fb923c;
+  --art-b: #7f1d1d;
+  --glow: rgba(251, 113, 60, 0.70);
+}
+
+.pkmn-card[data-type="water"] {
+  --body-a: #8ee5ff;
+  --body-b: #3cb8f5;
+  --body-c: #197fd4;
+  --ink: #061d33;
+  --ink-muted: rgba(6, 29, 51, 0.72);
+  --orb-a: #45caff;
+  --orb-b: #0863b8;
+  --orb-ink: #ffffff;
+  --art-a: #38bdf8;
+  --art-b: #0c4a6e;
+  --glow: rgba(56, 189, 248, 0.70);
+}
+
+.pkmn-card[data-type="lightning"] {
+  --body-a: #fff66e;
+  --body-b: #ffe024;
+  --body-c: #f5b400;
+  --ink: #291e02;
+  --ink-muted: rgba(41, 30, 2, 0.72);
+  --orb-a: #ffea3b;
+  --orb-b: #d98d00;
+  --orb-ink: #1f1700;
+  --art-a: #fde047;
+  --art-b: #854d0e;
+  --glow: rgba(250, 204, 21, 0.75);
+}
+
+.pkmn-card[data-type="psychic"] {
+  --body-a: #eb9ff7;
+  --body-b: #c468de;
+  --body-c: #9338b8;
+  --ink: #240a2e;
+  --ink-muted: rgba(36, 10, 46, 0.72);
+  --orb-a: #d278f0;
+  --orb-b: #7422a0;
+  --orb-ink: #ffffff;
+  --art-a: #c084fc;
+  --art-b: #4c1d95;
+  --glow: rgba(192, 132, 252, 0.72);
+}
+
+.pkmn-card[data-type="fighting"] {
+  --body-a: #f5b962;
+  --body-b: #e0822b;
+  --body-c: #bc5214;
+  --ink: #261003;
+  --ink-muted: rgba(38, 16, 3, 0.72);
+  --orb-a: #f08935;
+  --orb-b: #a13c0e;
+  --orb-ink: #ffffff;
+  --art-a: #f59e0b;
+  --art-b: #7c2d12;
+  --glow: rgba(245, 158, 11, 0.65);
+}
+
+.pkmn-card[data-type="darkness"] {
+  --body-a: #607894;
+  --body-b: #384e69;
+  --body-c: #1f2e42;
+  --ink: #f8fafc;
+  --ink-muted: rgba(248, 250, 252, 0.78);
+  --orb-a: #475569;
+  --orb-b: #0f172a;
+  --orb-ink: #f8fafc;
+  --art-a: #475569;
+  --art-b: #090e1a;
+  --glow: rgba(99, 102, 241, 0.58);
+}
+
+.pkmn-card[data-type="dragon"] {
+  --body-a: #f0ca6b;
+  --body-b: #c99d36;
+  --body-c: #99721a;
+  --ink: #241904;
+  --ink-muted: rgba(36, 25, 4, 0.72);
+  --orb-a: #facc15;
+  --orb-b: #854d0e;
+  --orb-ink: #fef9c3;
+  --art-a: #eab308;
+  --art-b: #422006;
+  --glow: rgba(234, 179, 8, 0.70);
+}
+
+.pkmn-card[data-type="metal"] {
+  --body-a: #e2e9f0;
+  --body-b: #b4c2d1;
+  --body-c: #8496a8;
+  --ink: #121b24;
+  --ink-muted: rgba(18, 27, 36, 0.7);
+  --orb-a: #cbd5e1;
+  --orb-b: #64748b;
+  --orb-ink: #0f172a;
+  --art-a: #94a3b8;
+  --art-b: #1e293b;
+  --glow: rgba(148, 163, 184, 0.65);
+}
+
+.pkmn-card[data-type="colorless"] {
+  --body-a: #ffffff;
+  --body-b: #e6ecf5;
+  --body-c: #cbd5e3;
+  --ink: #1b2230;
+  --ink-muted: rgba(27, 34, 48, 0.68);
+  --orb-a: #ffffff;
+  --orb-b: #cbd5e1;
+  --orb-ink: #334155;
+  --art-a: #94a3b8;
+  --art-b: #334155;
+  --glow: rgba(148, 163, 184, 0.60);
+}
+
+/* --- Rarity Frames --- */
+.pkmn-card[data-rarity="holo"] {
+  --frame-bg: linear-gradient(135deg, #7dd3fc 0%, #f0abfc 26%, #fde047 52%, #6ee7b7 76%, #60a5fa 100%);
+}
+
+.pkmn-card[data-rarity="v"] {
+  --frame-bg: conic-gradient(from 45deg, #38bdf8, #a855f7, #f472b6, #fde047, #4ade80, #38bdf8);
+}
+
+.pkmn-card[data-rarity="v"] .card-inner {
+  background: radial-gradient(circle at 50% 34%, var(--art-a) 0%, var(--art-b) 62%, #0c1220 100%);
+  color: #ffffff;
+  --ink: #ffffff;
+  --ink-muted: rgba(255, 255, 255, 0.8);
+}
+
+.pkmn-card[data-rarity="vmax"] {
+  --frame-bg: conic-gradient(from 120deg, #ff3bc8, #38bdf8, #fde047, #4ade80, #f43f5e, #ff3bc8);
+}
+
+.pkmn-card[data-rarity="vmax"] .card-inner {
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255, 59, 200, 0.58), transparent 54%),
+    radial-gradient(circle at 78% 74%, rgba(56, 189, 248, 0.54), transparent 54%),
+    linear-gradient(155deg, var(--art-a) 0%, #1a1033 70%, #090d18 100%);
+  color: #ffffff;
+  --ink: #ffffff;
+  --ink-muted: rgba(255, 255, 255, 0.82);
+}
+
+.pkmn-card[data-rarity="gold"] {
+  --frame-bg: linear-gradient(135deg, #fef9c3 0%, #facc15 24%, #ca8a04 50%, #fef08a 76%, #a16207 100%);
+  --glow: rgba(250, 204, 21, 0.85);
+}
+
+.pkmn-card[data-rarity="gold"] .card-inner {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(254, 249, 195, 0.48), transparent 50%),
+    linear-gradient(150deg, #c28d12 0%, #855808 42%, #422803 100%);
+  color: #fef9c3;
+  --ink: #fef9c3;
+  --ink-muted: rgba(254, 249, 195, 0.82);
+}
+
+
+/* --- Card Content Typography & Layout --- */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  z-index: 2;
+  margin-bottom: 3%;
+  min-width: 0;
+}
+
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.stage-pill {
+  flex-shrink: 0;
+  font-size: clamp(5px, 4cqi, 8px);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #d8dfe8 100%);
+  color: #1e293b;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  text-transform: uppercase;
+}
+
+.pkmn-card[data-rarity="v"] .stage-pill,
+.pkmn-card[data-rarity="vmax"] .stage-pill {
+  background: linear-gradient(135deg, #fef08a, #f472b6, #38bdf8);
+  color: #0f172a;
+}
+
+.pkmn-card[data-rarity="gold"] .stage-pill {
+  background: linear-gradient(135deg, #fef9c3, #eab308);
+  color: #422006;
+}
+
+.card-name {
+  font-weight: 800;
+  font-size: clamp(8.5px, 7.2cqi, 15px);
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+
+.card-hp-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.card-hp-label {
+  font-size: clamp(4.5px, 3.8cqi, 7.5px);
+  font-weight: 800;
+  opacity: 0.82;
+}
+
+.card-hp {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(8px, 6.8cqi, 14px);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.energy-orb {
+  width: clamp(10px, 8.8cqi, 18px);
+  height: clamp(10px, 8.8cqi, 18px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--orb-a) 36%, var(--orb-b) 100%);
+  color: var(--orb-ink);
+  font-size: clamp(6px, 5.4cqi, 11px);
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+  flex-shrink: 0;
+}
+
+.card-art-frame {
+  position: relative;
+  border-radius: 5px;
+  padding: 2.5px;
+  background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 50%, #e2e8f0 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+}
+
+.pkmn-card[data-rarity="gold"] .card-art-frame {
+  background: linear-gradient(135deg, #fef9c3 0%, #ca8a04 50%, #fde047 100%);
+}
+
+.card-art {
+  aspect-ratio: 16 / 10;
+  border-radius: 3.5px;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.1) 0deg 15deg, transparent 15deg 30deg),
+    radial-gradient(circle at 50% 45%, var(--art-a) 0%, var(--art-b) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.card-art::after {
+  content: "";
+  position: absolute;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.card-art img {
+  width: 54%;
+  max-width: 96px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.45);
+  position: relative;
+  z-index: 1;
+}
+
+.avatar-fallback {
+  width: 52%;
+  max-width: 92px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: clamp(14px, 14cqi, 28px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(226, 232, 240, 0.85));
+  color: #0f172a;
+  border: 2.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.4);
+  position: relative;
+  z-index: 1;
+}
+
+.card-caption-bar {
+  margin-top: 2.5%;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.58));
+  color: #1e293b;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(5.5px, 4.4cqi, 8.5px);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 2;
+}
+
+.pkmn-card[data-rarity="v"] .card-caption-bar,
+.pkmn-card[data-rarity="vmax"] .card-caption-bar,
+.pkmn-card[data-rarity="gold"] .card-caption-bar {
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.card-attacks {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5%;
+  margin-top: 4%;
+  z-index: 2;
+}
+
+.attack-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 5px;
+  padding-bottom: 3%;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.attack-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.pkmn-card[data-rarity="v"] .attack-row,
+.pkmn-card[data-rarity="vmax"] .attack-row,
+.pkmn-card[data-rarity="gold"] .attack-row {
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+
+.attack-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.cost-orb {
+  width: clamp(8px, 6.2cqi, 13px);
+  height: clamp(8px, 6.2cqi, 13px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--orb-a) 38%, var(--orb-b) 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.attack-info {
+  min-width: 0;
+}
+
+.attack-title {
+  font-weight: 800;
+  font-size: clamp(7.5px, 6.6cqi, 13px);
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attack-meta {
+  color: var(--ink-muted);
+  font-size: clamp(5.5px, 4.6cqi, 9px);
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attack-dmg {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  font-size: clamp(9px, 8cqi, 16px);
+  line-height: 1;
+}
+
+.card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(5.5px, 4.6cqi, 9px);
+  font-weight: 800;
+  color: var(--ink-muted);
+  padding-top: 3%;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  margin-top: auto;
+  z-index: 2;
+}
+
+.pkmn-card[data-rarity="v"] .card-foot,
+.pkmn-card[data-rarity="vmax"] .card-foot,
+.pkmn-card[data-rarity="gold"] .card-foot {
+  border-top-color: rgba(255, 255, 255, 0.18);
+}
+
+.rarity-pips {
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+

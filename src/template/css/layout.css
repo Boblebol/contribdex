@@ -1,0 +1,264 @@
+/* --- Apple Translucent Navigation Bar --- */
+.apple-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--surface-glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--hairline);
+}
+
+.apple-nav-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  height: 52px;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.repo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 240px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 980px;
+  background: var(--surface-secondary);
+  border: 0.5px solid var(--hairline);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color 0.18s var(--ease-out-quint), color 0.18s var(--ease-out-quint), transform 0.15s var(--ease-out-quint);
+}
+
+.repo-pill:hover {
+  background: var(--surface-tertiary);
+  color: var(--accent-link);
+}
+
+.repo-pill:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 640px) {
+  .repo-pill {
+    display: none;
+  }
+}
+
+.repo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34c759;
+  box-shadow: 0 0 0 2px rgba(52, 199, 89, 0.22);
+  flex-shrink: 0;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.brand-emblem {
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 2px 6px rgba(99, 102, 241, 0.28));
+}
+
+.nav-brand-title {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+.nav-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 44x44 Touch Target Icon Button (Apple HIG Rule 1.1) */
+.icon-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0.5px solid var(--hairline);
+  background: var(--surface-secondary);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease-out-quint), color 0.18s var(--ease-out-quint), transform 0.15s var(--ease-out-quint);
+}
+
+.icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.icon-btn:hover {
+  background: var(--surface-tertiary);
+  color: var(--text-strong);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+.icon-btn-sm {
+  width: 32px;
+  height: 32px;
+}
+
+html[data-theme="light"] .icon-sun { display: none; }
+html[data-theme="dark"] .icon-moon { display: none; }
+
+/* --- Main Shell --- */
+.app-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px calc(72px + env(safe-area-inset-bottom, 0px));
+  transform-origin: center top;
+  transition: transform 0.36s var(--ease-apple-sheet), opacity 0.32s var(--ease-apple-sheet), filter 0.32s var(--ease-apple-sheet);
+}
+
+/* Vaul / iOS Background Scale Depth when a Sheet is Open */
+html:has(dialog[open]:not([data-closing])) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(dialog[open]:not([data-closing])) .app-shell {
+    transform: scale(0.99);
+    opacity: 0.88;
+  }
+
+  @media (max-width: 600px) {
+    html:has(dialog[open]:not([data-closing])) .app-shell {
+      transform: scale(0.965) translateY(4px);
+      opacity: 0.82;
+    }
+  }
+}
+
+/* --- Apple Large Title Hero --- */
+.hero-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 0 2px;
+}
+
+.hero-copy {
+  min-width: 0;
+}
+
+.large-title {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+
+.hero-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: -0.014em;
+}
+
+.hero-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metric-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 980px;
+  background: var(--bg-elevated);
+  border: 0.5px solid var(--hairline);
+  box-shadow: var(--shadow-xs);
+}
+
+.metric-num {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-strong);
+  letter-spacing: -0.02em;
+}
+
+.metric-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+
+/* --- Footer --- */
+.contribdex-footer {
+  margin-top: 44px;
+  text-align: center;
+}
+
+.contribdex-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  border-radius: 980px;
+  background: var(--bg-elevated);
+  border: 0.5px solid var(--hairline);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: var(--shadow-xs);
+  transition: color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
+}
+
+.contribdex-footer a:hover {
+  color: var(--accent-link);
+  border-color: var(--hairline-strong);
+}
+
+.contribdex-footer a:active {
+  transform: scale(0.97);
+}
+

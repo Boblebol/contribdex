@@ -1,0 +1,61 @@
+/* --- Sonner-Inspired Floating Toast (Emil Kowalski) --- */
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 980px;
+  background: var(--text-strong);
+  color: var(--bg-elevated);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.22s var(--ease-apple-sheet), transform 0.28s var(--ease-apple-sheet);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+.toast-check {
+  color: #30d158;
+  flex-shrink: 0;
+}
+
+.toast-item.is-leaving {
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+}
+
+/* Reduced Motion (WCAG & Apple HIG Rule 5.4) */
+@media (prefers-reduced-motion: reduce) {
+  dialog#card-modal,
+  dialog#help-modal,
+  dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+
+  .pkmn-card,
+  .segmented-indicator,
+  .switch-thumb {
+    transition: none;
+  }
+}
+
