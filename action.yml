@@ -41,6 +41,10 @@ inputs:
     description: 'Optional output path for PR delta Markdown summary'
     required: false
     default: ''
+  recalculate:
+    description: 'Recalculate all contributor cards from scratch (ignore previous state)'
+    required: false
+    default: 'false'
 runs:
   using: 'composite'
   steps:
@@ -59,4 +63,5 @@ runs:
         if [ -n "${{ inputs.pages-url }}" ]; then ARGS="$ARGS --pages-url ${{ inputs.pages-url }}"; fi
         if [ "${{ inputs.update-readme }}" = "true" ]; then ARGS="$ARGS --update-readme --readme-mode ${{ inputs.readme-mode }}"; fi
         if [ -n "${{ inputs.pr-out }}" ]; then ARGS="$ARGS --pr-out ${{ inputs.pr-out }}"; fi
+        if [ "${{ inputs.recalculate }}" = "true" ]; then ARGS="$ARGS --recalculate"; fi
         GITHUB_TOKEN="${{ inputs.token }}" node ${{ github.action_path }}/dist-cli/cli.js $ARGS

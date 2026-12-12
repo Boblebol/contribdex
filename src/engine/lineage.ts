@@ -1,4 +1,5 @@
 import {
+  Card,
   ContribDexConfig,
   ContributorEntry,
   PokedexState,
@@ -6,12 +7,14 @@ import {
   RarityThresholds,
   RawContributor,
   RepoMeta,
+  StatsSnapshot,
 } from '../types.js';
 import { buildCard, resolveElementType } from './card-builder.js';
 import {
   computeScore,
   DEFAULT_THRESHOLDS,
   maxRarity,
+  RARITY_ORDER,
   rarityStage,
   resolveRarity,
 } from './score.js';
@@ -46,11 +49,26 @@ export interface MergeOptions {
   now?: string;
 }
 
+function scaleStatsForTier(stats: StatsSnapshot, tierScore: number, currentScore: number): StatsSnapshot {
+  if (currentScore <= 0 || tierScore >= currentScore) {
+    return { ...stats };
+  }
+  const ratio = Math.max(0.05, Math.min(1, tierScore / currentScore));
+  return {
+    commits: Math.max(stats.commits > 0 ? 1 : 0, Math.round(stats.commits * ratio)),
+    prsMerged: Math.round(stats.prsMerged * ratio),
+    issuesClosed: Math.round(stats.issuesClosed * ratio),
+    additions: Math.round(stats.additions * ratio),
+    deletions: Math.round(stats.deletions * ratio),
+  };
+}
+
 /**
  * Merges incoming contributor stats with previous PokedexState.
  * - Preserves immutable contributor IDs & existing cards (append-only).
  * - Never regresses highestRarity or deletes cards if score drops.
- * - Each new card for the same contributor is an explicit evolution in rarity.
+ * - Enforces a complete evolution chain: every rarity from Common up to
+ *   highestRarity always has a card (no skipped stages).
  */
 export function mergePokedexState(options: MergeOptions): PokedexState {
   const {
@@ -125,80 +143,70 @@ export function mergePokedexState(options: MergeOptions): PokedexState {
     const resolvedBio = configBio ?? sanitizeBio(raw.bio) ?? existing?.bio ?? null;
     const displayName = raw.name || raw.login;
 
-    if (!existing) {
-      const card = buildCard({
-        serial: nextSerial++,
-        rarity: unlockedRarity,
-        score,
-        primaryLanguage: repo.primaryLanguage,
-        stats,
-        unlockedAt: now,
-        releaseTag: repo.latestRelease,
-        seed: raw.login,
-        evolvesFrom: null,
-        config,
-      });
+    const targetRarity = existing
+      ? maxRarity(existing.highestRarity, unlockedRarity)
+      : unlockedRarity;
+    const targetStage = rarityStage(targetRarity);
 
-      contributors[raw.id] = {
-        id: raw.id,
-        login: raw.login,
-        name: displayName,
-        bio: resolvedBio,
-        avatarUrl,
-        profileUrl,
-        currentScore: score,
-        highestRarity: unlockedRarity,
-        cards: [card],
-      };
-      continue;
-    }
-
-    existing.login = raw.login;
-    existing.name = displayName;
-    existing.bio = resolvedBio;
-    existing.avatarUrl = avatarUrl ?? existing.avatarUrl;
-    existing.profileUrl = profileUrl ?? existing.profileUrl;
-    existing.currentScore = score;
-
-    // Apply explicit per-contributor config type override across existing lineage cards
-    if (config?.types?.[loginLc]) {
-      const configuredType = resolveElementType(repo.primaryLanguage, raw.login, config);
+    const cardByRarity = new Map<Rarity, Card>();
+    if (existing) {
       for (const c of existing.cards) {
-        c.type = configuredType;
+        if (!cardByRarity.has(c.rarity)) {
+          cardByRarity.set(c.rarity, c);
+        }
+      }
+      // Apply explicit per-contributor config type override across existing lineage cards
+      if (config?.types?.[loginLc]) {
+        const configuredType = resolveElementType(repo.primaryLanguage, raw.login, config);
+        for (const c of cardByRarity.values()) {
+          c.type = configuredType;
+        }
       }
     }
 
-    // Backfill evolvesFrom on existing multi-card lineages
-    for (let i = 1; i < existing.cards.length; i++) {
-      if (!existing.cards[i].evolvesFrom) {
-        const prev = existing.cards[i - 1];
-        existing.cards[i].evolvesFrom = `${displayName} (${RARITY_DISPLAY[prev.rarity]})`;
+    const orderedCards: Card[] = [];
+    for (let stage = 0; stage <= targetStage; stage++) {
+      const tier = RARITY_ORDER[stage];
+      const evolvesFrom =
+        stage === 0 ? null : `${displayName} (${RARITY_DISPLAY[RARITY_ORDER[stage - 1]]})`;
+      const existingCard = cardByRarity.get(tier);
+
+      if (existingCard) {
+        existingCard.stage = stage;
+        existingCard.evolvesFrom = evolvesFrom;
+        orderedCards.push(existingCard);
+        continue;
       }
-    }
 
-    const prevStage = rarityStage(existing.highestRarity);
-    const newStage = rarityStage(unlockedRarity);
-
-    if (newStage > prevStage) {
-      const prevCard = existing.cards[existing.cards.length - 1];
-      const evolvesFrom = prevCard
-        ? `${displayName} (${RARITY_DISPLAY[prevCard.rarity]})`
-        : null;
+      const isTopTier = stage === targetStage;
+      const tierScore = isTopTier ? score : Math.min(score, thresholds[tier]);
+      const tierStats = isTopTier ? stats : scaleStatsForTier(stats, tierScore, score);
       const card = buildCard({
         serial: nextSerial++,
-        rarity: unlockedRarity,
-        score,
+        rarity: tier,
+        score: tierScore,
         primaryLanguage: repo.primaryLanguage,
-        stats,
+        stats: tierStats,
         unlockedAt: now,
         releaseTag: repo.latestRelease,
         seed: raw.login,
         evolvesFrom,
         config,
       });
-      existing.cards.push(card);
-      existing.highestRarity = maxRarity(existing.highestRarity, unlockedRarity);
+      orderedCards.push(card);
     }
+
+    contributors[raw.id] = {
+      id: raw.id,
+      login: raw.login,
+      name: displayName,
+      bio: resolvedBio,
+      avatarUrl: avatarUrl ?? existing?.avatarUrl ?? null,
+      profileUrl: profileUrl ?? existing?.profileUrl ?? null,
+      currentScore: score,
+      highestRarity: targetRarity,
+      cards: orderedCards,
+    };
   }
 
   return {

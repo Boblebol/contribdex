@@ -203,6 +203,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
       'pr-out': { type: 'string' },
       'max-pages': { type: 'string', default: '5' },
       'include-bots': { type: 'boolean', default: false },
+      recalculate: { type: 'boolean', default: false },
     },
   });
 
@@ -230,7 +231,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
 
   const provider = resolveProvider(providerName);
   const [previousState, snapshot] = await Promise.all([
-    loadPreviousState(values.state),
+    values.recalculate ? Promise.resolve(null) : loadPreviousState(values.state),
     provider.fetchSnapshot({
       repo,
       token,

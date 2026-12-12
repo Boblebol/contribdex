@@ -118,11 +118,53 @@ describe('Core Engine — lineage & non-regression', () => {
 
     const entry = state2.contributors['github:123'];
     assert.equal(entry.login, 'new_login');
-    assert.equal(entry.cards.length, 2);
-    assert.equal(entry.cards[0].rarity, 'common');
-    assert.equal(entry.cards[1].rarity, 'v');
-    assert.equal(entry.cards[1].serial, 2);
+    assert.equal(entry.cards.length, 3);
+    assert.deepEqual(
+      entry.cards.map((c) => c.rarity),
+      ['common', 'holo', 'v'],
+    );
+    assert.equal(entry.cards[0].serial, 1);
+    assert.equal(entry.cards[1].evolvesFrom, 'Alex (Common)');
+    assert.equal(entry.cards[2].evolvesFrom, 'Alex (Holo)');
     assert.equal(entry.highestRarity, 'v');
+  });
+
+  it('generates every rarity card up to highestRarity without skipping stages', () => {
+    const state = mergePokedexState({
+      previousState: null,
+      repo: MOCK_REPO,
+      rawContributors: [
+        {
+          id: 'github:777',
+          login: 'veteran',
+          name: 'Veteran',
+          avatarUrl: null,
+          profileUrl: null,
+          commits: 250,
+          prsMerged: 50,
+          issuesClosed: 20,
+          additions: 30000,
+          deletions: 10000,
+        },
+      ],
+    });
+
+    const entry = state.contributors['github:777'];
+    assert.equal(entry.highestRarity, 'gold');
+    assert.deepEqual(
+      entry.cards.map((c) => c.rarity),
+      ['common', 'holo', 'v', 'vmax', 'gold'],
+    );
+    assert.deepEqual(
+      entry.cards.map((c) => c.evolvesFrom),
+      [
+        null,
+        'Veteran (Common)',
+        'Veteran (Holo)',
+        'Veteran (V)',
+        'Veteran (VMAX)',
+      ],
+    );
   });
 
   it('never regresses highestRarity or deletes cards when score drops', () => {
@@ -164,7 +206,7 @@ describe('Core Engine — lineage & non-regression', () => {
       ],
     });
 
-    assert.equal(state2.contributors['github:456'].cards.length, 1);
+    assert.equal(state2.contributors['github:456'].cards.length, 3);
     assert.equal(state2.contributors['github:456'].highestRarity, 'v');
   });
 
@@ -210,7 +252,10 @@ describe('Core Engine — lineage & non-regression', () => {
     assert.equal(Object.keys(state2.contributors).length, 1);
     assert.ok(state2.contributors['github:10797812']);
     assert.equal(state2.contributors['git:abc123'], undefined);
-    assert.equal(state2.contributors['github:10797812'].cards.length, 1);
+    assert.deepEqual(
+      state2.contributors['github:10797812'].cards.map((c) => c.rarity),
+      ['common', 'holo'],
+    );
   });
 
   it('applies config type/description overrides and sets evolvesFrom on rarity evolution', () => {
@@ -261,11 +306,13 @@ describe('Core Engine — lineage & non-regression', () => {
 
     const alice = s2.contributors['github:42'];
     assert.equal(alice.bio, 'Builds fast CLI tools.');
-    assert.equal(alice.cards.length, 2);
+    assert.equal(alice.cards.length, 3);
     assert.equal(alice.cards[0].type, 'fire');
     assert.equal(alice.cards[0].evolvesFrom, null);
     assert.equal(alice.cards[1].type, 'fire');
     assert.equal(alice.cards[1].evolvesFrom, 'Alice (Common)');
+    assert.equal(alice.cards[2].type, 'fire');
+    assert.equal(alice.cards[2].evolvesFrom, 'Alice (Holo)');
   });
 
   it('rejects non-https URLs', () => {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T16:42:16.647Z",
+  "generatedAt": "2026-12-12T16:49:49.645Z",
   "repo": {
     "provider": "github",
     "fullName": "Boblebol/contribdex",
@@ -16,76 +16,109 @@
       "id": "github:10797812",
       "login": "Boblebol",
       "name": "Boblebol",
+      "bio": "Builds open-source dev tools and collectible contributor cards.",
       "avatarUrl": "https://avatars.githubusercontent.com/u/10797812?v=4",
       "profileUrl": "https://github.com/Boblebol",
       "currentScore": 124,
       "highestRarity": "v",
       "cards": [
         {
-          "serial": 2,
-          "rarity": "holo",
-          "stage": 1,
-          "hp": 100,
+          "serial": 1,
+          "rarity": "common",
+          "stage": 0,
+          "evolvesFrom": null,
+          "hp": 50,
           "type": "psychic",
-          "scoreAtUnlock": 66,
+          "scoreAtUnlock": 1,
           "attacks": [
             {
               "name": "Psybeam",
               "cost": 1,
-              "damage": 40,
-              "metric": "Hypnotic ray."
+              "damage": 20,
+              "metric": ""
             },
             {
-              "name": "Future Sight",
+              "name": "Shadow Ball",
               "cost": 2,
-              "damage": 90,
-              "metric": "Draw 2 cards."
+              "damage": 60,
+              "metric": ""
             }
           ],
           "statsSnapshot": {
-            "commits": 3,
+            "commits": 1,
             "prsMerged": 0,
             "issuesClosed": 0,
-            "additions": 3848,
-            "deletions": 46
+            "additions": 1616,
+            "deletions": 273
           },
-          "unlockedAt": "2026-12-12T14:44:33.754Z",
+          "unlockedAt": "2026-12-12T16:49:49.645Z",
+          "releaseTag": null
+        },
+        {
+          "serial": 2,
+          "rarity": "holo",
+          "stage": 1,
+          "evolvesFrom": "Boblebol (Common)",
+          "hp": 90,
+          "type": "psychic",
+          "scoreAtUnlock": 30,
+          "attacks": [
+            {
+              "name": "Confusion",
+              "cost": 1,
+              "damage": 40,
+              "metric": ""
+            },
+            {
+              "name": "Shadow Ball",
+              "cost": 2,
+              "damage": 90,
+              "metric": ""
+            }
+          ],
+          "statsSnapshot": {
+            "commits": 6,
+            "prsMerged": 0,
+            "issuesClosed": 0,
+            "additions": 7817,
+            "deletions": 1323
+          },
+          "unlockedAt": "2026-12-12T16:49:49.645Z",
           "releaseTag": null
         },
         {
           "serial": 3,
           "rarity": "v",
           "stage": 2,
-          "hp": 140,
+          "evolvesFrom": "Boblebol (Holo)",
+          "hp": 150,
           "type": "psychic",
-          "scoreAtUnlock": 102,
+          "scoreAtUnlock": 124,
           "attacks": [
             {
               "name": "Psybeam",
               "cost": 2,
-              "damage": 70,
-              "metric": "Hypnotic ray."
+              "damage": 80,
+              "metric": ""
             },
             {
               "name": "Psychic",
               "cost": 2,
               "damage": 120,
-              "metric": "+20 per opponent Energy."
+              "metric": ""
             }
           ],
           "statsSnapshot": {
-            "commits": 14,
+            "commits": 24,
             "prsMerged": 0,
             "issuesClosed": 0,
-            "additions": 26743,
-            "deletions": 1168
+            "additions": 32310,
+            "deletions": 5468
           },
-          "unlockedAt": "2026-12-12T15:26:56.828Z",
-          "releaseTag": null,
-          "evolvesFrom": "Boblebol (Holo)"
+          "unlockedAt": "2026-12-12T16:49:49.645Z",
+          "releaseTag": null
         }
-      ],
-      "bio": "Builds open-source dev tools and collectible contributor cards."
+      ]
     }
   }
 }
