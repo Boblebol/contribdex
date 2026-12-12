@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ContribDexConfig, ElementType } from './types.js';
+import { AttackDefinition, ContribDexConfig, ElementType, Rarity, RarityThresholds } from './types.js';
+
+const VALID_RARITIES: ReadonlySet<Rarity> = new Set<Rarity>(['common', 'holo', 'v', 'vmax', 'gold']);
 
 export const VALID_ELEMENT_TYPES: ReadonlySet<ElementType> = new Set<ElementType>([
   'grass',
@@ -29,11 +31,16 @@ export function loadContribDexConfig(
   explicitPath?: string,
   cwd: string = process.cwd(),
 ): ContribDexConfig | null {
-  const candidates = explicitPath
-    ? [explicitPath]
-    : DEFAULT_CONFIG_CANDIDATES.map((rel) => join(cwd, rel));
+  if (explicitPath) {
+    if (!existsSync(explicitPath)) {
+      throw new Error(`ContribDex config file not found: ${explicitPath}`);
+    }
+    const raw = JSON.parse(readFileSync(explicitPath, 'utf8')) as ContribDexConfig;
+    return normalizeConfig(raw);
+  }
 
-  for (const candidate of candidates) {
+  for (const rel of DEFAULT_CONFIG_CANDIDATES) {
+    const candidate = join(cwd, rel);
     if (!existsSync(candidate)) continue;
     const raw = JSON.parse(readFileSync(candidate, 'utf8')) as ContribDexConfig;
     return normalizeConfig(raw);
@@ -81,11 +88,50 @@ export function normalizeConfig(raw: ContribDexConfig | null | undefined): Contr
   }
 
   if (raw.attacks && typeof raw.attacks === 'object') {
-    normalized.attacks = raw.attacks;
+    const attacks: Partial<Record<ElementType, { fast?: AttackDefinition[]; heavy?: AttackDefinition[] }>> = {};
+    const sanitizeList = (list: unknown): AttackDefinition[] | undefined => {
+      if (!Array.isArray(list)) return undefined;
+      const valid: AttackDefinition[] = [];
+      for (const item of list) {
+        if (item && typeof item === 'object' && typeof (item as AttackDefinition).name === 'string') {
+          const name = (item as AttackDefinition).name.trim();
+          if (!name) continue;
+          const effect = typeof (item as AttackDefinition).effect === 'string'
+            ? (item as AttackDefinition).effect!.trim()
+            : '';
+          valid.push({ name, effect });
+        }
+      }
+      return valid.length > 0 ? valid : undefined;
+    };
+
+    for (const [k, v] of Object.entries(raw.attacks)) {
+      if (!isValidElementType(k) || !v || typeof v !== 'object') continue;
+      const fast = sanitizeList((v as { fast?: unknown }).fast);
+      const heavy = sanitizeList((v as { heavy?: unknown }).heavy);
+      if (fast || heavy) {
+        attacks[k.toLowerCase() as ElementType] = {
+          ...(fast ? { fast } : {}),
+          ...(heavy ? { heavy } : {}),
+        };
+      }
+    }
+    if (Object.keys(attacks).length > 0) {
+      normalized.attacks = attacks;
+    }
   }
 
   if (raw.thresholds && typeof raw.thresholds === 'object') {
-    normalized.thresholds = raw.thresholds;
+    const thresholds: Partial<RarityThresholds> = {};
+    for (const [k, v] of Object.entries(raw.thresholds)) {
+      const key = k.trim().toLowerCase() as Rarity;
+      if (VALID_RARITIES.has(key) && typeof v === 'number' && Number.isFinite(v) && v > 0) {
+        thresholds[key] = Math.round(v);
+      }
+    }
+    if (Object.keys(thresholds).length > 0) {
+      normalized.thresholds = thresholds;
+    }
   }
 
   return normalized;
