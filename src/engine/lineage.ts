@@ -9,7 +9,7 @@ import {
   RepoMeta,
   StatsSnapshot,
 } from '../types.js';
-import { buildCard, resolveElementType } from './card-builder.js';
+import { buildAttacks, buildCard, resolveElementType } from './card-builder.js';
 import {
   computeScore,
   DEFAULT_THRESHOLDS,
@@ -159,7 +159,10 @@ export function mergePokedexState(options: MergeOptions): PokedexState {
       if (config?.types?.[loginLc]) {
         const configuredType = resolveElementType(repo.primaryLanguage, raw.login, config);
         for (const c of cardByRarity.values()) {
-          c.type = configuredType;
+          if (c.type !== configuredType) {
+            c.type = configuredType;
+            c.attacks = buildAttacks(c.statsSnapshot, configuredType, c.rarity, raw.login, config);
+          }
         }
       }
     }
