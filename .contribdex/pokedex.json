@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T14:46:31.314Z",
+  "generatedAt": "2026-12-12T14:47:59.298Z",
   "repo": {
     "provider": "github",
     "fullName": "Boblebol/contribdex",
@@ -12,55 +12,13 @@
   },
   "nextSerial": 3,
   "contributors": {
-    "git:c7210f762ebc": {
-      "id": "git:c7210f762ebc",
-      "login": "alexandre.enouf",
-      "name": "boblebol",
-      "avatarUrl": "https://www.gravatar.com/avatar/9dba6722cd2ef1312b16634faf91b86f?d=identicon&s=256",
-      "profileUrl": null,
-      "currentScore": 62,
-      "highestRarity": "holo",
-      "cards": [
-        {
-          "serial": 1,
-          "rarity": "holo",
-          "stage": 1,
-          "hp": 100,
-          "type": "lightning",
-          "scoreAtUnlock": 62,
-          "attacks": [
-            {
-              "name": "Commit Burst",
-              "cost": 1,
-              "damage": 10,
-              "metric": "2 commits"
-            },
-            {
-              "name": "Refactor Slash",
-              "cost": 2,
-              "damage": 39,
-              "metric": "-4 lignes"
-            }
-          ],
-          "statsSnapshot": {
-            "commits": 2,
-            "prsMerged": 0,
-            "issuesClosed": 0,
-            "additions": 3150,
-            "deletions": 4
-          },
-          "unlockedAt": "2026-12-12T14:43:27.036Z",
-          "releaseTag": null
-        }
-      ]
-    },
     "github:10797812": {
       "id": "github:10797812",
       "login": "Boblebol",
       "name": "Boblebol",
       "avatarUrl": "https://avatars.githubusercontent.com/u/10797812?v=4",
       "profileUrl": "https://github.com/Boblebol",
-      "currentScore": 80,
+      "currentScore": 82,
       "highestRarity": "holo",
       "cards": [
         {
