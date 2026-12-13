@@ -78,6 +78,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r .contribdex/* _site/
+          node dist-cli/cli.js demo _site/demo
           if [ -f .archify/architecture.html ]; then
             cp .archify/architecture.html _site/architecture.html
           fi
