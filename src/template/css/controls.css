@@ -35,14 +35,14 @@
 
 .apple-search input {
   width: 100%;
-  min-height: 38px;
+  min-height: 40px;
   padding: 7px 42px 7px 34px;
   border-radius: 12px;
   border: 0.5px solid var(--hairline);
   background: var(--surface-secondary);
   color: var(--text-strong);
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: 1rem;
   letter-spacing: -0.01em;
   transition: background-color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), box-shadow 0.18s var(--ease-out-quint);
 }
@@ -141,9 +141,13 @@
 }
 
 @media (pointer: coarse) {
+  .apple-search input,
   .rarity-chip,
   .apple-btn,
-  .lineage-btn {
+  .lineage-btn,
+  .hero-link-btn,
+  .card-profile-link,
+  .contribdex-footer a {
     min-height: 44px;
   }
 }

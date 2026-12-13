@@ -145,6 +145,10 @@ html[data-present="1"] .nav-brand-title {
   height: 32px;
 }
 
+.icon-btn-sm::after {
+  inset: -6px;
+}
+
 html[data-theme="light"] .icon-sun { display: none; }
 html[data-theme="dark"] .icon-moon { display: none; }
 
