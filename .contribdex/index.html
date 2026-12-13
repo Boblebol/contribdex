@@ -228,7 +228,7 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: "kern" 1, "liga" 1;
@@ -307,20 +307,24 @@ textarea {
 }
 
 
-/* --- Apple Translucent Navigation Bar (Scroll-Reactive Large Title) --- */
+/* --- Apple Translucent Navigation Bar (Fixed Flush Top + Scroll-Reactive Large Title) --- */
 .apple-nav {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 40;
   padding-top: env(safe-area-inset-top, 0px);
   background: transparent;
   border-bottom: 0.5px solid transparent;
   transition:
-    background-color 0.24s var(--ease-out-quint),
-    border-color 0.24s var(--ease-out-quint),
-    backdrop-filter 0.24s var(--ease-out-quint);
+    background-color 0.22s var(--ease-out-quint),
+    border-color 0.22s var(--ease-out-quint),
+    backdrop-filter 0.22s var(--ease-out-quint);
 }
 
+html[data-nav-glass="true"] .apple-nav,
 html[data-scrolled="true"] .apple-nav {
   background: var(--surface-glass);
   backdrop-filter: saturate(180%) blur(20px);
@@ -387,9 +391,10 @@ html[data-scrolled="true"] .apple-nav {
   justify-content: center;
   gap: 8px;
   opacity: 0;
+  visibility: hidden;
   transform: translateY(4px);
   pointer-events: none;
-  transition: opacity 0.22s var(--ease-out-quint), transform 0.24s var(--ease-out-quint);
+  transition: opacity 0.22s var(--ease-out-quint), transform 0.24s var(--ease-out-quint), visibility 0.22s var(--ease-out-quint);
 }
 
 .brand-emblem {
@@ -410,6 +415,7 @@ html[data-scrolled="true"] .apple-nav {
 html[data-scrolled="true"] .brand-lockup,
 html[data-present="1"] .brand-lockup {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0);
   pointer-events: auto;
 }
@@ -467,7 +473,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
 .app-shell {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  padding: calc(52px + env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   transform-origin: center top;
   transition: transform 0.36s var(--ease-apple-sheet), opacity 0.32s var(--ease-apple-sheet), filter 0.32s var(--ease-apple-sheet);
 }
@@ -610,7 +616,7 @@ html:has(dialog[open]:not([data-closing])) {
 
 @media (max-width: 640px) {
   .app-shell {
-    padding-top: 6px;
+    padding-top: calc(52px + env(safe-area-inset-top, 0px) + 4px);
   }
 
   .hero-bar {
@@ -2552,7 +2558,7 @@ dialog.is-snapping {
   .card-sparkle,
   .card-glare,
   .apple-nav,
-  .nav-brand-title,
+  .brand-lockup,
   .toast-item {
     transition: none;
   }
@@ -2760,7 +2766,7 @@ dialog.is-snapping {
 
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-13T15:24:29.108Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":"v1"},"site":{"theme":{"preset":"apple","mode":"auto"},"project":{"name":"ContribDex","tagline":"Turn Git contributors into collectible 3D holographic Pokémon cards.","description":"Zero-dependency, Git-agnostic collector binder generator. Builds a single-file interactive 3D HTML binder, dual-theme README SVG badges, and PR evolution deltas for GitHub, GitLab, Gitea, Bitbucket, or any local Git repository.","homepage":"https://boblebol.github.io/contribdex/","links":[{"label":"Repository","url":"https://github.com/Boblebol/contribdex"},{"label":"Usage Guide","url":"https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md"},{"label":"Architecture","url":"https://boblebol.github.io/contribdex/architecture.html"}],"highlights":["Zero runtime deps","Git-agnostic","3D Holo CSS","SVG README Badges"]}},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","bio":"Builds open-source dev tools and collectible contributor cards.","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":181,"highestRarity":"v","cards":[{"serial":1,"rarity":"common","stage":0,"evolvesFrom":null,"hp":50,"type":"psychic","scoreAtUnlock":1,"attacks":[{"name":"Psybeam","cost":1,"damage":20,"metric":""},{"name":"Shadow Ball","cost":2,"damage":60,"metric":""}],"statsSnapshot":{"commits":1,"prsMerged":0,"issuesClosed":0,"additions":1616,"deletions":273},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":2,"rarity":"holo","stage":1,"evolvesFrom":"Boblebol (Common)","hp":90,"type":"psychic","scoreAtUnlock":30,"attacks":[{"name":"Confusion","cost":1,"damage":40,"metric":""},{"name":"Shadow Ball","cost":2,"damage":90,"metric":""}],"statsSnapshot":{"commits":6,"prsMerged":0,"issuesClosed":0,"additions":7817,"deletions":1323},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"evolvesFrom":"Boblebol (Holo)","hp":150,"type":"psychic","scoreAtUnlock":124,"attacks":[{"name":"Psybeam","cost":2,"damage":80,"metric":""},{"name":"Psychic","cost":2,"damage":120,"metric":""}],"statsSnapshot":{"commits":24,"prsMerged":0,"issuesClosed":0,"additions":32310,"deletions":5468},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null}]}}}</script>
+  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-13T15:26:15.713Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":"v1"},"site":{"theme":{"preset":"apple","mode":"auto"},"project":{"name":"ContribDex","tagline":"Turn Git contributors into collectible 3D holographic Pokémon cards.","description":"Zero-dependency, Git-agnostic collector binder generator. Builds a single-file interactive 3D HTML binder, dual-theme README SVG badges, and PR evolution deltas for GitHub, GitLab, Gitea, Bitbucket, or any local Git repository.","homepage":"https://boblebol.github.io/contribdex/","links":[{"label":"Repository","url":"https://github.com/Boblebol/contribdex"},{"label":"Usage Guide","url":"https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md"},{"label":"Architecture","url":"https://boblebol.github.io/contribdex/architecture.html"}],"highlights":["Zero runtime deps","Git-agnostic","3D Holo CSS","SVG README Badges"]}},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","bio":"Builds open-source dev tools and collectible contributor cards.","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":183,"highestRarity":"v","cards":[{"serial":1,"rarity":"common","stage":0,"evolvesFrom":null,"hp":50,"type":"psychic","scoreAtUnlock":1,"attacks":[{"name":"Psybeam","cost":1,"damage":20,"metric":""},{"name":"Shadow Ball","cost":2,"damage":60,"metric":""}],"statsSnapshot":{"commits":1,"prsMerged":0,"issuesClosed":0,"additions":1616,"deletions":273},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":2,"rarity":"holo","stage":1,"evolvesFrom":"Boblebol (Common)","hp":90,"type":"psychic","scoreAtUnlock":30,"attacks":[{"name":"Confusion","cost":1,"damage":40,"metric":""},{"name":"Shadow Ball","cost":2,"damage":90,"metric":""}],"statsSnapshot":{"commits":6,"prsMerged":0,"issuesClosed":0,"additions":7817,"deletions":1323},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"evolvesFrom":"Boblebol (Holo)","hp":150,"type":"psychic","scoreAtUnlock":124,"attacks":[{"name":"Psybeam","cost":2,"damage":80,"metric":""},{"name":"Psychic","cost":2,"damage":120,"metric":""}],"statsSnapshot":{"commits":24,"prsMerged":0,"issuesClosed":0,"additions":32310,"deletions":5468},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null}]}}}</script>
   <script id="contribdex-runtime">(function () {
   'use strict';
 
@@ -3020,14 +3026,26 @@ dialog.is-snapping {
     searchKbd.textContent = 'Ctrl K';
   }
 
-  // --- Apple HIG Scroll-Reactive Large Title (IntersectionObserver, 0 scroll jank) ---
+  // --- Apple HIG Scroll-Reactive Large Title (IntersectionObserver + Glass State) ---
   var heroTitleEl = document.getElementById('repo-title');
   document.documentElement.setAttribute('data-scrolled', 'false');
+  document.documentElement.setAttribute('data-nav-glass', 'false');
+  var syncNavGlass = function () {
+    var y = window.scrollY || window.pageYOffset || 0;
+    document.documentElement.setAttribute('data-nav-glass', y > 4 ? 'true' : 'false');
+    if (y <= 4) {
+      document.documentElement.setAttribute('data-scrolled', 'false');
+    }
+  };
+  window.addEventListener('scroll', syncNavGlass, { passive: true });
+  syncNavGlass();
   if (heroTitleEl && typeof IntersectionObserver !== 'undefined') {
     var titleObserver = new IntersectionObserver(
       function (entries) {
         if (!entries || !entries.length) return;
-        document.documentElement.setAttribute('data-scrolled', entries[0].isIntersecting ? 'false' : 'true');
+        var y = window.scrollY || window.pageYOffset || 0;
+        var isScrolled = y > 4 && !entries[0].isIntersecting;
+        document.documentElement.setAttribute('data-scrolled', isScrolled ? 'true' : 'false');
       },
       { threshold: 0, rootMargin: '-52px 0px 0px 0px' }
     );
