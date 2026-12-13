@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-13
+
+### Added
+- Official npm package publishing (`npx contribdex`) with provenance attestation in `release.yml`.
+- Package registry metadata (`author`, `repository`, `homepage`, `bugs`, `publishConfig`) in `package.json` and npm badge / quickstart in `README.md`.
+
 ## [1.2.0] - 2026-12-13
 
 ### Added
