@@ -1,0 +1,92 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Validate & Publish GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck & Tests
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Verify package.json version matches tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const expected = (process.env.TAG || "").replace(/^v/, "");
+            if (pkg.version !== expected) {
+              console.error(`Version mismatch: package.json=${pkg.version} vs tag=${process.env.TAG}`);
+              process.exit(1);
+            }
+            console.log(`Version verified: ${pkg.version}`);
+          '
+
+      - name: Extract CHANGELOG notes
+        id: notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const ver = (process.env.TAG || "").replace(/^v/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const md = fs.existsSync("CHANGELOG.md") ? fs.readFileSync("CHANGELOG.md", "utf8") : "";
+            const re = new RegExp(`^## \\[${ver}\\][^\\n]*\\n([\\s\\S]*?)(?=^## \\[|$)`, "m");
+            const match = md.match(re);
+            if (match && match[1].trim()) {
+              fs.writeFileSync("release-notes.md", match[1].trim() + "\n");
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, "has_notes=true\n");
+            } else {
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, "has_notes=false\n");
+            }
+          '
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          HAS_NOTES: ${{ steps.notes.outputs.has_notes }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists — skipping creation."
+          elif [ "$HAS_NOTES" = "true" ]; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi
+
+      - name: Update floating major tag (e.g. v1)
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          MAJOR="$(echo "$TAG" | cut -d. -f1)"
+          if [[ "$MAJOR" =~ ^v[0-9]+$ ]]; then
+            git tag -f "$MAJOR" "$TAG"
+            git push origin "refs/tags/$MAJOR" --force
+            echo "Updated floating tag $MAJOR -> $TAG"
+          fi

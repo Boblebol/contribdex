@@ -34,6 +34,93 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Quickstart E2E smoke test (clean Git repo)
+        run: |
+          CLI="$GITHUB_WORKSPACE/dist-cli/cli.js"
+          TMP_REPO="$(mktemp -d)"
+          trap 'rm -rf "$TMP_REPO"' EXIT
+          cd "$TMP_REPO"
+          git init -q -b main
+          git config user.name "Quickstart Tester"
+          git config user.email "tester@example.com"
+          printf '# Sample Repo\n' > README.md
+          printf 'export const ok = true;\n' > index.ts
+          git add README.md index.ts
+          git commit -q -m "feat: initial commit"
+
+          node "$CLI" init --mode chibi --deploy-pages
+          node "$CLI" generate \
+            --provider git \
+            --out .contribdex \
+            --state .contribdex/pokedex.json \
+            --readme-mode chibi \
+            --update-readme
+
+          test -s .contribdex/config.yml
+          test -s .github/workflows/contribdex.yml
+          test -s .contribdex/index.html
+          test -s .contribdex/pokedex.json
+          grep -q '<!-- CONTRIBDEX:START -->' README.md
+          ls .contribdex/chibi/*.svg >/dev/null
+
+          node "$CLI" demo "$TMP_REPO/demo-binder"
+          for name in leo-first marcus-ops nina-ui sara-dev alexandre; do
+            test -s "$TMP_REPO/demo-binder/badges/${name}.svg"
+          done
+          echo "Quickstart E2E smoke test passed."
+
+      - name: Verify README assets, relative links & governance
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+
+            const requiredFiles = [
+              "LICENSE",
+              "CONTRIBUTING.md",
+              "CHANGELOG.md",
+              "README.md",
+              "docs/USAGE.md",
+              "docs/assets/demo-holo.gif",
+              "docs/assets/social-preview.png",
+              "docs/assets/gallery/leo-first.svg",
+              "docs/assets/gallery/marcus-ops.svg",
+              "docs/assets/gallery/nina-ui.svg",
+              "docs/assets/gallery/sara-dev.svg",
+              "docs/assets/gallery/alexandre.svg",
+            ];
+
+            for (const file of requiredFiles) {
+              if (!fs.existsSync(file) || fs.statSync(file).size === 0) {
+                console.error(`Missing or empty required file: ${file}`);
+                process.exit(1);
+              }
+            }
+
+            const gifSize = fs.statSync("docs/assets/demo-holo.gif").size;
+            const maxGifBytes = 5 * 1024 * 1024;
+            if (gifSize > maxGifBytes) {
+              console.error(`demo-holo.gif exceeds 5 MB budget (${(gifSize / 1024 / 1024).toFixed(2)} MB)`);
+              process.exit(1);
+            }
+
+            const readme = fs.readFileSync("README.md", "utf8");
+            const relPattern = /(?:href|src)="\.\/([^"#?]+)|\]\(\.\/([^)#?]+)/g;
+            const checked = new Set();
+            let match;
+            while ((match = relPattern.exec(readme)) !== null) {
+              const target = match[1] || match[2];
+              if (!target || checked.has(target)) continue;
+              checked.add(target);
+              if (!fs.existsSync(path.resolve(target))) {
+                console.error(`Broken relative link in README.md: ./${target}`);
+                process.exit(1);
+              }
+            }
+
+            console.log(`Verified ${requiredFiles.length} required files, GIF=${(gifSize / 1024 / 1024).toFixed(2)}MB, ${checked.size} README links.`);
+          '
+
   contribdex-main:
     name: Update ContribDex on main
     needs: test
@@ -73,12 +160,19 @@ jobs:
           test -d .contribdex/chibi
           ls -lh .contribdex/ .contribdex/badges/ .contribdex/chibi/
 
+      - name: Refresh 5-rarity demo gallery
+        run: |
+          node dist-cli/cli.js demo _demo_out
+          rm -rf docs/assets/gallery
+          mkdir -p docs/assets/gallery
+          cp _demo_out/badges/*.svg docs/assets/gallery/
+
       - name: Prepare GitHub Pages site bundle
         if: github.event.repository.visibility == 'public' || vars.ENABLE_GITHUB_PAGES == 'true'
         run: |
-          mkdir -p _site
+          mkdir -p _site _site/demo
           cp -r .contribdex/* _site/
-          node dist-cli/cli.js demo _site/demo
+          cp -r _demo_out/* _site/demo/
           if [ -f .archify/architecture.html ]; then
             cp .archify/architecture.html _site/architecture.html
           fi
@@ -100,7 +194,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .contribdex/pokedex.json .contribdex/readme-preview-dark.svg .contribdex/readme-preview-light.svg .contribdex/badge-dark.svg .contribdex/badge-light.svg .contribdex/badges .contribdex/chibi .contribdex/index.html README.md
+          git add .contribdex/pokedex.json .contribdex/readme-preview-dark.svg .contribdex/readme-preview-light.svg .contribdex/badge-dark.svg .contribdex/badge-light.svg .contribdex/badges .contribdex/chibi .contribdex/index.html docs/assets/gallery README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(contribdex): update contributor binder [skip ci]"
             git push
