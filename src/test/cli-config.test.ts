@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadContribDexConfig, normalizeConfig } from '../config.js';
-import { runCli, writeArtifacts } from '../cli.js';
+import { getPackageVersion, renderHelpText, runCli, writeArtifacts } from '../cli.js';
 import { buildDemoState } from '../demo.js';
 import { renderHtmlBundle } from '../renderer/html.js';
 
@@ -236,5 +236,21 @@ describe('CLI — demo, render, pr & HTML dollar-sign safety', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it('supports --help, -h, --version, and -v without throwing', async () => {
+    const version = getPackageVersion();
+    assert.match(version, /^\d+\.\d+\.\d+/);
+
+    const help = renderHelpText();
+    assert.ok(help.includes('ContribDex v'));
+    assert.ok(help.includes('--no-binder'));
+    assert.ok(help.includes('init'));
+
+    await runCli(['--help']);
+    await runCli(['-h']);
+    await runCli(['init', '--help']);
+    await runCli(['--version']);
+    await runCli(['-v']);
   });
 });

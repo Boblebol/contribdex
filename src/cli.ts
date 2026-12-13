@@ -255,7 +255,77 @@ function runDoctor(): void {
   console.log(`- GITLAB_TOKEN: ${hasGlToken ? 'set' : 'not set'}`);
 }
 
+export function getPackageVersion(): string {
+  try {
+    const pkgPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json');
+    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { version?: string };
+    return pkg.version || '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
+
+export function renderHelpText(): string {
+  const version = getPackageVersion();
+  return [
+    `ContribDex v${version} — Interactive 3D holographic contributor cards & README widgets`,
+    '',
+    'Usage:',
+    '  contribdex <command> [options]',
+    '',
+    'Commands:',
+    '  init      Scaffold .contribdex/config.yml and GitHub Actions workflow',
+    '  generate  Fetch contributors and build cards, SVGs, and binder (default)',
+    '  render    Re-render artifacts from an existing contribdex.json',
+    '  demo      Generate an offline 5-rarity interactive demo binder',
+    '  pr        Generate a PR delta Markdown summary between two states',
+    '  doctor    Check Node.js version, git remote, and API tokens',
+    '',
+    'Common options:',
+    '  -h, --help                 Show this help message',
+    '  -v, --version              Show CLI version',
+    '',
+    'init options:',
+    '  --dir <path>               Target directory (default: .)',
+    '  --mode <mode>              README mode: chibi | badges | preview (default: chibi)',
+    '  --deploy-pages             Enable GitHub Pages binder deployment',
+    '  --no-binder                Minimal README-only mode (no HTML binder, no Pages)',
+    '  --force                    Overwrite existing config/workflow files',
+    '',
+    'generate options:',
+    '  --repo <owner/name>        Repository slug (auto-detected from git remote)',
+    '  --provider <name>          auto | git | github | gitlab (default: auto)',
+    '  --token <token>            Forge API token (or GITHUB_TOKEN / GITLAB_TOKEN)',
+    '  --state <path|url>         Previous contribdex.json for lineage tracking',
+    '  --config <path>            Path to .contribdex/config.yml or .json',
+    '  --out <dir>                Output directory (default: dist)',
+    '  --pages-url <url>          Public binder URL for clickable README cards',
+    '  --update-readme            Inject cards into README.md markers',
+    '  --readme-mode <mode>       chibi | badges | preview (default: preview)',
+    '  --no-binder                Skip HTML binder and unused SVG formats',
+    '  --pr-out <file.md>         Write PR delta Markdown summary',
+    '  --recalculate              Ignore previous state and recompute all tiers',
+    '  --include-bots             Include bot accounts',
+    '',
+    'Examples:',
+    '  npx github:Boblebol/contribdex init --mode chibi --deploy-pages',
+    '  npx github:Boblebol/contribdex init --mode chibi --no-binder',
+    '  npx github:Boblebol/contribdex demo',
+    '',
+  ].join('\n');
+}
+
 export async function runCli(argv: string[] = process.argv.slice(2)): Promise<void> {
+  if (argv.includes('--help') || argv.includes('-h') || argv[0] === 'help') {
+    console.log(renderHelpText());
+    return;
+  }
+
+  if (argv[0] === '--version' || argv[0] === '-v') {
+    console.log(`contribdex v${getPackageVersion()}`);
+    return;
+  }
+
   const first = argv[0];
   const subcommands = new Set(['generate', 'render', 'demo', 'doctor', 'pr', 'init']);
   const command = first && subcommands.has(first) ? first : 'generate';

@@ -1,6 +1,6 @@
 {
   "name": "contribdex",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Interactive 3D holographic collectible trading card binder generator for GitHub & GitLab contributors",
   "type": "module",
   "bin": {

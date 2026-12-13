@@ -6,13 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
 ### Added
+- Minimal README-only mode (`--no-binder` CLI flag & `no-binder: true` Action/reusable workflow input) that writes only `contribdex.json` and the active `--readme-mode` SVGs without generating `index.html` or deploying Pages.
+- CLI `-h` / `--help` and `-v` / `--version` flags.
+- GitHub Actions Marketplace `branding` metadata (`layers` / `yellow`) in `action.yml`.
 - Animated 3D holographic demo GIF, 5-rarity SVG card gallery (`docs/assets/gallery/`), and `1280×640` social preview (`docs/assets/social-preview.png`).
 - Live interactive 5-rarity demo deployed at `/demo/` on GitHub Pages.
 - Open-source governance files (`LICENSE`, `CONTRIBUTING.md`, `CHANGELOG.md`).
 
 ### Changed
-- Rewrote `README.md` with visual-first structure, 60-second quickstart, complete YAML/JSON data reference, and theme/rarity tables.
+- Rewrote `README.md` with visual-first structure, 60-second quickstart (including Minimal Mode), complete YAML/JSON data reference, and theme/rarity tables.
 - Balanced offline demo contributor scores so all 5 rarities (`Common`, `Holo`, `Prism`, `Apex`, `Gold`) are represented.
 - Replaced all card terminology, tier labels (`Prism` / `Apex`), state filename (`contribdex.json`), theme preset (`collector`), emblem SVG, and move pools with 100% original developer-themed assets.
 

@@ -1,5 +1,8 @@
 name: 'ContribDex'
 description: 'Generate an interactive 3D holographic collectible trading card binder, README preview, and PR delta'
+branding:
+  icon: 'layers'
+  color: 'yellow'
 inputs:
   repo:
     description: 'Repository slug (owner/repo)'
