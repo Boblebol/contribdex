@@ -52,7 +52,13 @@ async function loadPreviousState(stateSource?: string): Promise<BinderState | nu
 export function writeArtifacts(
   state: BinderState,
   outDir: string,
-  options: { updateReadme?: boolean; readmeMode?: ReadmeMode; pagesUrl?: string; readmePath?: string } = {},
+  options: {
+    updateReadme?: boolean;
+    readmeMode?: ReadmeMode;
+    pagesUrl?: string;
+    readmePath?: string;
+    noBinder?: boolean;
+  } = {},
 ): {
   jsonPath: string;
   htmlPath: string;
@@ -65,13 +71,7 @@ export function writeArtifacts(
 } {
   mkdirSync(outDir, { recursive: true });
   const badgesDir = join(outDir, 'badges');
-  rmSync(badgesDir, { recursive: true, force: true });
-  mkdirSync(badgesDir, { recursive: true });
-
   const chibiDir = join(outDir, 'chibi');
-  rmSync(chibiDir, { recursive: true, force: true });
-  mkdirSync(chibiDir, { recursive: true });
-
   const jsonPath = join(outDir, 'contribdex.json');
   const htmlPath = join(outDir, 'index.html');
   const darkSvgPath = join(outDir, 'readme-preview-dark.svg');
@@ -79,20 +79,45 @@ export function writeArtifacts(
   const badgeDarkPath = join(outDir, 'badge-dark.svg');
   const badgeLightPath = join(outDir, 'badge-light.svg');
 
-  const darkSvg = renderReadmeSvg(state, 'dark');
-  const lightSvg = renderReadmeSvg(state, 'light');
+  const noBinder = Boolean(options.noBinder);
+  const mode: ReadmeMode = options.readmeMode ?? 'preview';
 
   writeFileSync(jsonPath, JSON.stringify(state, null, 2), 'utf8');
-  writeFileSync(htmlPath, renderHtmlBundle(state), 'utf8');
-  writeFileSync(darkSvgPath, darkSvg, 'utf8');
-  writeFileSync(lightSvgPath, lightSvg, 'utf8');
-  writeFileSync(badgeDarkPath, renderRepoBadgeSvg(state, 'dark'), 'utf8');
-  writeFileSync(badgeLightPath, renderRepoBadgeSvg(state, 'light'), 'utf8');
 
-  for (const entry of Object.values(state.contributors)) {
-    const fileName = `${sanitizeBadgeFilename(entry.login)}.svg`;
-    writeFileSync(join(badgesDir, fileName), renderCardBadgeSvg(entry, 'dark'), 'utf8');
-    writeFileSync(join(chibiDir, fileName), renderChibiCardSvg(entry, 'dark'), 'utf8');
+  if (!noBinder) {
+    rmSync(badgesDir, { recursive: true, force: true });
+    mkdirSync(badgesDir, { recursive: true });
+    rmSync(chibiDir, { recursive: true, force: true });
+    mkdirSync(chibiDir, { recursive: true });
+
+    writeFileSync(htmlPath, renderHtmlBundle(state), 'utf8');
+    writeFileSync(darkSvgPath, renderReadmeSvg(state, 'dark'), 'utf8');
+    writeFileSync(lightSvgPath, renderReadmeSvg(state, 'light'), 'utf8');
+    writeFileSync(badgeDarkPath, renderRepoBadgeSvg(state, 'dark'), 'utf8');
+    writeFileSync(badgeLightPath, renderRepoBadgeSvg(state, 'light'), 'utf8');
+
+    for (const entry of Object.values(state.contributors)) {
+      const fileName = `${sanitizeBadgeFilename(entry.login)}.svg`;
+      writeFileSync(join(badgesDir, fileName), renderCardBadgeSvg(entry, 'dark'), 'utf8');
+      writeFileSync(join(chibiDir, fileName), renderChibiCardSvg(entry, 'dark'), 'utf8');
+    }
+  } else if (mode === 'chibi') {
+    rmSync(chibiDir, { recursive: true, force: true });
+    mkdirSync(chibiDir, { recursive: true });
+    for (const entry of Object.values(state.contributors)) {
+      const fileName = `${sanitizeBadgeFilename(entry.login)}.svg`;
+      writeFileSync(join(chibiDir, fileName), renderChibiCardSvg(entry, 'dark'), 'utf8');
+    }
+  } else if (mode === 'badges') {
+    rmSync(badgesDir, { recursive: true, force: true });
+    mkdirSync(badgesDir, { recursive: true });
+    for (const entry of Object.values(state.contributors)) {
+      const fileName = `${sanitizeBadgeFilename(entry.login)}.svg`;
+      writeFileSync(join(badgesDir, fileName), renderCardBadgeSvg(entry, 'dark'), 'utf8');
+    }
+  } else {
+    writeFileSync(darkSvgPath, renderReadmeSvg(state, 'dark'), 'utf8');
+    writeFileSync(lightSvgPath, renderReadmeSvg(state, 'light'), 'utf8');
   }
 
   if (options.updateReadme) {
@@ -130,13 +155,15 @@ function runInit(args: string[]): void {
       dir: { type: 'string', default: '.' },
       mode: { type: 'string', default: 'chibi' },
       'deploy-pages': { type: 'boolean', default: false },
+      'no-binder': { type: 'boolean', default: false },
       force: { type: 'boolean', default: false },
     },
   });
 
   const rootDir = values.dir || '.';
   const mode = parseReadmeMode(values.mode);
-  const deployPages = Boolean(values['deploy-pages']);
+  const noBinder = Boolean(values['no-binder']);
+  const deployPages = !noBinder && Boolean(values['deploy-pages']);
   const detected = detectGitRemote(rootDir);
   const repoName = detected?.repo.split('/')[1] || basename(realpathSync(rootDir));
 
@@ -197,6 +224,7 @@ function runInit(args: string[]): void {
         '    with:',
         `      readme-mode: ${mode}`,
         `      deploy-pages: ${deployPages ? 'true' : 'false'}`,
+        ...(noBinder ? ['      no-binder: true'] : []),
         '',
       ].join('\n'),
       'utf8',
@@ -262,6 +290,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
         'pages-url': { type: 'string' },
         'update-readme': { type: 'boolean', default: false },
         'readme-mode': { type: 'string', default: 'preview' },
+        'no-binder': { type: 'boolean', default: false },
       },
     });
     const inputPath = positionals[0];
@@ -277,12 +306,15 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
         ...(renderConfig.project ? { project: renderConfig.project } : {}),
       };
     }
-    const { htmlPath } = writeArtifacts(state, values.out || 'dist', {
+    const renderOut = values.out || 'dist';
+    const noBinder = Boolean(values['no-binder']);
+    const { htmlPath } = writeArtifacts(state, renderOut, {
       updateReadme: Boolean(values['update-readme']),
       readmeMode: parseReadmeMode(values['readme-mode']),
       pagesUrl: values['pages-url'],
+      noBinder,
     });
-    console.log(`ContribDex render: ${Object.keys(state.contributors).length} contributors -> ${htmlPath}`);
+    console.log(`ContribDex render: ${Object.keys(state.contributors).length} contributors -> ${noBinder ? renderOut : htmlPath}`);
     return;
   }
 
@@ -325,6 +357,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
       'pages-url': { type: 'string' },
       'update-readme': { type: 'boolean', default: false },
       'readme-mode': { type: 'string', default: 'preview' },
+      'no-binder': { type: 'boolean', default: false },
       'pr-out': { type: 'string' },
       'max-pages': { type: 'string', default: '5' },
       'include-bots': { type: 'boolean', default: false },
@@ -374,10 +407,12 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
     config,
   });
 
+  const noBinder = Boolean(values['no-binder']);
   const { htmlPath } = writeArtifacts(nextState, outDir, {
     updateReadme: Boolean(values['update-readme']),
     readmeMode: parseReadmeMode(values['readme-mode']),
     pagesUrl: values['pages-url'],
+    noBinder,
   });
 
   if (values['pr-out']) {
@@ -387,7 +422,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
   }
 
   const count = Object.keys(nextState.contributors).length;
-  console.log(`ContribDex: ${count} contributors -> ${htmlPath}`);
+  console.log(`ContribDex: ${count} contributors -> ${noBinder ? outDir : htmlPath}`);
 }
 
 function isDirectCliExecution(): boolean {

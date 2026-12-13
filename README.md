@@ -68,6 +68,24 @@ open .contribdex/index.html   # Linux: xdg-open .contribdex/index.html
 > [!TIP]
 > Want to preview all 5 rarities offline with zero repo setup? Run `npx --yes github:Boblebol/contribdex demo ./demo-binder && open ./demo-binder/index.html`.
 
+### Minimal Mode (Chibi Cards Only — No Binder, No Pages)
+
+Only want compact SVG contributor cards in your `README.md` (linking straight to each contributor's GitHub/GitLab profile) with zero HTML binder or GitHub Pages? Pass `--no-binder`:
+
+```bash
+# Scaffold a minimal CI workflow (writes only contribdex.json + chibi/*.svg)
+npx --yes github:Boblebol/contribdex init --mode chibi --no-binder
+
+# Or run once locally
+npx --yes github:Boblebol/contribdex generate \
+  --provider git \
+  --out .contribdex \
+  --state .contribdex/contribdex.json \
+  --readme-mode chibi \
+  --update-readme \
+  --no-binder
+```
+
 ---
 
 ## 📦 Data Format
@@ -240,6 +258,7 @@ jobs:
     with:
       readme-mode: chibi      # chibi | badges | preview
       deploy-pages: true      # set false if hosting on Cloudflare/Vercel/Netlify
+      no-binder: false        # set true for minimal README-only mode (no index.html, no Pages)
 ```
 
 ### 3. Deploy Anywhere (Zero Backend)

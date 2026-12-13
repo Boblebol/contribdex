@@ -134,6 +134,7 @@ node dist-cli/cli.js generate [options]
 | `--pages-url <url>` | None | Makes the README preview and card badges clickable and adds deep links to PR summaries. |
 | `--update-readme` | `false` | Updates `README.md` between the ContribDex markers. |
 | `--readme-mode <mode>` | `preview` | Sets the README embed mode: `chibi` (compact mini collector cards), `badges` (full card SVGs), or `preview` (top-5 dual-theme showcase). |
+| `--no-binder` | `false` | Skips `index.html` and unused SVG formats, writing only `contribdex.json` and the active `--readme-mode` SVGs (ideal for chibi-only README grids without a hosted binder). |
 | `--pr-out <file>` | None | Writes a Markdown PR delta summary to `file`. |
 | `--max-pages <n>` | `5` | Sets the maximum API pagination depth. |
 | `--include-bots` | `false` | Includes bot accounts in the binder. |
@@ -165,6 +166,8 @@ Creates a starter `.contribdex/config.yml` and a 10-line `.github/workflows/cont
 
 ```bash
 npx --yes github:Boblebol/contribdex init --mode chibi --deploy-pages
+# Or README chibi cards only (no HTML binder, no GitHub Pages):
+npx --yes github:Boblebol/contribdex init --mode chibi --no-binder
 ```
 
 ---

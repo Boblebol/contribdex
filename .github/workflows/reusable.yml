@@ -53,6 +53,11 @@ on:
         required: false
         type: boolean
         default: false
+      no-binder:
+        description: 'Skip generating index.html binder and unused SVG formats (README cards only)'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   update:
@@ -95,8 +100,10 @@ jobs:
           update-readme: ${{ inputs.update-readme && 'true' || 'false' }}
           readme-mode: ${{ inputs.readme-mode }}
           recalculate: ${{ inputs.recalculate && 'true' || 'false' }}
+          no-binder: ${{ inputs.no-binder && 'true' || 'false' }}
 
       - name: Upload static bundle artifact (deploy anywhere)
+        if: ${{ !inputs.no-binder }}
         uses: actions/upload-artifact@v4
         with:
           name: contribdex-bundle
@@ -104,7 +111,7 @@ jobs:
           retention-days: 30
 
       - name: Upload GitHub Pages artifact
-        if: inputs.deploy-pages
+        if: ${{ !inputs.no-binder && inputs.deploy-pages }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ inputs.out }}
@@ -129,7 +136,7 @@ jobs:
   deploy-pages:
     name: Deploy to GitHub Pages
     needs: update
-    if: inputs.deploy-pages && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: ${{ !inputs.no-binder && inputs.deploy-pages && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

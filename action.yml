@@ -45,6 +45,10 @@ inputs:
     description: 'Recalculate all contributor cards from scratch (ignore previous state)'
     required: false
     default: 'false'
+  no-binder:
+    description: 'Skip HTML binder and unused SVG formats (write only contribdex.json and the active readme-mode SVGs)'
+    required: false
+    default: 'false'
 runs:
   using: 'composite'
   steps:
@@ -67,16 +71,18 @@ runs:
         INPUT_README_MODE: ${{ inputs.readme-mode }}
         INPUT_PR_OUT: ${{ inputs.pr-out }}
         INPUT_RECALCULATE: ${{ inputs.recalculate }}
+        INPUT_NO_BINDER: ${{ inputs.no-binder }}
       run: |
         if [ ! -f "$ACTION_PATH/dist-cli/cli.js" ]; then
           npm ci --prefix "$ACTION_PATH"
           npm run build --prefix "$ACTION_PATH"
         fi
-        args=(--repo "$INPUT_REPO" --provider "$INPUT_PROVIDER" --out "$INPUT_OUT")
+        args=(--repo "$INPUT_REPO" --provider "$INPUT_PROVIDER" --out "$INPUT_OUT" --readme-mode "$INPUT_README_MODE")
         if [ -n "$INPUT_STATE" ]; then args+=(--state "$INPUT_STATE"); fi
         if [ -n "$INPUT_CONFIG" ]; then args+=(--config "$INPUT_CONFIG"); fi
         if [ -n "$INPUT_PAGES_URL" ]; then args+=(--pages-url "$INPUT_PAGES_URL"); fi
-        if [ "$INPUT_UPDATE_README" = "true" ]; then args+=(--update-readme --readme-mode "$INPUT_README_MODE"); fi
+        if [ "$INPUT_UPDATE_README" = "true" ]; then args+=(--update-readme); fi
         if [ -n "$INPUT_PR_OUT" ]; then args+=(--pr-out "$INPUT_PR_OUT"); fi
         if [ "$INPUT_RECALCULATE" = "true" ]; then args+=(--recalculate); fi
+        if [ "$INPUT_NO_BINDER" = "true" ]; then args+=(--no-binder); fi
         GITHUB_TOKEN="$INPUT_TOKEN" node "$ACTION_PATH/dist-cli/cli.js" "${args[@]}"

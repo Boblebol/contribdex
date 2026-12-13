@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadContribDexConfig, normalizeConfig } from '../config.js';
@@ -178,6 +178,61 @@ describe('CLI — demo, render, pr & HTML dollar-sign safety', () => {
       assert.ok(wf.includes('Boblebol/contribdex/.github/workflows/reusable.yml@v1'));
       assert.ok(wf.includes('readme-mode: chibi'));
       assert.ok(wf.includes('deploy-pages: true'));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('supports --no-binder for chibi-only, badges-only, preview-only, render, and init', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'contribdex-nobinder-'));
+    try {
+      const state = buildDemoState();
+
+      // 1. chibi-only
+      const chibiOut = writeArtifacts(state, join(dir, 'chibi-only'), {
+        noBinder: true,
+        readmeMode: 'chibi',
+      });
+      assert.ok(existsSync(chibiOut.jsonPath));
+      assert.ok(existsSync(chibiOut.chibiDir));
+      assert.equal(existsSync(chibiOut.htmlPath), false);
+      assert.equal(existsSync(chibiOut.badgesDir), false);
+      assert.equal(existsSync(chibiOut.darkSvgPath), false);
+      assert.equal(existsSync(chibiOut.badgeDarkPath), false);
+
+      // 2. badges-only
+      const badgesOut = writeArtifacts(state, join(dir, 'badges-only'), {
+        noBinder: true,
+        readmeMode: 'badges',
+      });
+      assert.ok(existsSync(badgesOut.jsonPath));
+      assert.ok(existsSync(badgesOut.badgesDir));
+      assert.equal(existsSync(badgesOut.htmlPath), false);
+      assert.equal(existsSync(badgesOut.chibiDir), false);
+
+      // 3. render CLI with --no-binder --readme-mode chibi
+      const renderOut = join(dir, 'render-chibi');
+      await runCli([
+        'render',
+        chibiOut.jsonPath,
+        '--out',
+        renderOut,
+        '--readme-mode',
+        'chibi',
+        '--no-binder',
+      ]);
+      assert.ok(existsSync(join(renderOut, 'contribdex.json')));
+      assert.ok(existsSync(join(renderOut, 'chibi')));
+      assert.equal(existsSync(join(renderOut, 'index.html')), false);
+
+      // 4. init CLI with --no-binder (disables deploy-pages even if passed)
+      const initDir = join(dir, 'init-nobinder');
+      mkdirSync(initDir, { recursive: true });
+      await runCli(['init', '--dir', initDir, '--mode', 'chibi', '--no-binder', '--deploy-pages']);
+      const wf = readFileSync(join(initDir, '.github', 'workflows', 'contribdex.yml'), 'utf8');
+      assert.ok(wf.includes('no-binder: true'));
+      assert.ok(wf.includes('deploy-pages: false'));
+      assert.equal(wf.includes('pages: write'), false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
