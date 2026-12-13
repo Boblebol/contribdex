@@ -2119,6 +2119,8 @@ dialog.is-snapping {
   width: min(300px, 74vw);
   aspect-ratio: 63 / 88;
   perspective: 1200px;
+  -webkit-perspective: 1200px;
+  touch-action: manipulation;
 }
 
 .card-flip-inner {
@@ -2126,7 +2128,9 @@ dialog.is-snapping {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.62s var(--ease-apple-sheet);
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.56s var(--ease-apple-sheet);
 }
 
 .card-flip-inner.is-flipped {
@@ -2138,15 +2142,29 @@ dialog.is-snapping {
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transition: opacity 0.01s linear 0.16s, visibility 0.01s linear 0.16s;
+}
+
+.card-face-front {
+  transform: rotateY(0deg) translateZ(1px);
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
 }
 
 .card-face-front .pkmn-card {
   width: 100%;
   height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .card-face-back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1px);
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   border-radius: 16px;
   padding: 18px 16px;
   display: flex;
@@ -2159,6 +2177,25 @@ dialog.is-snapping {
   border: 2px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 24px 52px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: #f8fafc;
+}
+
+.card-flip-inner.is-flipped .card-face-front {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card-flip-inner.is-flipped .card-face-front .pkmn-card {
+  animation: none;
+  transform: none;
+}
+
+.card-flip-inner.is-flipped .card-face-back {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 3;
 }
 
 .back-header {
@@ -2277,7 +2314,8 @@ dialog.is-snapping {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-flip-inner {
+  .card-flip-inner,
+  .card-face {
     transition: none;
   }
 }
@@ -2722,7 +2760,7 @@ dialog.is-snapping {
     <div id="modal-stage" class="modal-stage"></div>
     <p class="modal-holo-hint">
       <span class="hint-fine">Move pointer to tilt · Press F or Flip for stats · Arrows to browse</span>
-      <span class="hint-coarse">Drag card to tilt · Tap Flip for stats</span>
+      <span class="hint-coarse">Drag card to tilt · Double-tap or Flip for stats</span>
     </p>
     <div id="lineage-strip" class="lineage-strip" aria-label="Evolution lineage"></div>
 
@@ -2766,7 +2804,7 @@ dialog.is-snapping {
 
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-13T16:19:24.813Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Turn your contributor thank-yous into collectible 3D holographic cards.","primaryLanguage":"TypeScript","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":"v1.1.0"},"site":{"theme":{"preset":"apple","mode":"auto"},"project":{"name":"ContribDex","tagline":"Turn Git contributors into collectible 3D holographic Pokémon cards.","description":"Zero-dependency, Git-agnostic collector binder generator. Builds a single-file interactive 3D HTML binder, dual-theme README SVG badges, and PR evolution deltas for GitHub, GitLab, Gitea, Bitbucket, or any local Git repository.","homepage":"https://boblebol.github.io/contribdex/","links":[{"label":"Repository","url":"https://github.com/Boblebol/contribdex"},{"label":"Usage Guide","url":"https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md"},{"label":"Architecture","url":"https://boblebol.github.io/contribdex/architecture.html"}],"highlights":["Zero runtime deps","Git-agnostic","3D Holo CSS","SVG README Badges"]}},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","bio":"Builds open-source dev tools and collectible contributor cards.","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":191,"highestRarity":"v","cards":[{"serial":1,"rarity":"common","stage":0,"evolvesFrom":null,"hp":50,"type":"psychic","scoreAtUnlock":1,"attacks":[{"name":"Psybeam","cost":1,"damage":20,"metric":""},{"name":"Shadow Ball","cost":2,"damage":60,"metric":""}],"statsSnapshot":{"commits":1,"prsMerged":0,"issuesClosed":0,"additions":1616,"deletions":273},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":2,"rarity":"holo","stage":1,"evolvesFrom":"Boblebol (Common)","hp":90,"type":"psychic","scoreAtUnlock":30,"attacks":[{"name":"Confusion","cost":1,"damage":40,"metric":""},{"name":"Shadow Ball","cost":2,"damage":90,"metric":""}],"statsSnapshot":{"commits":6,"prsMerged":0,"issuesClosed":0,"additions":7817,"deletions":1323},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"evolvesFrom":"Boblebol (Holo)","hp":150,"type":"psychic","scoreAtUnlock":124,"attacks":[{"name":"Psybeam","cost":2,"damage":80,"metric":""},{"name":"Psychic","cost":2,"damage":120,"metric":""}],"statsSnapshot":{"commits":24,"prsMerged":0,"issuesClosed":0,"additions":32310,"deletions":5468},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null}]}}}</script>
+  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-13T16:23:04.810Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Turn your contributor thank-yous into collectible 3D holographic cards.","primaryLanguage":"TypeScript","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":"v1.1.0"},"site":{"theme":{"preset":"apple","mode":"auto"},"project":{"name":"ContribDex","tagline":"Turn Git contributors into collectible 3D holographic Pokémon cards.","description":"Zero-dependency, Git-agnostic collector binder generator. Builds a single-file interactive 3D HTML binder, dual-theme README SVG badges, and PR evolution deltas for GitHub, GitLab, Gitea, Bitbucket, or any local Git repository.","homepage":"https://boblebol.github.io/contribdex/","links":[{"label":"Repository","url":"https://github.com/Boblebol/contribdex"},{"label":"Usage Guide","url":"https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md"},{"label":"Architecture","url":"https://boblebol.github.io/contribdex/architecture.html"}],"highlights":["Zero runtime deps","Git-agnostic","3D Holo CSS","SVG README Badges"]}},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","bio":"Builds open-source dev tools and collectible contributor cards.","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":193,"highestRarity":"v","cards":[{"serial":1,"rarity":"common","stage":0,"evolvesFrom":null,"hp":50,"type":"psychic","scoreAtUnlock":1,"attacks":[{"name":"Psybeam","cost":1,"damage":20,"metric":""},{"name":"Shadow Ball","cost":2,"damage":60,"metric":""}],"statsSnapshot":{"commits":1,"prsMerged":0,"issuesClosed":0,"additions":1616,"deletions":273},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":2,"rarity":"holo","stage":1,"evolvesFrom":"Boblebol (Common)","hp":90,"type":"psychic","scoreAtUnlock":30,"attacks":[{"name":"Confusion","cost":1,"damage":40,"metric":""},{"name":"Shadow Ball","cost":2,"damage":90,"metric":""}],"statsSnapshot":{"commits":6,"prsMerged":0,"issuesClosed":0,"additions":7817,"deletions":1323},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"evolvesFrom":"Boblebol (Holo)","hp":150,"type":"psychic","scoreAtUnlock":124,"attacks":[{"name":"Psybeam","cost":2,"damage":80,"metric":""},{"name":"Psychic","cost":2,"damage":120,"metric":""}],"statsSnapshot":{"commits":24,"prsMerged":0,"issuesClosed":0,"additions":32310,"deletions":5468},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null}]}}}</script>
   <script id="contribdex-runtime">(function () {
   'use strict';
 
@@ -3469,7 +3507,12 @@ dialog.is-snapping {
       }
     }
 
+    function isCardFlipped() {
+      return isForeground && Boolean(cardEl.closest('.card-flip-inner.is-flipped'));
+    }
+
     function updateFromClient(clientX, clientY) {
+      if (isCardFlipped()) return;
       cancelDemo();
       var rect = cachedRect || cardEl.getBoundingClientRect();
       cachedRect = rect;
@@ -3843,6 +3886,10 @@ dialog.is-snapping {
     if (front) {
       front.setAttribute('aria-hidden', String(isFlipped));
       front.inert = isFlipped;
+      if (isFlipped) {
+        var frontCard = front.querySelector('.pkmn-card');
+        if (frontCard) resetHoloCoords(frontCard, true);
+      }
     }
     if (back) {
       back.setAttribute('aria-hidden', String(!isFlipped));
@@ -3946,8 +3993,41 @@ dialog.is-snapping {
     activeFlipInner = flipInner;
     setModalCardFlipped(false);
 
-    scene.addEventListener('dblclick', function () {
+    var lastFlipAt = 0;
+    var toggleFlip = function () {
+      var now = Date.now();
+      if (now - lastFlipAt < 240) return;
+      lastFlipAt = now;
       setModalCardFlipped(!flipInner.classList.contains('is-flipped'));
+    };
+
+    scene.addEventListener('dblclick', toggleFlip);
+
+    var lastTapTime = 0;
+    var tapStartX = 0;
+    var tapStartY = 0;
+    var tapMoved = false;
+    scene.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'touch') return;
+      tapStartX = e.clientX;
+      tapStartY = e.clientY;
+      tapMoved = false;
+    }, { passive: true });
+    scene.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'touch' || tapMoved) return;
+      if (Math.abs(e.clientX - tapStartX) > 18 || Math.abs(e.clientY - tapStartY) > 18) {
+        tapMoved = true;
+      }
+    }, { passive: true });
+    scene.addEventListener('pointerup', function (e) {
+      if (e.pointerType !== 'touch' || tapMoved) return;
+      var now = Date.now();
+      if (now - lastTapTime < 320) {
+        lastTapTime = 0;
+        toggleFlip();
+      } else {
+        lastTapTime = now;
+      }
     });
 
     modalStageCleanup = bindTilt(bigCard, { maxTilt: 24, foreground: true, stageEl: modalStage });
