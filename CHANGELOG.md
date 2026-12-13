@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to **ContribDex** are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Animated 3D holographic demo GIF, 5-rarity SVG card gallery (`docs/assets/gallery/`), and `1280×640` social preview (`docs/assets/social-preview.png`).
+- Live interactive 5-rarity demo deployed at `/demo/` on GitHub Pages.
+- Open-source governance files (`LICENSE`, `CONTRIBUTING.md`, `CHANGELOG.md`).
+
+### Changed
+- Rewrote `README.md` with visual-first structure, 60-second quickstart, complete YAML/JSON data reference, theme/rarity tables, and fan-project disclaimer.
+- Balanced offline demo contributor scores so all 5 rarities (`Common`, `Holo`, `V`, `VMAX`, `Gold`) are represented.
+
+## [1.1.0] - 2026-12-13
+
+### Added
+- Minimalist `chibi` README card mode (`--readme-mode chibi`, `84px` SVG cards for dense contributor walls).
+- Reusable GitHub Actions workflow (`Boblebol/contribdex/.github/workflows/reusable.yml@v1`) with opt-in GitHub Pages deployment and fork-safe PR comments.
+- `init` CLI command (`npx --yes github:Boblebol/contribdex init`) to scaffold `.contribdex/config.yml` and `.github/workflows/contribdex.yml`.
+- Zero-dependency YAML config parser (`.contribdex/config.yml`) with 6 theme presets (`apple`, `pokemon`, `midnight`, `emerald`, `sunset`, `mono`), custom accent color, and project metadata hero.
+- Full evolution chain generation (`Common` → `Holo` → `V` → `VMAX` → `Gold`) without skipped tiers, plus `--recalculate` flag.
+- 3D card flip (front card / back contributor stats), damped `rAF` spring tilt physics, View Transitions, and WCAG AA contrast test gate.
+
+### Fixed
+- Hardened `action.yml` against shell injection by passing inputs via `env:` and quoted bash arrays.
+- Fixed symlinked CLI execution (`npx contribdex`) via `realpathSync`.
+- Prevented `$&`/`$'` corruption during HTML template injection.
+- Fixed GitLab bot filtering, duplicate contributor summing, and `git log --numstat` rename path normalization.
+- Fixed mobile sticky navbar alignment and dark-mode contrast across all 6 theme presets and 10 element types.
+
+## [1.0.0] - 2026-12-12
+
+### Added
+- Initial release of **ContribDex** with zero runtime dependencies (Node.js 20+).
+- Weighted log-capped scoring engine and append-only contributor lineage (`pokedex.json`).
+- Git-agnostic provider (`git log --numstat` + `.mailmap`) with optional GitHub and GitLab API enrichment.
+- Standalone single-file 3D holographic HTML binder (`index.html`), dual-theme README SVG previews, and PR delta Markdown generator.
+- Composite GitHub Action (`action.yml`), GitLab CI template (`.gitlab-ci.yml`), and ASD-STE100 usage guide (`docs/USAGE.md`).
