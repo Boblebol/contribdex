@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <title>ContribDex — Contributor Card Binder</title>
+  <script>(function(){try{var p=new URLSearchParams(location.search);var t=p.get('theme')||localStorage.getItem('contribdex-theme');if(!t&&matchMedia('(prefers-color-scheme:dark)').matches)t='dark';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(_){}})();</script>
   <style>/* ==========================================================================
    ContribDex — Apple HIG + Design Engineering (Emil Kowalski Motion System)
    ========================================================================== */
@@ -20,21 +21,30 @@ html[data-theme="light"] {
   --surface-tertiary: rgba(118, 118, 128, 0.13);
   --text: #1d1d1f;
   --text-strong: #000000;
-  --muted: #6e6e73;
+  --muted: #5e5e63;
   --hairline: rgba(0, 0, 0, 0.08);
   --hairline-strong: rgba(0, 0, 0, 0.14);
-  --accent: #0071e3;
-  --accent-hover: #0077ed;
+  --accent: #0066cc;
+  --accent-hover: #0058b0;
   --accent-link: #0066cc;
-  --focus-ring: rgba(0, 113, 227, 0.32);
-  --modal-bg: rgba(255, 255, 255, 0.92);
+  --on-accent: #ffffff;
+  --focus-ring: rgba(0, 102, 204, 0.32);
+  --modal-bg: rgba(255, 255, 255, 0.94);
   --modal-backdrop: rgba(0, 0, 0, 0.44);
+  --radius-card: 12px;
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
   --shadow-card: 0 8px 22px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
   --shadow-card-hover: 0 18px 40px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.10);
   --ambient-opacity: 0.34;
+
+  /* Unified Rarity Tier Gradients */
+  --tier-common-bg: #34c759;
+  --tier-holo-bg: linear-gradient(135deg, #38bdf8, #34d399);
+  --tier-v-bg: linear-gradient(135deg, #a855f7, #38bdf8);
+  --tier-vmax-bg: linear-gradient(135deg, #ec4899, #8b5cf6);
+  --tier-gold-bg: linear-gradient(135deg, #fde047, #ca8a04);
 
   /* Emil Kowalski / Apple Motion Curves */
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
@@ -45,107 +55,7 @@ html[data-theme="light"] {
   --ambient-c: rgba(244, 114, 182, 0.16);
 }
 
-/* --- Configurable Theme Presets (data-preset="apple|pokemon|midnight|emerald|sunset|mono") --- */
-html[data-preset="pokemon"] {
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-link: #1d4ed8;
-  --focus-ring: rgba(37, 99, 235, 0.36);
-  --ambient-a: rgba(250, 204, 21, 0.30);
-  --ambient-b: rgba(59, 130, 246, 0.28);
-  --ambient-c: rgba(239, 68, 68, 0.22);
-  --ambient-opacity: 0.42;
-}
-html[data-preset="pokemon"][data-theme="dark"] {
-  --bg: #080d1a;
-  --bg-elevated: #11192e;
-  --surface-glass: rgba(17, 25, 46, 0.80);
-  --surface-solid: #11192e;
-  --accent: #facc15;
-  --accent-hover: #fde047;
-  --accent-link: #60a5fa;
-  --focus-ring: rgba(250, 204, 21, 0.38);
-}
-
-html[data-preset="midnight"] {
-  --accent: #6366f1;
-  --accent-hover: #4f46e5;
-  --accent-link: #4f46e5;
-  --focus-ring: rgba(99, 102, 241, 0.36);
-  --ambient-a: rgba(99, 102, 241, 0.28);
-  --ambient-b: rgba(139, 92, 246, 0.24);
-  --ambient-c: rgba(14, 165, 233, 0.20);
-}
-html[data-preset="midnight"][data-theme="dark"] {
-  --bg: #060714;
-  --bg-elevated: #111329;
-  --surface-glass: rgba(17, 19, 41, 0.80);
-  --surface-solid: #111329;
-  --accent: #818cf8;
-  --accent-hover: #a5b4fc;
-  --accent-link: #818cf8;
-  --focus-ring: rgba(129, 140, 248, 0.40);
-}
-
-html[data-preset="emerald"] {
-  --accent: #059669;
-  --accent-hover: #047857;
-  --accent-link: #047857;
-  --focus-ring: rgba(5, 150, 105, 0.34);
-  --ambient-a: rgba(16, 185, 129, 0.24);
-  --ambient-b: rgba(20, 184, 166, 0.22);
-  --ambient-c: rgba(132, 204, 22, 0.16);
-}
-html[data-preset="emerald"][data-theme="dark"] {
-  --bg: #04100d;
-  --bg-elevated: #0d211b;
-  --surface-glass: rgba(13, 33, 27, 0.80);
-  --surface-solid: #0d211b;
-  --accent: #34d399;
-  --accent-hover: #6ee7b7;
-  --accent-link: #34d399;
-  --focus-ring: rgba(52, 211, 153, 0.38);
-}
-
-html[data-preset="sunset"] {
-  --accent: #ea580c;
-  --accent-hover: #c2410c;
-  --accent-link: #c2410c;
-  --focus-ring: rgba(234, 88, 12, 0.34);
-  --ambient-a: rgba(251, 146, 60, 0.26);
-  --ambient-b: rgba(244, 63, 94, 0.22);
-  --ambient-c: rgba(234, 179, 8, 0.20);
-}
-html[data-preset="sunset"][data-theme="dark"] {
-  --bg: #13090a;
-  --bg-elevated: #231215;
-  --surface-glass: rgba(35, 18, 21, 0.80);
-  --surface-solid: #231215;
-  --accent: #fb923c;
-  --accent-hover: #fdba74;
-  --accent-link: #fb923c;
-  --focus-ring: rgba(251, 146, 60, 0.38);
-}
-
-html[data-preset="mono"] {
-  --accent: #18181b;
-  --accent-hover: #27272a;
-  --accent-link: #18181b;
-  --focus-ring: rgba(24, 24, 27, 0.28);
-  --ambient-opacity: 0;
-}
-html[data-preset="mono"][data-theme="dark"] {
-  --bg: #09090b;
-  --bg-elevated: #18181b;
-  --surface-glass: rgba(24, 24, 27, 0.82);
-  --surface-solid: #18181b;
-  --accent: #fafafa;
-  --accent-hover: #e4e4e7;
-  --accent-link: #e4e4e7;
-  --focus-ring: rgba(250, 250, 250, 0.32);
-  --ambient-opacity: 0;
-}
-
+/* Base Dark Theme (placed BEFORE presets so preset overrides win cleanly in cascade) */
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #000000;
@@ -156,14 +66,15 @@ html[data-theme="dark"] {
   --surface-tertiary: rgba(118, 118, 128, 0.30);
   --text: #f5f5f7;
   --text-strong: #ffffff;
-  --muted: #98989d;
+  --muted: #a1a1a6;
   --hairline: rgba(255, 255, 255, 0.10);
   --hairline-strong: rgba(255, 255, 255, 0.18);
   --accent: #2997ff;
   --accent-hover: #40a3ff;
-  --accent-link: #2997ff;
+  --accent-link: #40a3ff;
+  --on-accent: #09090b;
   --focus-ring: rgba(41, 151, 255, 0.38);
-  --modal-bg: rgba(28, 28, 30, 0.90);
+  --modal-bg: rgba(28, 28, 30, 0.92);
   --modal-backdrop: rgba(0, 0, 0, 0.74);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.38);
@@ -171,6 +82,122 @@ html[data-theme="dark"] {
   --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.58);
   --shadow-card-hover: 0 24px 52px rgba(0, 0, 0, 0.78);
   --ambient-opacity: 0.26;
+}
+
+/* --- Configurable Theme Presets (data-preset="apple|pokemon|midnight|emerald|sunset|mono") --- */
+html[data-preset="pokemon"] {
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-link: #1d4ed8;
+  --on-accent: #ffffff;
+  --focus-ring: rgba(29, 78, 216, 0.36);
+  --ambient-a: rgba(250, 204, 21, 0.30);
+  --ambient-b: rgba(59, 130, 246, 0.28);
+  --ambient-c: rgba(239, 68, 68, 0.22);
+  --ambient-opacity: 0.42;
+}
+html[data-preset="pokemon"][data-theme="dark"] {
+  --bg: #080d1a;
+  --bg-elevated: #11192e;
+  --surface-glass: rgba(17, 25, 46, 0.80);
+  --surface-solid: #11192e;
+  --modal-bg: rgba(17, 25, 46, 0.92);
+  --accent: #facc15;
+  --accent-hover: #fde047;
+  --accent-link: #60a5fa;
+  --on-accent: #09090b;
+  --focus-ring: rgba(250, 204, 21, 0.38);
+}
+
+html[data-preset="midnight"] {
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-link: #4f46e5;
+  --on-accent: #ffffff;
+  --focus-ring: rgba(79, 70, 229, 0.36);
+  --ambient-a: rgba(99, 102, 241, 0.28);
+  --ambient-b: rgba(139, 92, 246, 0.24);
+  --ambient-c: rgba(14, 165, 233, 0.20);
+}
+html[data-preset="midnight"][data-theme="dark"] {
+  --bg: #060714;
+  --bg-elevated: #111329;
+  --surface-glass: rgba(17, 19, 41, 0.80);
+  --surface-solid: #111329;
+  --modal-bg: rgba(17, 19, 41, 0.92);
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-link: #a5b4fc;
+  --on-accent: #09090b;
+  --focus-ring: rgba(129, 140, 248, 0.40);
+}
+
+html[data-preset="emerald"] {
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-link: #047857;
+  --on-accent: #ffffff;
+  --focus-ring: rgba(4, 120, 87, 0.34);
+  --ambient-a: rgba(16, 185, 129, 0.24);
+  --ambient-b: rgba(20, 184, 166, 0.22);
+  --ambient-c: rgba(132, 204, 22, 0.16);
+}
+html[data-preset="emerald"][data-theme="dark"] {
+  --bg: #04100d;
+  --bg-elevated: #0d211b;
+  --surface-glass: rgba(13, 33, 27, 0.80);
+  --surface-solid: #0d211b;
+  --modal-bg: rgba(13, 33, 27, 0.92);
+  --accent: #34d399;
+  --accent-hover: #6ee7b7;
+  --accent-link: #34d399;
+  --on-accent: #04100d;
+  --focus-ring: rgba(52, 211, 153, 0.38);
+}
+
+html[data-preset="sunset"] {
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-link: #c2410c;
+  --on-accent: #ffffff;
+  --focus-ring: rgba(194, 65, 12, 0.34);
+  --ambient-a: rgba(251, 146, 60, 0.26);
+  --ambient-b: rgba(244, 63, 94, 0.22);
+  --ambient-c: rgba(234, 179, 8, 0.20);
+}
+html[data-preset="sunset"][data-theme="dark"] {
+  --bg: #13090a;
+  --bg-elevated: #231215;
+  --surface-glass: rgba(35, 18, 21, 0.80);
+  --surface-solid: #231215;
+  --modal-bg: rgba(35, 18, 21, 0.92);
+  --accent: #fb923c;
+  --accent-hover: #fdba74;
+  --accent-link: #fb923c;
+  --on-accent: #13090a;
+  --focus-ring: rgba(251, 146, 60, 0.38);
+}
+
+html[data-preset="mono"] {
+  --accent: #18181b;
+  --accent-hover: #27272a;
+  --accent-link: #18181b;
+  --on-accent: #ffffff;
+  --focus-ring: rgba(24, 24, 27, 0.28);
+  --ambient-opacity: 0;
+}
+html[data-preset="mono"][data-theme="dark"] {
+  --bg: #09090b;
+  --bg-elevated: #18181b;
+  --surface-glass: rgba(24, 24, 27, 0.82);
+  --surface-solid: #18181b;
+  --modal-bg: rgba(24, 24, 27, 0.94);
+  --accent: #fafafa;
+  --accent-hover: #e4e4e7;
+  --accent-link: #e4e4e7;
+  --on-accent: #09090b;
+  --focus-ring: rgba(250, 250, 250, 0.32);
+  --ambient-opacity: 0;
 }
 
 html[data-present="1"] .apple-nav,
@@ -210,6 +237,19 @@ body {
   position: relative;
 }
 
+/* Visually Hidden (Screen Reader Only) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Skip Link (WCAG 2.4.1) */
 .skip-link {
   position: fixed;
@@ -219,7 +259,7 @@ body {
   padding: 10px 18px;
   border-radius: 980px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: 0.875rem;
   text-decoration: none;
@@ -241,6 +281,16 @@ body {
 
 :focus:not(:focus-visible) {
   outline: none;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+input,
+textarea {
+  caret-color: var(--accent);
 }
 
 /* Subtle Apple-grade Ambient Prism Glow */
@@ -331,15 +381,6 @@ html[data-scrolled="true"] .apple-nav {
   }
 }
 
-.repo-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #34c759;
-  box-shadow: 0 0 0 2px rgba(52, 199, 89, 0.22);
-  flex-shrink: 0;
-}
-
 .brand-lockup {
   display: inline-flex;
   align-items: center;
@@ -413,6 +454,10 @@ html[data-present="1"] .nav-brand-title {
   height: 32px;
 }
 
+.icon-btn-sm::after {
+  inset: -6px;
+}
+
 html[data-theme="light"] .icon-sun { display: none; }
 html[data-theme="dark"] .icon-moon { display: none; }
 
@@ -478,6 +523,7 @@ html:has(dialog[open]:not([data-closing])) {
   line-height: 1.08;
   letter-spacing: -0.03em;
   color: var(--text-strong);
+  text-wrap: balance;
 }
 
 .hero-tagline {
@@ -570,23 +616,13 @@ html:has(dialog[open]:not([data-closing])) {
 .hero-link-btn-primary {
   background: var(--accent);
   border-color: transparent;
-  color: #ffffff;
-}
-
-html[data-preset="mono"][data-theme="dark"] .hero-link-btn-primary,
-html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary {
-  color: #09090b;
+  color: var(--on-accent);
 }
 
 .hero-link-btn-primary:hover {
   background: var(--accent-hover);
-  color: #ffffff;
+  color: var(--on-accent);
   border-color: transparent;
-}
-
-html[data-preset="mono"][data-theme="dark"] .hero-link-btn-primary:hover,
-html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
-  color: #09090b;
 }
 
 /* --- Footer --- */
@@ -623,9 +659,7 @@ html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
 
 /* --- Minimal Control Bar (Name Search + Rarity Filter Only) --- */
 .control-dock {
-  background: var(--surface-glass);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: var(--bg-elevated);
   border-radius: 18px;
   border: 0.5px solid var(--hairline);
   box-shadow: var(--shadow-sm);
@@ -658,14 +692,14 @@ html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
 
 .apple-search input {
   width: 100%;
-  min-height: 38px;
+  min-height: 40px;
   padding: 7px 42px 7px 34px;
   border-radius: 12px;
   border: 0.5px solid var(--hairline);
   background: var(--surface-secondary);
   color: var(--text-strong);
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: 1rem;
   letter-spacing: -0.01em;
   transition: background-color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), box-shadow 0.18s var(--ease-out-quint);
 }
@@ -742,7 +776,7 @@ html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
 .rarity-chip[aria-pressed="true"] {
   background: var(--accent);
   border-color: transparent;
-  color: #ffffff;
+  color: var(--on-accent);
   box-shadow: 0 2px 10px var(--focus-ring);
 }
 
@@ -753,20 +787,24 @@ html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
   flex-shrink: 0;
 }
 
-.chip-gold   { background: linear-gradient(135deg, #fde047, #ca8a04); }
-.chip-vmax   { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
-.chip-v      { background: linear-gradient(135deg, #a855f7, #38bdf8); }
-.chip-holo   { background: linear-gradient(135deg, #38bdf8, #34d399); }
-.chip-common { background: #34c759; }
+.chip-gold   { background: var(--tier-gold-bg); }
+.chip-vmax   { background: var(--tier-vmax-bg); }
+.chip-v      { background: var(--tier-v-bg); }
+.chip-holo   { background: var(--tier-holo-bg); }
+.chip-common { background: var(--tier-common-bg); }
 
 .rarity-chip[aria-pressed="true"] .chip-dot {
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 1.5px var(--on-accent);
 }
 
 @media (pointer: coarse) {
+  .apple-search input,
   .rarity-chip,
   .apple-btn,
-  .lineage-btn {
+  .lineage-btn,
+  .hero-link-btn,
+  .card-profile-link,
+  .contribdex-footer a {
     min-height: 44px;
   }
 }
@@ -805,15 +843,19 @@ html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
   }
 }
 
-@media (max-width: 390px) {
+@media (max-width: 540px) {
   .binder-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 10px;
+    gap: 16px 12px;
   }
 }
 
 .empty-state {
   grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   text-align: center;
   padding: 56px 20px;
   color: var(--muted);
@@ -822,6 +864,10 @@ html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
   border: 0.5px solid var(--hairline);
   font-size: 0.94rem;
   font-weight: 500;
+}
+
+.empty-state-text {
+  margin: 0;
 }
 
 /* --- Card Slot + Subtle Stagger Entrance + Apple Profile Pill --- */
@@ -842,26 +888,29 @@ html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
   align-items: stretch;
   gap: 8px;
   min-width: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: 200px 320px;
   --slot-accent: var(--accent);
+  --slot-ink: var(--on-accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card-slot {
+  .card-slot:not(.no-enter-anim) {
     animation: card-enter 0.36s var(--ease-out-quint) backwards;
     animation-delay: var(--enter-delay, 0ms);
   }
 }
 
-.card-slot[data-type="grass"]     { --slot-accent: #16a34a; }
-.card-slot[data-type="fire"]      { --slot-accent: #ea580c; }
-.card-slot[data-type="water"]     { --slot-accent: #0284c7; }
-.card-slot[data-type="lightning"] { --slot-accent: #ca8a04; }
-.card-slot[data-type="psychic"]   { --slot-accent: #9333ea; }
-.card-slot[data-type="fighting"]  { --slot-accent: #c2410c; }
-.card-slot[data-type="darkness"]  { --slot-accent: #475569; }
-.card-slot[data-type="dragon"]    { --slot-accent: #a16207; }
-.card-slot[data-type="metal"]     { --slot-accent: #64748b; }
-.card-slot[data-type="colorless"] { --slot-accent: var(--accent); }
+.card-slot[data-type="grass"]     { --slot-accent: #15803d; --slot-ink: #ffffff; }
+.card-slot[data-type="fire"]      { --slot-accent: #c2410c; --slot-ink: #ffffff; }
+.card-slot[data-type="water"]     { --slot-accent: #0369a1; --slot-ink: #ffffff; }
+.card-slot[data-type="lightning"] { --slot-accent: #854d0e; --slot-ink: #ffffff; }
+.card-slot[data-type="psychic"]   { --slot-accent: #7e22ce; --slot-ink: #ffffff; }
+.card-slot[data-type="fighting"]  { --slot-accent: #b45309; --slot-ink: #ffffff; }
+.card-slot[data-type="darkness"]  { --slot-accent: #334155; --slot-ink: #ffffff; }
+.card-slot[data-type="dragon"]    { --slot-accent: #854d0e; --slot-ink: #ffffff; }
+.card-slot[data-type="metal"]     { --slot-accent: #475569; --slot-ink: #ffffff; }
+.card-slot[data-type="colorless"] { --slot-accent: var(--accent); --slot-ink: var(--on-accent); }
 
 .card-frame-wrap {
   perspective: 960px;
@@ -870,9 +919,12 @@ html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
 }
 
 .card-profile-link {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  padding: 6px 10px;
+  min-height: 32px;
+  padding: 5px 10px;
   border-radius: 980px;
   background: var(--bg-elevated);
   border: 0.5px solid var(--hairline);
@@ -885,12 +937,11 @@ html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  box-shadow: var(--shadow-xs);
   transition: background-color 0.18s var(--ease-out-quint), color 0.18s var(--ease-out-quint), border-color 0.18s var(--ease-out-quint), transform 0.14s var(--ease-out-quint);
 }
 
 a.card-profile-link:hover {
-  color: #ffffff;
+  color: var(--slot-ink);
   background: var(--slot-accent);
   border-color: transparent;
   transform: translateY(-1px);
@@ -984,43 +1035,43 @@ a.card-profile-link:active {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
 }
 
-/* --- Vibrant Element Palettes (Classic Pokémon TCG) --- */
+/* --- Vibrant Element Palettes (Aligned with palette.ts WCAG AA tokens) --- */
 .pkmn-card[data-type="grass"] {
-  --body-a: #c3f56e;
-  --body-b: #82d93b;
-  --body-c: #52b824;
-  --ink: #122607;
-  --ink-muted: rgba(18, 38, 7, 0.72);
-  --orb-a: #7ce043;
-  --orb-b: #248a18;
+  --body-a: #b8ea6f;
+  --body-b: #74bf39;
+  --body-c: #52a624;
+  --ink: #102106;
+  --ink-muted: rgba(16, 33, 6, 0.84);
+  --orb-a: #4cb848;
+  --orb-b: #15803d;
   --orb-ink: #ffffff;
-  --art-a: #4ade80;
-  --art-b: #14532d;
+  --art-a: #4cb848;
+  --art-b: #165b28;
   --glow: rgba(74, 222, 128, 0.65);
 }
 
 .pkmn-card[data-type="fire"] {
-  --body-a: #ffad66;
-  --body-b: #ff6333;
-  --body-c: #dc2f1c;
-  --ink: #240803;
-  --ink-muted: rgba(36, 8, 3, 0.72);
-  --orb-a: #ff8538;
-  --orb-b: #c82214;
+  --body-a: #ffa468;
+  --body-b: #ea5d3b;
+  --body-c: #c93b1d;
+  --ink: #1a0602;
+  --ink-muted: rgba(26, 6, 2, 0.84);
+  --orb-a: #f97316;
+  --orb-b: #c2410c;
   --orb-ink: #ffffff;
-  --art-a: #fb923c;
-  --art-b: #7f1d1d;
+  --art-a: #f97316;
+  --art-b: #7c1d12;
   --glow: rgba(251, 113, 60, 0.70);
 }
 
 .pkmn-card[data-type="water"] {
-  --body-a: #8ee5ff;
-  --body-b: #3cb8f5;
+  --body-a: #8de1ff;
+  --body-b: #47a3e0;
   --body-c: #197fd4;
-  --ink: #061d33;
-  --ink-muted: rgba(6, 29, 51, 0.72);
-  --orb-a: #45caff;
-  --orb-b: #0863b8;
+  --ink: #041726;
+  --ink-muted: rgba(4, 23, 38, 0.84);
+  --orb-a: #38bdf8;
+  --orb-b: #0369a1;
   --orb-ink: #ffffff;
   --art-a: #38bdf8;
   --art-b: #0c4a6e;
@@ -1028,98 +1079,98 @@ a.card-profile-link:active {
 }
 
 .pkmn-card[data-type="lightning"] {
-  --body-a: #fff66e;
-  --body-b: #ffe024;
-  --body-c: #f5b400;
-  --ink: #291e02;
-  --ink-muted: rgba(41, 30, 2, 0.72);
-  --orb-a: #ffea3b;
-  --orb-b: #d98d00;
-  --orb-ink: #1f1700;
-  --art-a: #fde047;
-  --art-b: #854d0e;
+  --body-a: #fff26b;
+  --body-b: #f0b60c;
+  --body-c: #e09f00;
+  --ink: #1f1600;
+  --ink-muted: rgba(31, 22, 0, 0.84);
+  --orb-a: #facc15;
+  --orb-b: #eab308;
+  --orb-ink: #1f1600;
+  --art-a: #facc15;
+  --art-b: #713f12;
   --glow: rgba(250, 204, 21, 0.75);
 }
 
 .pkmn-card[data-type="psychic"] {
-  --body-a: #eb9ff7;
-  --body-b: #c468de;
+  --body-a: #e4b2ec;
+  --body-b: #b574c9;
   --body-c: #9338b8;
-  --ink: #240a2e;
-  --ink-muted: rgba(36, 10, 46, 0.72);
-  --orb-a: #d278f0;
-  --orb-b: #7422a0;
+  --ink: #1c0722;
+  --ink-muted: rgba(28, 7, 34, 0.84);
+  --orb-a: #a855f7;
+  --orb-b: #7e22ce;
   --orb-ink: #ffffff;
-  --art-a: #c084fc;
-  --art-b: #4c1d95;
+  --art-a: #a855f7;
+  --art-b: #3b0764;
   --glow: rgba(192, 132, 252, 0.72);
 }
 
 .pkmn-card[data-type="fighting"] {
-  --body-a: #f5b962;
-  --body-b: #e0822b;
-  --body-c: #bc5214;
-  --ink: #261003;
-  --ink-muted: rgba(38, 16, 3, 0.72);
-  --orb-a: #f08935;
-  --orb-b: #a13c0e;
+  --body-a: #f0bc74;
+  --body-b: #d17c38;
+  --body-c: #b45309;
+  --ink: #1c0c02;
+  --ink-muted: rgba(28, 12, 2, 0.84);
+  --orb-a: #d97706;
+  --orb-b: #b45309;
   --orb-ink: #ffffff;
-  --art-a: #f59e0b;
-  --art-b: #7c2d12;
+  --art-a: #d97706;
+  --art-b: #5c240a;
   --glow: rgba(245, 158, 11, 0.65);
 }
 
 .pkmn-card[data-type="darkness"] {
-  --body-a: #607894;
-  --body-b: #384e69;
-  --body-c: #1f2e42;
+  --body-a: #4e6177;
+  --body-b: #222f3f;
+  --body-c: #141e2c;
   --ink: #f8fafc;
-  --ink-muted: rgba(248, 250, 252, 0.78);
+  --ink-muted: rgba(248, 250, 252, 0.86);
   --orb-a: #475569;
-  --orb-b: #0f172a;
+  --orb-b: #1e293b;
   --orb-ink: #f8fafc;
-  --art-a: #475569;
-  --art-b: #090e1a;
+  --art-a: #334155;
+  --art-b: #0f172a;
   --glow: rgba(99, 102, 241, 0.58);
 }
 
 .pkmn-card[data-type="dragon"] {
-  --body-a: #f0ca6b;
-  --body-b: #c99d36;
-  --body-c: #99721a;
-  --ink: #241904;
-  --ink-muted: rgba(36, 25, 4, 0.72);
-  --orb-a: #facc15;
+  --body-a: #e6c87e;
+  --body-b: #b59442;
+  --body-c: #8e6c1e;
+  --ink: #1c1403;
+  --ink-muted: rgba(28, 20, 3, 0.84);
+  --orb-a: #ca8a04;
   --orb-b: #854d0e;
   --orb-ink: #fef9c3;
-  --art-a: #eab308;
-  --art-b: #422006;
+  --art-a: #ca8a04;
+  --art-b: #3f340e;
   --glow: rgba(234, 179, 8, 0.70);
 }
 
 .pkmn-card[data-type="metal"] {
-  --body-a: #e2e9f0;
-  --body-b: #b4c2d1;
-  --body-c: #8496a8;
-  --ink: #121b24;
-  --ink-muted: rgba(18, 27, 36, 0.7);
-  --orb-a: #cbd5e1;
-  --orb-b: #64748b;
-  --orb-ink: #0f172a;
+  --body-a: #dce3ea;
+  --body-b: #9aa7b4;
+  --body-c: #7c8c9c;
+  --ink: #10171f;
+  --ink-muted: rgba(16, 23, 31, 0.84);
+  --orb-a: #94a3b8;
+  --orb-b: #475569;
+  --orb-ink: #ffffff;
   --art-a: #94a3b8;
   --art-b: #1e293b;
   --glow: rgba(148, 163, 184, 0.65);
 }
 
 .pkmn-card[data-type="colorless"] {
-  --body-a: #ffffff;
-  --body-b: #e6ecf5;
-  --body-c: #cbd5e3;
-  --ink: #1b2230;
-  --ink-muted: rgba(27, 34, 48, 0.68);
+  --body-a: #f8fafd;
+  --body-b: #cfd7e3;
+  --body-c: #bac5d6;
+  --ink: #141a26;
+  --ink-muted: rgba(20, 26, 38, 0.82);
   --orb-a: #ffffff;
   --orb-b: #cbd5e1;
-  --orb-ink: #334155;
+  --orb-ink: #141a26;
   --art-a: #94a3b8;
   --art-b: #334155;
   --glow: rgba(148, 163, 184, 0.60);
@@ -1135,10 +1186,12 @@ a.card-profile-link:active {
 }
 
 .pkmn-card[data-rarity="v"] .card-inner {
-  background: radial-gradient(circle at 50% 34%, var(--art-a) 0%, var(--art-b) 62%, #0c1220 100%);
+  background:
+    linear-gradient(180deg, rgba(9, 13, 24, 0.52) 0%, rgba(9, 13, 24, 0.36) 50%, rgba(9, 13, 24, 0.64) 100%),
+    radial-gradient(circle at 50% 34%, var(--art-a) 0%, var(--art-b) 62%, #0c1220 100%);
   color: #ffffff;
   --ink: #ffffff;
-  --ink-muted: rgba(255, 255, 255, 0.8);
+  --ink-muted: rgba(255, 255, 255, 0.86);
 }
 
 .pkmn-card[data-rarity="vmax"] {
@@ -1147,12 +1200,13 @@ a.card-profile-link:active {
 
 .pkmn-card[data-rarity="vmax"] .card-inner {
   background:
+    linear-gradient(180deg, rgba(9, 13, 24, 0.50) 0%, rgba(9, 13, 24, 0.34) 50%, rgba(9, 13, 24, 0.64) 100%),
     radial-gradient(circle at 28% 22%, rgba(255, 59, 200, 0.58), transparent 54%),
     radial-gradient(circle at 78% 74%, rgba(56, 189, 248, 0.54), transparent 54%),
     linear-gradient(155deg, var(--art-a) 0%, #1a1033 70%, #090d18 100%);
   color: #ffffff;
   --ink: #ffffff;
-  --ink-muted: rgba(255, 255, 255, 0.82);
+  --ink-muted: rgba(255, 255, 255, 0.88);
 }
 
 .pkmn-card[data-rarity="gold"] {
@@ -1162,11 +1216,11 @@ a.card-profile-link:active {
 
 .pkmn-card[data-rarity="gold"] .card-inner {
   background:
-    radial-gradient(circle at 30% 20%, rgba(254, 249, 195, 0.48), transparent 50%),
-    linear-gradient(150deg, #c28d12 0%, #855808 42%, #422803 100%);
+    radial-gradient(circle at 30% 20%, rgba(254, 249, 195, 0.34), transparent 50%),
+    linear-gradient(150deg, #855808 0%, #5c3a04 48%, #2e1c02 100%);
   color: #fef9c3;
   --ink: #fef9c3;
-  --ink-muted: rgba(254, 249, 195, 0.82);
+  --ink-muted: rgba(254, 249, 195, 0.88);
 }
 
 
@@ -1182,7 +1236,7 @@ a.card-profile-link:active {
 }
 
 .card-evolves {
-  font-size: clamp(5px, 3.8cqi, 7.5px);
+  font-size: clamp(6px, 3.8cqi, 10.5px);
   font-weight: 700;
   font-style: italic;
   color: var(--ink-muted);
@@ -1341,7 +1395,7 @@ a.card-profile-link:active {
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.58));
   color: #1e293b;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(5.5px, 4.4cqi, 8.5px);
+  font-size: clamp(6px, 4.4cqi, 11px);
   font-weight: 700;
   text-align: center;
   white-space: nowrap;
@@ -1350,11 +1404,12 @@ a.card-profile-link:active {
   z-index: 2;
 }
 
+.pkmn-card[data-type="darkness"] .card-caption-bar,
 .pkmn-card[data-rarity="v"] .card-caption-bar,
 .pkmn-card[data-rarity="vmax"] .card-caption-bar,
 .pkmn-card[data-rarity="gold"] .card-caption-bar {
-  background: rgba(0, 0, 0, 0.35);
-  color: rgba(255, 255, 255, 0.92);
+  background: rgba(0, 0, 0, 0.38);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .card-attacks {
@@ -1381,6 +1436,7 @@ a.card-profile-link:active {
   padding-bottom: 0;
 }
 
+.pkmn-card[data-type="darkness"] .attack-row,
 .pkmn-card[data-rarity="v"] .attack-row,
 .pkmn-card[data-rarity="vmax"] .attack-row,
 .pkmn-card[data-rarity="gold"] .attack-row {
@@ -1407,7 +1463,7 @@ a.card-profile-link:active {
 
 .attack-title {
   font-weight: 800;
-  font-size: clamp(7.5px, 6.6cqi, 13px);
+  font-size: clamp(8px, 6.6cqi, 15px);
   line-height: 1.15;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1416,7 +1472,7 @@ a.card-profile-link:active {
 
 .attack-meta {
   color: var(--ink-muted);
-  font-size: clamp(5.5px, 4.6cqi, 9px);
+  font-size: clamp(6px, 4.6cqi, 11px);
   line-height: 1.15;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1426,7 +1482,7 @@ a.card-profile-link:active {
 .attack-dmg {
   font-variant-numeric: tabular-nums;
   font-weight: 900;
-  font-size: clamp(9px, 8cqi, 16px);
+  font-size: clamp(9px, 8cqi, 18px);
   line-height: 1;
 }
 
@@ -1439,12 +1495,13 @@ a.card-profile-link:active {
   padding: 2.5% 0;
   margin-top: 2%;
   border-top: 1px solid rgba(0, 0, 0, 0.14);
-  font-size: clamp(4.8px, 3.8cqi, 7.5px);
+  font-size: clamp(5.5px, 3.8cqi, 10px);
   font-weight: 700;
   color: var(--ink-muted);
   z-index: 2;
 }
 
+.pkmn-card[data-type="darkness"] .card-wr-bar,
 .pkmn-card[data-rarity="v"] .card-wr-bar,
 .pkmn-card[data-rarity="vmax"] .card-wr-bar,
 .pkmn-card[data-rarity="gold"] .card-wr-bar {
@@ -1476,7 +1533,7 @@ a.card-profile-link:active {
   border: 1px solid rgba(0, 0, 0, 0.16);
   background: rgba(255, 255, 255, 0.42);
   color: var(--ink);
-  font-size: clamp(5px, 4cqi, 8px);
+  font-size: clamp(5.8px, 4cqi, 10.5px);
   font-style: italic;
   line-height: 1.25;
   display: -webkit-box;
@@ -1486,12 +1543,13 @@ a.card-profile-link:active {
   z-index: 2;
 }
 
+.pkmn-card[data-type="darkness"] .card-bio-box,
 .pkmn-card[data-rarity="v"] .card-bio-box,
 .pkmn-card[data-rarity="vmax"] .card-bio-box,
 .pkmn-card[data-rarity="gold"] .card-bio-box {
   border-color: rgba(255, 255, 255, 0.26);
-  background: rgba(0, 0, 0, 0.28);
-  color: rgba(255, 255, 255, 0.92);
+  background: rgba(0, 0, 0, 0.34);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .card-foot {
@@ -1499,7 +1557,7 @@ a.card-profile-link:active {
   justify-content: space-between;
   align-items: center;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(5px, 4.2cqi, 8px);
+  font-size: clamp(5.8px, 4.2cqi, 10.5px);
   font-weight: 800;
   color: var(--ink-muted);
   padding-top: 2%;
@@ -1530,6 +1588,7 @@ a.card-profile-link:active {
 }
 
 .card-sparkle {
+  inset: -16%;
   opacity: 0;
   z-index: 5;
   transition: opacity 0.28s var(--ease-out-quint);
@@ -1541,15 +1600,9 @@ a.card-profile-link:active {
     radial-gradient(circle at 26% 82%, rgba(167, 243, 208, 0.9) 0 1.2px, transparent 2px),
     radial-gradient(circle at 64% 86%, rgba(255, 255, 255, 0.95) 0 1.1px, transparent 1.9px),
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0px 2px, transparent 2px 6px);
-  background-size: 130% 130%, 140% 140%, 125% 125%, 135% 135%, 150% 150%, 120% 120%, 16px 16px;
-  background-position:
-    calc(100% - var(--posx)) calc(100% - var(--posy)),
-    var(--posx) calc(100% - var(--posy)),
-    calc(100% - var(--posx)) var(--posy),
-    var(--posx) var(--posy),
-    calc(50% + (var(--posx) - 50%) * -0.8) calc(50% + (var(--posy) - 50%) * -0.8),
-    calc(50% + (var(--posx) - 50%) * 0.9) calc(50% + (var(--posy) - 50%) * 0.9),
-    var(--posx) var(--posy);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 16px 16px;
+  transform: translate3d(var(--sparkle-tx, 0%), var(--sparkle-ty, 0%), 0);
+  will-change: transform, opacity;
   mix-blend-mode: color-dodge;
 }
 
@@ -1750,9 +1803,7 @@ dialog#help-modal {
 
 dialog::backdrop {
   background-color: transparent;
-  backdrop-filter: blur(0px);
-  -webkit-backdrop-filter: blur(0px);
-  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-property: background-color, opacity, display, overlay;
   transition-duration: 0.24s;
   transition-timing-function: var(--ease-apple-sheet);
   transition-behavior: allow-discrete;
@@ -1760,14 +1811,10 @@ dialog::backdrop {
 
 :is(dialog[open]):where(:not([data-closing]))::backdrop {
   background-color: var(--modal-backdrop);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   transition-duration: 0.32s;
 
   @starting-style {
     background-color: transparent;
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
   }
 }
 
@@ -1780,7 +1827,7 @@ dialog::backdrop {
     max-width: 100vw;
     border-radius: 26px 26px 0 0;
     border-bottom: none;
-    padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -1888,6 +1935,8 @@ dialog.is-snapping {
 .modal-stage[data-type="fighting"]  { --stage-glow: rgba(245, 158, 11, 0.46); }
 .modal-stage[data-type="darkness"]  { --stage-glow: rgba(99, 102, 241, 0.44); }
 .modal-stage[data-type="dragon"]    { --stage-glow: rgba(234, 179, 8, 0.48); }
+.modal-stage[data-type="metal"]     { --stage-glow: rgba(148, 163, 184, 0.44); }
+.modal-stage[data-type="colorless"] { --stage-glow: rgba(148, 163, 184, 0.40); }
 .modal-stage[data-rarity="vmax"]    { --stage-glow: rgba(244, 114, 182, 0.54); }
 .modal-stage[data-rarity="gold"]    { --stage-glow: rgba(250, 204, 21, 0.58); }
 
@@ -2119,6 +2168,15 @@ dialog.is-snapping {
   color: var(--muted);
 }
 
+.hint-coarse {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .hint-fine { display: none; }
+  .hint-coarse { display: inline; }
+}
+
 .lineage-strip {
   display: flex;
   gap: 6px;
@@ -2160,7 +2218,7 @@ dialog.is-snapping {
 .lineage-btn[aria-current="true"] {
   background: var(--accent);
   border-color: transparent;
-  color: #ffffff;
+  color: var(--on-accent);
   box-shadow: 0 2px 10px var(--focus-ring);
 }
 
@@ -2214,7 +2272,7 @@ dialog.is-snapping {
 }
 
 .apple-btn-primary {
-  color: #ffffff;
+  color: var(--on-accent);
   background: var(--accent);
   border: 0.5px solid transparent;
 }
@@ -2262,19 +2320,19 @@ dialog.is-snapping {
   border-radius: 50%;
 }
 
-.tier-common { background: #34c759; }
-.tier-holo   { background: linear-gradient(135deg, #38bdf8, #818cf8); }
-.tier-v      { background: linear-gradient(135deg, #a855f7, #f472b6); }
-.tier-vmax   { background: linear-gradient(135deg, #ec4899, #facc15); }
-.tier-gold   { background: linear-gradient(135deg, #fde047, #ca8a04); }
+.tier-common { background: var(--tier-common-bg); }
+.tier-holo   { background: var(--tier-holo-bg); }
+.tier-v      { background: var(--tier-v-bg); }
+.tier-vmax   { background: var(--tier-vmax-bg); }
+.tier-gold   { background: var(--tier-gold-bg); }
 
-.help-formula {
+.help-body .help-formula {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem !important;
+  font-size: 0.75rem;
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--surface-secondary);
-  color: var(--text-strong) !important;
+  color: var(--text-strong);
   text-align: center;
 }
 
@@ -2373,8 +2431,36 @@ dialog.is-snapping {
     transition-duration: 0.1s;
   }
 
-  .pkmn-card {
+  .pkmn-card,
+  .card-shine,
+  .card-sparkle,
+  .card-glare,
+  .apple-nav,
+  .nav-brand-title,
+  .toast-item {
     transition: none;
+  }
+}
+
+/* Windows High Contrast / Forced Colors Mode */
+@media (forced-colors: active) {
+  .pkmn-card,
+  .control-dock,
+  .rarity-chip,
+  .apple-btn,
+  .lineage-btn,
+  .icon-btn,
+  dialog#card-modal,
+  dialog#help-modal {
+    border: 1px solid CanvasText;
+  }
+
+  .rarity-chip[aria-pressed="true"],
+  .lineage-btn[aria-current="true"],
+  .apple-btn-primary {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
   }
 }
 
@@ -2388,7 +2474,6 @@ dialog.is-snapping {
     <div class="apple-nav-inner">
       <div class="nav-left">
         <a id="repo-pill" class="repo-pill" href="#" target="_blank" rel="noopener noreferrer" hidden>
-          <span class="repo-dot" aria-hidden="true"></span>
           <span id="repo-name">ContribDex</span>
         </a>
       </div>
@@ -2451,14 +2536,15 @@ dialog.is-snapping {
 
     <section class="control-dock" aria-label="Filter cards by name and rarity">
       <div class="dock-simple">
-        <div class="apple-search" role="search">
+        <search class="apple-search">
+          <label for="search-input" class="sr-only">Search contributor by name</label>
           <svg class="search-glyph" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="9" cy="9" r="5.5"/>
             <path d="M13.5 13.5L17 17"/>
           </svg>
-          <input id="search-input" type="search" placeholder="Search by name..." aria-label="Search contributor by name" autocomplete="off" spellcheck="false" />
+          <input id="search-input" type="search" placeholder="Search by name..." autocomplete="off" spellcheck="false" />
           <kbd id="search-kbd" class="search-kbd" aria-hidden="true">⌘K</kbd>
-        </div>
+        </search>
 
         <div id="rarity-strip" class="rarity-strip" role="group" aria-label="Filter by rarity">
           <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">All</button>
@@ -2471,7 +2557,8 @@ dialog.is-snapping {
       </div>
     </section>
 
-    <main id="binder-grid" class="binder-grid" aria-live="polite"></main>
+    <div id="grid-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    <main id="binder-grid" class="binder-grid"></main>
 
     <footer class="contribdex-footer">
       <a href="https://github.com/Boblebol/contribdex" target="_blank" rel="noopener noreferrer">
@@ -2495,14 +2582,17 @@ dialog.is-snapping {
     </div>
 
     <div id="modal-stage" class="modal-stage"></div>
-    <p class="modal-holo-hint">Move pointer to tilt · Press F or Flip for stats · Arrows to browse</p>
+    <p class="modal-holo-hint">
+      <span class="hint-fine">Move pointer to tilt · Press F or Flip for stats · Arrows to browse</span>
+      <span class="hint-coarse">Drag card to tilt · Tap Flip for stats</span>
+    </p>
     <div id="lineage-strip" class="lineage-strip" aria-label="Evolution lineage"></div>
 
     <div class="modal-actions">
       <div class="modal-nav">
-        <button id="nav-prev" class="apple-btn apple-btn-secondary" type="button" aria-label="Previous card">← Prev</button>
+        <button id="nav-prev" class="apple-btn apple-btn-secondary" type="button" aria-label="Prev card">← Prev</button>
         <button id="nav-next" class="apple-btn apple-btn-secondary" type="button" aria-label="Next card">Next →</button>
-        <button id="flip-card-btn" class="apple-btn apple-btn-secondary" type="button" aria-pressed="false" aria-label="Flip card to view stats">Flip ↻</button>
+        <button id="flip-card-btn" class="apple-btn apple-btn-secondary" type="button" aria-pressed="false" aria-label="Flip card">Flip ↻</button>
         <button id="gyro-btn" class="apple-btn apple-btn-secondary" type="button" hidden>Gyro</button>
       </div>
       <div class="modal-share">
@@ -2538,8 +2628,8 @@ dialog.is-snapping {
 
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-12T17:50:55.762Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":"v1"},"site":{"theme":{"preset":"apple","mode":"auto"},"project":{"name":"ContribDex","tagline":"Turn Git contributors into collectible 3D holographic Pokémon cards.","description":"Zero-dependency, Git-agnostic collector binder generator. Builds a single-file interactive 3D HTML binder, dual-theme README SVG badges, and PR evolution deltas for GitHub, GitLab, Gitea, Bitbucket, or any local Git repository.","homepage":"https://boblebol.github.io/contribdex/","links":[{"label":"Repository","url":"https://github.com/Boblebol/contribdex"},{"label":"Usage Guide","url":"https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md"},{"label":"Architecture","url":"https://boblebol.github.io/contribdex/architecture.html"}],"highlights":["Zero runtime deps","Git-agnostic","3D Holo CSS","SVG README Badges"]}},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","bio":"Builds open-source dev tools and collectible contributor cards.","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":166,"highestRarity":"v","cards":[{"serial":1,"rarity":"common","stage":0,"evolvesFrom":null,"hp":50,"type":"psychic","scoreAtUnlock":1,"attacks":[{"name":"Psybeam","cost":1,"damage":20,"metric":""},{"name":"Shadow Ball","cost":2,"damage":60,"metric":""}],"statsSnapshot":{"commits":1,"prsMerged":0,"issuesClosed":0,"additions":1616,"deletions":273},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":2,"rarity":"holo","stage":1,"evolvesFrom":"Boblebol (Common)","hp":90,"type":"psychic","scoreAtUnlock":30,"attacks":[{"name":"Confusion","cost":1,"damage":40,"metric":""},{"name":"Shadow Ball","cost":2,"damage":90,"metric":""}],"statsSnapshot":{"commits":6,"prsMerged":0,"issuesClosed":0,"additions":7817,"deletions":1323},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"evolvesFrom":"Boblebol (Holo)","hp":150,"type":"psychic","scoreAtUnlock":124,"attacks":[{"name":"Psybeam","cost":2,"damage":80,"metric":""},{"name":"Psychic","cost":2,"damage":120,"metric":""}],"statsSnapshot":{"commits":24,"prsMerged":0,"issuesClosed":0,"additions":32310,"deletions":5468},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null}]}}}</script>
-  <script>(function () {
+  <script id="pokedex-data" type="application/json">{"schemaVersion":1,"generatedAt":"2026-12-13T15:06:30.681Z","repo":{"provider":"github","fullName":"Boblebol/contribdex","description":"Interactive 3D holographic Pokémon-style contributor binder generator for GitHub \u0026 GitLab","primaryLanguage":"HTML","stars":0,"url":"https://github.com/Boblebol/contribdex","latestRelease":"v1"},"site":{"theme":{"preset":"apple","mode":"auto"},"project":{"name":"ContribDex","tagline":"Turn Git contributors into collectible 3D holographic Pokémon cards.","description":"Zero-dependency, Git-agnostic collector binder generator. Builds a single-file interactive 3D HTML binder, dual-theme README SVG badges, and PR evolution deltas for GitHub, GitLab, Gitea, Bitbucket, or any local Git repository.","homepage":"https://boblebol.github.io/contribdex/","links":[{"label":"Repository","url":"https://github.com/Boblebol/contribdex"},{"label":"Usage Guide","url":"https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md"},{"label":"Architecture","url":"https://boblebol.github.io/contribdex/architecture.html"}],"highlights":["Zero runtime deps","Git-agnostic","3D Holo CSS","SVG README Badges"]}},"nextSerial":4,"contributors":{"github:10797812":{"id":"github:10797812","login":"Boblebol","name":"Boblebol","bio":"Builds open-source dev tools and collectible contributor cards.","avatarUrl":"https://avatars.githubusercontent.com/u/10797812?v=4","profileUrl":"https://github.com/Boblebol","currentScore":179,"highestRarity":"v","cards":[{"serial":1,"rarity":"common","stage":0,"evolvesFrom":null,"hp":50,"type":"psychic","scoreAtUnlock":1,"attacks":[{"name":"Psybeam","cost":1,"damage":20,"metric":""},{"name":"Shadow Ball","cost":2,"damage":60,"metric":""}],"statsSnapshot":{"commits":1,"prsMerged":0,"issuesClosed":0,"additions":1616,"deletions":273},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":2,"rarity":"holo","stage":1,"evolvesFrom":"Boblebol (Common)","hp":90,"type":"psychic","scoreAtUnlock":30,"attacks":[{"name":"Confusion","cost":1,"damage":40,"metric":""},{"name":"Shadow Ball","cost":2,"damage":90,"metric":""}],"statsSnapshot":{"commits":6,"prsMerged":0,"issuesClosed":0,"additions":7817,"deletions":1323},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null},{"serial":3,"rarity":"v","stage":2,"evolvesFrom":"Boblebol (Holo)","hp":150,"type":"psychic","scoreAtUnlock":124,"attacks":[{"name":"Psybeam","cost":2,"damage":80,"metric":""},{"name":"Psychic","cost":2,"damage":120,"metric":""}],"statsSnapshot":{"commits":24,"prsMerged":0,"issuesClosed":0,"additions":32310,"deletions":5468},"unlockedAt":"2026-12-12T16:49:49.645Z","releaseTag":null}]}}}</script>
+  <script id="contribdex-runtime">(function () {
   'use strict';
 
   var dataEl = document.getElementById('pokedex-data');
@@ -2550,7 +2640,7 @@ dialog.is-snapping {
   var searchQuery = '';
   var rarityFilter = 'all';
 
-  var SHARED_PALETTE = {"rarities":{"common":{"label":"COMMON","stageLabel":"BASIC","pips":"◆","borderStart":"#e5e9f0","borderMid":"#c4ccd8","borderEnd":"#d8dee8","accent":"#64748b","frame":"#cfd7e2","holo":false,"fullArt":false},"holo":{"label":"HOLO","stageLabel":"STAGE 1","pips":"◆◆","borderStart":"#bae6fd","borderMid":"#f5d0fe","borderEnd":"#fde68a","accent":"#0284c7","frame":"#93c5fd","holo":true,"fullArt":false},"v":{"label":"V","stageLabel":"STAGE 2","pips":"★","borderStart":"#67e8f9","borderMid":"#c084fc","borderEnd":"#f472b6","accent":"#a855f7","frame":"#c084fc","holo":true,"fullArt":true},"vmax":{"label":"VMAX","stageLabel":"VMAX","pips":"★★","borderStart":"#fb7185","borderMid":"#facc15","borderEnd":"#38bdf8","accent":"#f43f5e","frame":"#f43f5e","holo":true,"fullArt":true},"gold":{"label":"GOLD","stageLabel":"GOLD","pips":"👑","borderStart":"#fef9c3","borderMid":"#eab308","borderEnd":"#a16207","accent":"#ca8a04","frame":"#eab308","holo":true,"fullArt":true}},"elements":{"lightning":{"label":"Lightning","symbol":"⚡","weakness":"fighting","retreat":1,"bodyA":"#fff26b","bodyB":"#f0b60c","ink":"#1f1600","artA":"#facc15","artB":"#713f12","orb":"#eab308","orbInk":"#1f1600"},"fire":{"label":"Fire","symbol":"🔥","weakness":"water","retreat":2,"bodyA":"#ffa468","bodyB":"#ea5d3b","ink":"#1a0602","artA":"#f97316","artB":"#7c1d12","orb":"#c2410c","orbInk":"#ffffff"},"water":{"label":"Water","symbol":"💧","weakness":"lightning","retreat":1,"bodyA":"#8de1ff","bodyB":"#47a3e0","ink":"#041726","artA":"#38bdf8","artB":"#0c4a6e","orb":"#0369a1","orbInk":"#ffffff"},"metal":{"label":"Metal","symbol":"⚙","weakness":"fire","retreat":2,"bodyA":"#dce3ea","bodyB":"#9aa7b4","ink":"#10171f","artA":"#94a3b8","artB":"#1e293b","orb":"#475569","orbInk":"#ffffff"},"psychic":{"label":"Psychic","symbol":"✦","weakness":"darkness","retreat":1,"bodyA":"#e4b2ec","bodyB":"#b574c9","ink":"#1c0722","artA":"#a855f7","artB":"#3b0764","orb":"#7e22ce","orbInk":"#ffffff"},"fighting":{"label":"Fighting","symbol":"★","weakness":"psychic","retreat":2,"bodyA":"#f0bc74","bodyB":"#d17c38","ink":"#1c0c02","artA":"#d97706","artB":"#5c240a","orb":"#b45309","orbInk":"#ffffff"},"darkness":{"label":"Darkness","symbol":"☾","weakness":"grass","retreat":1,"bodyA":"#4e6177","bodyB":"#222f3f","ink":"#f8fafc","artA":"#334155","artB":"#0f172a","orb":"#1e293b","orbInk":"#f8fafc"},"dragon":{"label":"Dragon","symbol":"❖","weakness":"dragon","retreat":2,"bodyA":"#e6c87e","bodyB":"#b59442","ink":"#1c1403","artA":"#ca8a04","artB":"#3f340e","orb":"#854d0e","orbInk":"#fef9c3"},"grass":{"label":"Grass","symbol":"♣","weakness":"fire","retreat":1,"bodyA":"#b8ea6f","bodyB":"#74bf39","ink":"#102106","artA":"#4cb848","artB":"#165b28","orb":"#15803d","orbInk":"#ffffff"},"colorless":{"label":"Colorless","symbol":"◈","weakness":"fighting","retreat":1,"bodyA":"#f8fafd","bodyB":"#cfd7e3","ink":"#141a26","artA":"#94a3b8","artB":"#334155","orb":"#cbd5e1","orbInk":"#141a26"}}};
+  var SHARED_PALETTE = {"rarities":{"common":{"label":"COMMON","stageLabel":"BASIC","pips":"◆","borderStart":"#e5e9f0","borderMid":"#c4ccd8","borderEnd":"#d8dee8","accent":"#64748b","frame":"#cfd7e2","holo":false,"fullArt":false},"holo":{"label":"HOLO","stageLabel":"STAGE 1","pips":"◆◆","borderStart":"#bae6fd","borderMid":"#f5d0fe","borderEnd":"#fde68a","accent":"#0284c7","frame":"#93c5fd","holo":true,"fullArt":false},"v":{"label":"V","stageLabel":"STAGE 2","pips":"★","borderStart":"#67e8f9","borderMid":"#c084fc","borderEnd":"#f472b6","accent":"#a855f7","frame":"#c084fc","holo":true,"fullArt":true},"vmax":{"label":"VMAX","stageLabel":"VMAX","pips":"★★","borderStart":"#fb7185","borderMid":"#facc15","borderEnd":"#38bdf8","accent":"#f43f5e","frame":"#f43f5e","holo":true,"fullArt":true},"gold":{"label":"GOLD","stageLabel":"GOLD","pips":"★★★","borderStart":"#fef9c3","borderMid":"#eab308","borderEnd":"#a16207","accent":"#ca8a04","frame":"#eab308","holo":true,"fullArt":true}},"elements":{"lightning":{"label":"Lightning","symbol":"Z","iconPath":"M9.5 1.5L3.5 9h4l-1 5.5 6-7.5h-4l1-5.5z","weakness":"fighting","retreat":1,"bodyA":"#fff26b","bodyB":"#f0b60c","ink":"#1f1600","artA":"#facc15","artB":"#713f12","orb":"#eab308","orbInk":"#1f1600"},"fire":{"label":"Fire","symbol":"F","iconPath":"M8 1.5c1.5 2.5 4.5 4.2 4.5 7.5a4.5 4.5 0 1 1-9 0c0-2 1.2-3.8 2.2-5 0 1.4.8 2.2 1.5 2.2C7.2 4.5 7.5 2.8 8 1.5z","weakness":"water","retreat":2,"bodyA":"#ffa468","bodyB":"#ea5d3b","ink":"#1a0602","artA":"#f97316","artB":"#7c1d12","orb":"#c2410c","orbInk":"#ffffff"},"water":{"label":"Water","symbol":"W","iconPath":"M8 1.8C8 1.8 3.2 7 3.2 10.2a4.8 4.8 0 1 0 9.6 0C12.8 7 8 1.8 8 1.8z","weakness":"lightning","retreat":1,"bodyA":"#8de1ff","bodyB":"#47a3e0","ink":"#041726","artA":"#38bdf8","artB":"#0c4a6e","orb":"#0369a1","orbInk":"#ffffff"},"metal":{"label":"Metal","symbol":"M","iconPath":"M8 2.2l5 2.9v5.8L8 13.8 3 10.9V5.1L8 2.2zm0 3.2a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z","weakness":"fire","retreat":2,"bodyA":"#dce3ea","bodyB":"#9aa7b4","ink":"#10171f","artA":"#94a3b8","artB":"#1e293b","orb":"#475569","orbInk":"#ffffff"},"psychic":{"label":"Psychic","symbol":"P","iconPath":"M8 2.5C4.5 2.5 2 8 2 8s2.5 5.5 6 5.5S14 8 14 8s-2.5-5.5-6-5.5zm0 8a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z","weakness":"darkness","retreat":1,"bodyA":"#e4b2ec","bodyB":"#b574c9","ink":"#1c0722","artA":"#a855f7","artB":"#3b0764","orb":"#7e22ce","orbInk":"#ffffff"},"fighting":{"label":"Fighting","symbol":"K","iconPath":"M4 7.5V5a1 1 0 0 1 2 0v1.5h1V4.5a1 1 0 0 1 2 0v2h1V5a1 1 0 0 1 2 0v4.5a4 4 0 0 1-4 4H7a3 3 0 0 1-3-3v-3z","weakness":"psychic","retreat":2,"bodyA":"#f0bc74","bodyB":"#d17c38","ink":"#1c0c02","artA":"#d97706","artB":"#5c240a","orb":"#b45309","orbInk":"#ffffff"},"darkness":{"label":"Darkness","symbol":"D","iconPath":"M11.8 10.5A5.2 5.2 0 0 1 5.5 4.2a5.5 5.5 0 1 0 6.3 6.3z","weakness":"grass","retreat":1,"bodyA":"#4e6177","bodyB":"#222f3f","ink":"#f8fafc","artA":"#334155","artB":"#0f172a","orb":"#1e293b","orbInk":"#f8fafc"},"dragon":{"label":"Dragon","symbol":"R","iconPath":"M8 1.8L13.5 8 8 14.2 2.5 8 8 1.8zm0 3.2L5.3 8 8 11l2.7-3L8 5z","weakness":"dragon","retreat":2,"bodyA":"#e6c87e","bodyB":"#b59442","ink":"#1c1403","artA":"#ca8a04","artB":"#3f340e","orb":"#854d0e","orbInk":"#fef9c3"},"grass":{"label":"Grass","symbol":"G","iconPath":"M13 3C8 3 4 6.2 3.5 11.5c1-.8 2.6-1.4 4.5-1.5 3.5-.2 5.5-2.8 5-7zM3 13l4.5-4.5","weakness":"fire","retreat":1,"bodyA":"#b8ea6f","bodyB":"#74bf39","ink":"#102106","artA":"#4cb848","artB":"#165b28","orb":"#15803d","orbInk":"#ffffff"},"colorless":{"label":"Colorless","symbol":"C","iconPath":"M8 2l1.6 4.4L14 8l-4.4 1.6L8 14l-1.6-4.4L2 8l4.4-1.6L8 2z","weakness":"fighting","retreat":1,"bodyA":"#f8fafd","bodyB":"#cfd7e3","ink":"#141a26","artA":"#94a3b8","artB":"#334155","orb":"#cbd5e1","orbInk":"#141a26"}}};
   var RARITY_RANK = { common: 1, holo: 2, v: 3, vmax: 4, gold: 5 };
   var RARITY_STAGE = {};
   var RARITY_PIPS = {};
@@ -2564,6 +2654,7 @@ dialog.is-snapping {
     RARITY_LABEL[k] = r.label;
   });
   var ELEMENT_SYMBOL = {};
+  var ELEMENT_ICON_PATH = {};
   var ELEMENT_LABEL = {};
   var ELEMENT_COLORS = {};
   var ELEMENT_WEAKNESS = {};
@@ -2571,8 +2662,9 @@ dialog.is-snapping {
   Object.keys(SHARED_PALETTE.elements || {}).forEach(function (k) {
     var e = SHARED_PALETTE.elements[k];
     ELEMENT_SYMBOL[k] = e.symbol;
+    ELEMENT_ICON_PATH[k] = e.iconPath || '';
     ELEMENT_LABEL[k] = e.label;
-    ELEMENT_COLORS[k] = { a: e.bodyA, b: e.bodyB, ink: e.ink, orb: e.orb, orbInk: e.orbInk };
+    ELEMENT_COLORS[k] = { a: e.bodyA, b: e.bodyB, ink: e.ink, orb: e.orb, orbInk: e.orbInk, artA: e.artA, artB: e.artB };
     ELEMENT_WEAKNESS[k] = e.weakness || 'fighting';
     ELEMENT_RETREAT[k] = e.retreat || 1;
   });
@@ -2585,6 +2677,7 @@ dialog.is-snapping {
   var lastFocusedBeforeModal = null;
 
   var grid = document.getElementById('binder-grid');
+  var gridStatus = document.getElementById('grid-status');
   var repoPill = document.getElementById('repo-pill');
   var repoNameEl = document.getElementById('repo-name');
   var repoTitleEl = document.getElementById('repo-title');
@@ -2628,9 +2721,18 @@ dialog.is-snapping {
   document.documentElement.setAttribute('data-preset', activePreset);
 
   if (themeConfig.accent && /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(themeConfig.accent)) {
+    var hex = themeConfig.accent.slice(1);
+    if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+    var rgb = [0, 2, 4].map(function (idx) {
+      var c = parseInt(hex.slice(idx, idx + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    var lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    var onAccent = lum > 0.34 ? '#09090b' : '#ffffff';
     document.documentElement.style.setProperty('--accent', themeConfig.accent);
     document.documentElement.style.setProperty('--accent-hover', themeConfig.accent);
     document.documentElement.style.setProperty('--accent-link', themeConfig.accent);
+    document.documentElement.style.setProperty('--on-accent', onAccent);
   }
 
   function applyTheme(theme) {
@@ -2675,7 +2777,8 @@ dialog.is-snapping {
       repoPill.hidden = false;
     }
     if (repoSubtitle) {
-      repoSubtitle.textContent = state.repo.fullName + ' · ' + contributors.length + ' contributor' + (contributors.length === 1 ? '' : 's') + ' · ' + totalCards + ' cards';
+      var countsText = contributors.length + ' contributor' + (contributors.length === 1 ? '' : 's') + ' · ' + totalCards + ' cards';
+      repoSubtitle.textContent = displayTitle === state.repo.fullName ? countsText : state.repo.fullName + ' · ' + countsText;
     }
   }
 
@@ -2739,6 +2842,19 @@ dialog.is-snapping {
       });
       projectMetaEl.hidden = false;
     }
+  }
+
+  function createElementIconSvg(type) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('width', '64%');
+    svg.setAttribute('height', '64%');
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', ELEMENT_ICON_PATH[type] || ELEMENT_ICON_PATH.colorless || 'M8 2l1.6 4.4L14 8l-4.4 1.6L8 14l-1.6-4.4L2 8l4.4-1.6L8 2z');
+    svg.appendChild(path);
+    return svg;
   }
 
   function el(tag, className, text) {
@@ -2867,6 +2983,9 @@ dialog.is-snapping {
       swiping = true;
       swipeStartX = e.clientX;
       swipeStartY = e.clientY;
+      if (typeof item.setPointerCapture === 'function' && e.pointerId !== undefined) {
+        try { item.setPointerCapture(e.pointerId); } catch (_e) {}
+      }
       item.classList.add('is-swiping');
       pause();
     });
@@ -2965,6 +3084,7 @@ dialog.is-snapping {
     var deltaY = 0;
     var dragging = false;
     var activePointerId = null;
+    var cachedSheetHeight = 420;
 
     function setDragProgress(p) {
       var clamped = Math.max(0, Math.min(1, p));
@@ -2982,6 +3102,7 @@ dialog.is-snapping {
       startY = e.clientY;
       startTime = performance.now();
       deltaY = 0;
+      cachedSheetHeight = Math.max(240, (dialogEl.offsetHeight || 420) * 0.65);
       dialogEl.classList.remove('is-snapping');
       dialogEl.classList.add('is-dragging');
       document.documentElement.classList.add('is-sheet-dragging');
@@ -2998,8 +3119,7 @@ dialog.is-snapping {
         setDragProgress(0);
       } else {
         deltaY = raw;
-        var sheetHeight = Math.max(240, (dialogEl.offsetHeight || 420) * 0.65);
-        setDragProgress(deltaY / sheetHeight);
+        setDragProgress(deltaY / cachedSheetHeight);
       }
       dialogEl.style.transform = 'translateY(' + deltaY.toFixed(1) + 'px)';
     }
@@ -3071,12 +3191,16 @@ dialog.is-snapping {
     var ry = (dx * maxTilt * 2).toFixed(2) + 'deg';
     var posx = (50 + dx * 60).toFixed(1) + '%';
     var posy = (50 + dy * 60).toFixed(1) + '%';
+    var sparkleTx = (-dx * 14).toFixed(2) + '%';
+    var sparkleTy = (-dy * 14).toFixed(2) + '%';
     var angle = (125 + dx * 45 - dy * 25).toFixed(1) + 'deg';
 
     cardEl.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
     cardEl.style.setProperty('--my', (y * 100).toFixed(1) + '%');
     cardEl.style.setProperty('--posx', posx);
     cardEl.style.setProperty('--posy', posy);
+    cardEl.style.setProperty('--sparkle-tx', sparkleTx);
+    cardEl.style.setProperty('--sparkle-ty', sparkleTy);
     cardEl.style.setProperty('--hyp', hyp.toFixed(3));
     cardEl.style.setProperty('--angle', angle);
     cardEl.style.setProperty('--rx', rx);
@@ -3093,6 +3217,8 @@ dialog.is-snapping {
     cardEl.style.setProperty('--my', '50%');
     cardEl.style.setProperty('--posx', '50%');
     cardEl.style.setProperty('--posy', '50%');
+    cardEl.style.setProperty('--sparkle-tx', '0%');
+    cardEl.style.setProperty('--sparkle-ty', '0%');
     cardEl.style.setProperty('--hyp', '0');
     cardEl.style.setProperty('--angle', '130deg');
     cardEl.style.setProperty('--rx', '0deg');
@@ -3116,6 +3242,15 @@ dialog.is-snapping {
     var springRaf = 0;
     var lastTime = 0;
     var demoRaf = 0;
+    var cachedRect = null;
+
+    function refreshRect() {
+      cachedRect = cardEl.getBoundingClientRect();
+    }
+
+    function clearRect() {
+      cachedRect = null;
+    }
 
     function cancelDemo() {
       if (demoRaf) {
@@ -3175,7 +3310,8 @@ dialog.is-snapping {
 
     function updateFromClient(clientX, clientY) {
       cancelDemo();
-      var rect = cardEl.getBoundingClientRect();
+      var rect = cachedRect || cardEl.getBoundingClientRect();
+      cachedRect = rect;
       if (!rect.width || !rect.height) return;
       spring.tx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       spring.ty = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
@@ -3184,11 +3320,16 @@ dialog.is-snapping {
       ensureSpringRunning();
     }
 
+    function onPointerEnter() {
+      refreshRect();
+    }
+
     function onPointerMove(e) {
       updateFromClient(e.clientX, e.clientY);
     }
 
     function onPointerDown(e) {
+      refreshRect();
       if (isForeground) {
         updateFromClient(e.clientX, e.clientY);
       }
@@ -3202,6 +3343,7 @@ dialog.is-snapping {
 
     function onReset() {
       cancelDemo();
+      clearRect();
       spring.active = false;
       spring.tx = 0.5;
       spring.ty = 0.5;
@@ -3209,10 +3351,15 @@ dialog.is-snapping {
       ensureSpringRunning();
     }
 
+    target.addEventListener('pointerenter', onPointerEnter);
     target.addEventListener('pointermove', onPointerMove);
     target.addEventListener('pointerdown', onPointerDown);
     target.addEventListener('pointerleave', onReset);
     target.addEventListener('pointercancel', onReset);
+    window.addEventListener('resize', clearRect, { passive: true });
+    if (!isForeground) {
+      window.addEventListener('scroll', clearRect, { passive: true });
+    }
     if (isForeground) {
       target.addEventListener('pointerup', onReset);
       cardEl.addEventListener('touchmove', onTouchMove, { passive: false });
@@ -3245,10 +3392,16 @@ dialog.is-snapping {
     return function cleanup() {
       cancelDemo();
       stopSpring();
+      clearRect();
+      target.removeEventListener('pointerenter', onPointerEnter);
       target.removeEventListener('pointermove', onPointerMove);
       target.removeEventListener('pointerdown', onPointerDown);
       target.removeEventListener('pointerleave', onReset);
       target.removeEventListener('pointercancel', onReset);
+      window.removeEventListener('resize', clearRect);
+      if (!isForeground) {
+        window.removeEventListener('scroll', clearRect);
+      }
       if (isForeground) {
         target.removeEventListener('pointerup', onReset);
         cardEl.removeEventListener('touchmove', onTouchMove);
@@ -3276,7 +3429,10 @@ dialog.is-snapping {
     var cardEl = el('article', 'pkmn-card' + (options.foreground ? ' is-foreground' : ''));
     cardEl.setAttribute('data-rarity', card.rarity);
     cardEl.setAttribute('data-type', card.type);
-    cardEl.setAttribute('tabindex', '0');
+    if (!options.foreground) {
+      cardEl.setAttribute('role', 'button');
+      cardEl.setAttribute('tabindex', '0');
+    }
     cardEl.setAttribute('aria-label', (contributor.name || contributor.login) + ', ' + (RARITY_STAGE[card.rarity] || card.rarity) + ', ' + card.hp + ' HP');
 
     cardEl.appendChild(el('div', 'card-shine'));
@@ -3295,7 +3451,10 @@ dialog.is-snapping {
     var hpGroup = el('div', 'card-hp-group');
     hpGroup.appendChild(el('span', 'card-hp-label', 'HP'));
     hpGroup.appendChild(el('span', 'card-hp', card.hp));
-    hpGroup.appendChild(el('span', 'energy-orb', ELEMENT_SYMBOL[card.type] || '◈'));
+    var energyOrb = el('span', 'energy-orb');
+    energyOrb.setAttribute('aria-hidden', 'true');
+    energyOrb.appendChild(createElementIconSvg(card.type));
+    hpGroup.appendChild(energyOrb);
     head.appendChild(hpGroup);
     inner.appendChild(head);
 
@@ -3315,7 +3474,13 @@ dialog.is-snapping {
       img.alt = contributor.login;
       img.width = 96;
       img.height = 96;
-      img.loading = 'lazy';
+      img.decoding = 'async';
+      if (options.foreground || options.priority) {
+        img.loading = 'eager';
+        img.fetchPriority = 'high';
+      } else {
+        img.loading = 'lazy';
+      }
       img.onerror = function () {
         img.replaceWith(fallback);
       };
@@ -3362,9 +3527,11 @@ dialog.is-snapping {
     var weakColors = ELEMENT_COLORS[weakType] || ELEMENT_COLORS.colorless;
     var weakItem = el('span', 'wr-item');
     weakItem.appendChild(el('span', '', 'Weakness'));
-    var weakOrb = el('span', 'wr-orb', ELEMENT_SYMBOL[weakType] || '◈');
+    var weakOrb = el('span', 'wr-orb');
+    weakOrb.setAttribute('aria-hidden', 'true');
     weakOrb.style.background = weakColors.orb;
     weakOrb.style.color = weakColors.orbInk || '#ffffff';
+    weakOrb.appendChild(createElementIconSvg(weakType));
     weakItem.appendChild(weakOrb);
     weakItem.appendChild(el('span', '', '×2'));
     wrBar.appendChild(weakItem);
@@ -3373,9 +3540,11 @@ dialog.is-snapping {
     retreatItem.appendChild(el('span', '', 'Retreat'));
     var retreatCount = Math.max(1, Math.min(3, Number(ELEMENT_RETREAT[card.type]) || 1));
     for (var r = 0; r < retreatCount; r++) {
-      var retOrb = el('span', 'wr-orb', '◈');
+      var retOrb = el('span', 'wr-orb');
+      retOrb.setAttribute('aria-hidden', 'true');
       retOrb.style.background = '#e2e8f0';
       retOrb.style.color = '#1e293b';
+      retOrb.appendChild(createElementIconSvg('colorless'));
       retreatItem.appendChild(retOrb);
     }
     wrBar.appendChild(retreatItem);
@@ -3401,9 +3570,11 @@ dialog.is-snapping {
     var border = RARITY_FRAME[card.rarity] || '#cfd7e2';
     var palette = ELEMENT_COLORS[card.type] || ELEMENT_COLORS.colorless;
     var isFullArt = card.rarity === 'v' || card.rarity === 'vmax' || card.rarity === 'gold';
-    var bgA = card.rarity === 'gold' ? '#b48212' : isFullArt ? palette.orb : palette.a;
-    var bgB = card.rarity === 'gold' ? '#3f2804' : isFullArt ? '#0f172a' : palette.b;
-    var ink = isFullArt ? '#ffffff' : palette.ink;
+    var isDarkBody = isFullArt || card.type === 'darkness';
+    var bgA = card.rarity === 'gold' ? '#855808' : isFullArt ? (palette.artB || '#1e293b') : palette.a;
+    var bgB = card.rarity === 'gold' ? '#2e1c02' : isFullArt ? '#090d18' : palette.b;
+    var ink = card.rarity === 'gold' ? '#fef9c3' : isFullArt ? '#ffffff' : palette.ink;
+    var iconPath = ELEMENT_ICON_PATH[card.type] || ELEMENT_ICON_PATH.colorless || '';
     var name = escapeXml((contributor.name || contributor.login).slice(0, 20));
     var initials = escapeXml((contributor.login || '?').slice(0, 2).toUpperCase());
     var serial = '#' + String(card.serial).padStart(3, '0');
@@ -3427,9 +3598,10 @@ dialog.is-snapping {
     };
 
     return [
-      '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448">',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448" role="img" aria-label="' + name + ' · ' + escapeXml(card.rarity.toUpperCase()) + ' · ' + card.scoreAtUnlock + ' pts">',
       '  <defs>',
       '    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bgA + '"/><stop offset="100%" stop-color="' + bgB + '"/></linearGradient>',
+      '    <linearGradient id="art" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + (palette.artA || palette.orb) + '"/><stop offset="100%" stop-color="' + (palette.artB || '#0f172a') + '"/></linearGradient>',
       '  </defs>',
       '  <rect x="4" y="4" width="312" height="440" rx="18" fill="' + border + '"/>',
       '  <rect x="14" y="14" width="292" height="420" rx="12" fill="url(#bg)"/>',
@@ -3438,13 +3610,13 @@ dialog.is-snapping {
       '  <text x="86" y="39" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="16" font-weight="900">' + name + '</text>',
       '  <text x="268" y="39" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="14" font-weight="900">HP ' + card.hp + '</text>',
       '  <circle cx="284" cy="34" r="10" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="1.5"/>',
-      '  <text x="284" y="38" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="11" font-weight="900">' + sym + '</text>',
-      evo ? '  <text x="26" y="53" fill="' + ink + '" fill-opacity="0.78" font-family="system-ui,sans-serif" font-size="9.5" font-style="italic" font-weight="700">' + evo + '</text>' : '',
-      '  <rect x="24" y="60" width="272" height="146" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
+      '  <g transform="translate(277.6, 27.6) scale(0.8)" fill="' + (palette.orbInk || '#ffffff') + '"><path d="' + iconPath + '"/></g>',
+      evo ? '  <text x="26" y="53" fill="' + ink + '" fill-opacity="0.84" font-family="system-ui,sans-serif" font-size="9.5" font-style="italic" font-weight="700">' + evo + '</text>' : '',
+      '  <rect x="24" y="60" width="272" height="146" rx="8" fill="url(#art)" stroke="#e2e8f0" stroke-width="3"/>',
       '  <circle cx="160" cy="133" r="44" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
       '  <text x="160" y="144" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="28" font-weight="900">' + initials + '</text>',
-      '  <rect x="24" y="212" width="272" height="20" rx="5" fill="' + (isFullArt ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.68)') + '"/>',
-      '  <text x="160" y="226" text-anchor="middle" fill="' + (isFullArt ? '#ffffff' : '#1e293b') + '" font-family="system-ui,sans-serif" font-size="10.5" font-weight="800">' + stripText + '</text>',
+      '  <rect x="24" y="212" width="272" height="20" rx="5" fill="' + (isDarkBody ? 'rgba(0,0,0,0.40)' : 'rgba(255,255,255,0.72)') + '"/>',
+      '  <text x="160" y="226" text-anchor="middle" fill="' + (isDarkBody ? '#ffffff' : '#1e293b') + '" font-family="system-ui,sans-serif" font-size="10.5" font-weight="800">' + stripText + '</text>',
       renderCostOrbs(atk1Cost, 266),
       '  <text x="' + (34 + atk1Cost * 16) + '" y="266" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
       '  <text x="294" y="268" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
@@ -3452,9 +3624,9 @@ dialog.is-snapping {
       renderCostOrbs(atk2Cost, 314),
       '  <text x="' + (34 + atk2Cost * 16) + '" y="314" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
       '  <text x="294" y="316" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
-      '  <rect x="24" y="346" width="272" height="44" rx="6" fill="' + (isFullArt ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.45)') + '" stroke="' + ink + '" stroke-opacity="0.2"/>',
+      '  <rect x="24" y="346" width="272" height="44" rx="6" fill="' + (isDarkBody ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.52)') + '" stroke="' + ink + '" stroke-opacity="0.2"/>',
       '  <text x="34" y="372" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="10.5" font-style="italic">' + bio + '</text>',
-      '  <text x="26" y="418" fill="' + ink + '" fill-opacity="0.75" font-family="system-ui,sans-serif" font-size="11" font-weight="700">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
+      '  <text x="26" y="418" fill="' + ink + '" fill-opacity="0.82" font-family="system-ui,sans-serif" font-size="11" font-weight="700">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
       '  <text x="294" y="418" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="12" font-weight="800">' + (RARITY_PIPS[card.rarity] || '◆') + '</text>',
       '</svg>',
     ].filter(Boolean).join('\n');
@@ -3503,9 +3675,20 @@ dialog.is-snapping {
 
   function setModalCardFlipped(flipped) {
     if (!activeFlipInner) return;
-    activeFlipInner.classList.toggle('is-flipped', Boolean(flipped));
+    var isFlipped = Boolean(flipped);
+    activeFlipInner.classList.toggle('is-flipped', isFlipped);
+    var front = activeFlipInner.querySelector('.card-face-front');
+    var back = activeFlipInner.querySelector('.card-face-back');
+    if (front) {
+      front.setAttribute('aria-hidden', String(isFlipped));
+      front.inert = isFlipped;
+    }
+    if (back) {
+      back.setAttribute('aria-hidden', String(!isFlipped));
+      back.inert = !isFlipped;
+    }
     if (flipCardBtn) {
-      flipCardBtn.setAttribute('aria-pressed', String(Boolean(flipped)));
+      flipCardBtn.setAttribute('aria-pressed', String(isFlipped));
     }
   }
 
@@ -3623,12 +3806,16 @@ dialog.is-snapping {
       btn.addEventListener('click', function () {
         var dir = c.serial > card.serial ? 1 : c.serial < card.serial ? -1 : 0;
         renderModalCard(contributor, c, dir);
+        var currentBtn = lineageStrip.querySelector('.lineage-btn[aria-current="true"]');
+        if (currentBtn && typeof currentBtn.focus === 'function') currentBtn.focus();
       });
       lineageStrip.appendChild(btn);
     });
   }
 
-  function renderGrid() {
+  function renderGrid(opts) {
+    var options = opts || {};
+    var animateEntrance = options.animate !== false;
     grid.textContent = '';
     visibleItems = [];
 
@@ -3636,8 +3823,8 @@ dialog.is-snapping {
       return b.currentScore - a.currentScore;
     });
 
+    var q = searchQuery.trim().toLowerCase();
     sortedContributors.forEach(function (c) {
-      var q = searchQuery.trim().toLowerCase();
       if (q && c.login.toLowerCase().indexOf(q) === -1 && (c.name || '').toLowerCase().indexOf(q) === -1) {
         return;
       }
@@ -3649,21 +3836,48 @@ dialog.is-snapping {
       });
     });
 
+    if (gridStatus) {
+      gridStatus.textContent = visibleItems.length === totalCards
+        ? 'Showing all ' + totalCards + ' cards'
+        : 'Showing ' + visibleItems.length + ' of ' + totalCards + ' cards';
+    }
+
     if (visibleItems.length === 0) {
-      grid.appendChild(el('div', 'empty-state', 'No cards match this filter.'));
+      var empty = el('div', 'empty-state');
+      empty.appendChild(el('p', 'empty-state-text', 'No cards match this filter.'));
+      var resetBtn = el('button', 'apple-btn apple-btn-secondary empty-reset-btn', 'Reset filters');
+      resetBtn.type = 'button';
+      resetBtn.addEventListener('click', function () {
+        searchQuery = '';
+        if (searchInput) searchInput.value = '';
+        setRarityFilter('all');
+      });
+      empty.appendChild(resetBtn);
+      grid.appendChild(empty);
       return;
     }
 
+    var fragment = document.createDocumentFragment();
     visibleItems.forEach(function (item, idx) {
-      var slot = el('div', 'card-slot');
+      var slot = el('div', 'card-slot' + (animateEntrance ? '' : ' no-enter-anim'));
       slot.setAttribute('data-type', item.card.type);
-      slot.style.setProperty('--enter-delay', Math.min(idx, 10) * 22 + 'ms');
+      if (animateEntrance) {
+        slot.style.setProperty('--enter-delay', Math.min(idx, 10) * 22 + 'ms');
+      }
 
       var frameWrap = el('div', 'card-frame-wrap');
-      var cardEl = buildCardElement(item.contributor, item.card);
+      var cardEl = buildCardElement(item.contributor, item.card, { priority: idx < 6 });
       cardEl.addEventListener('click', function () { openModal(idx); });
       cardEl.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          openModal(idx);
+        } else if (e.key === ' ') {
+          e.preventDefault();
+        }
+      });
+      cardEl.addEventListener('keyup', function (e) {
+        if (e.key === ' ') {
           e.preventDefault();
           openModal(idx);
         }
@@ -3685,32 +3899,35 @@ dialog.is-snapping {
         slot.appendChild(el('span', 'card-profile-link is-static', label));
       }
 
-      grid.appendChild(slot);
+      fragment.appendChild(slot);
     });
+    grid.appendChild(fragment);
   }
 
-  function setRarityFilter(value) {
+  function setRarityFilter(value, skipRender) {
     rarityFilter = value || 'all';
     document.querySelectorAll('.rarity-chip').forEach(function (chip) {
       chip.setAttribute('aria-pressed', String(chip.getAttribute('data-rarity') === rarityFilter));
     });
-    renderGrid();
+    if (!skipRender) {
+      renderGrid({ animate: false });
+    }
   }
 
-  function applyHashRoute() {
+  function bootBinder() {
     var raw = (window.location.hash || '').replace(/^#/, '');
-    if (!raw) return;
-    var sp = new URLSearchParams(raw);
-    if (sp.get('rarity')) {
-      setRarityFilter(sp.get('rarity'));
+    var sp = raw ? new URLSearchParams(raw) : null;
+    if (sp && sp.get('rarity')) {
+      setRarityFilter(sp.get('rarity'), true);
     }
-    if (sp.get('q') && searchInput) {
+    if (sp && sp.get('q') && searchInput) {
       searchQuery = sp.get('q');
       searchInput.value = searchQuery;
     }
-    renderGrid();
 
-    var targetLogin = sp.get('card') || sp.get('focus');
+    renderGrid({ animate: true });
+
+    var targetLogin = sp ? (sp.get('card') || sp.get('focus')) : null;
     if (targetLogin) {
       var targetSerial = sp.get('serial') ? Number(sp.get('serial')) : null;
       var foundIdx = visibleItems.findIndex(function (it) {
@@ -3728,18 +3945,23 @@ dialog.is-snapping {
     }
   }
 
-  // --- Controls Wiring (Name Search + Rarity Pills) ---
+  // --- Controls Wiring (Debounced Name Search + Rarity Pills) ---
+  var searchTimer = 0;
   if (searchInput) {
     searchInput.addEventListener('input', function (e) {
       searchQuery = e.target.value || '';
-      renderGrid();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        renderGrid({ animate: false });
+      }, 120);
     });
     searchInput.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
+        clearTimeout(searchTimer);
         if (searchInput.value) {
           searchInput.value = '';
           searchQuery = '';
-          renderGrid();
+          renderGrid({ animate: false });
         }
         searchInput.blur();
       }
@@ -3798,10 +4020,28 @@ dialog.is-snapping {
   if (copyLinkBtn) {
     copyLinkBtn.addEventListener('click', function () {
       var url = window.location.href;
+      var fallbackCopy = function () {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = url;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          ta.remove();
+          showToast(ok ? 'Link copied to clipboard' : 'Copy failed — copy URL from address bar');
+        } catch (_e) {
+          showToast('Copy failed — copy URL from address bar');
+        }
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function () {
           showToast('Link copied to clipboard');
-        }).catch(function () {});
+        }).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
       }
     });
   }
@@ -3880,12 +4120,15 @@ dialog.is-snapping {
     }
   });
 
-  // Mobile gyro support on iOS/Android
-  if (gyroBtn && typeof DeviceOrientationEvent !== 'undefined') {
+  // Mobile gyro support on touch devices (hidden on desktop and reduced-motion)
+  var isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (gyroBtn && typeof DeviceOrientationEvent !== 'undefined' && isCoarsePointer && !prefersReducedMotion) {
     gyroBtn.hidden = false;
     gyroBtn.addEventListener('click', function () {
       var attach = function () {
         window.addEventListener('deviceorientation', function (ev) {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           var activeCardEl = modalStage.querySelector('.pkmn-card');
           if (!activeCardEl || !modal.open) return;
           var rx = Math.max(-24, Math.min(24, ((ev.beta || 0) - 45) * 0.6));
@@ -3902,19 +4145,22 @@ dialog.is-snapping {
         });
         gyroBtn.textContent = 'Gyro On';
         gyroBtn.disabled = true;
+        showToast('Motion tilt enabled');
       };
       if (typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission().then(function (res) {
           if (res === 'granted') attach();
-        }).catch(function () {});
+          else showToast('Motion sensor access denied');
+        }).catch(function () {
+          showToast('Motion sensor unavailable');
+        });
       } else {
         attach();
       }
     });
   }
 
-  renderGrid();
-  applyHashRoute();
+  bootBinder();
 
 })();</script>
 </body>
