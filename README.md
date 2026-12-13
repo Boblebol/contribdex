@@ -308,7 +308,8 @@ jobs:
 
 Contributions are welcome — and every merged PR evolves your own card in this repo!
 
-- Read [**`CONTRIBUTING.md`**](./CONTRIBUTING.md) for local setup and quality gates (`npm run typecheck && npm test`).
+- Read [**`CONTRIBUTING.md`**](./CONTRIBUTING.md) for local setup, architecture, and quality gates (`npm run typecheck && npm test`).
+- Follow our [**`CODE_OF_CONDUCT.md`**](./CODE_OF_CONDUCT.md) and report vulnerabilities via [**`SECURITY.md`**](./SECURITY.md).
 - Track releases in [**`CHANGELOG.md`**](./CHANGELOG.md).
 - AI coding assistant? Install the Agent Skill in [**`SKILL.md`**](./SKILL.md).
 

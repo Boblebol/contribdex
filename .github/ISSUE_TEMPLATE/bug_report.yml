@@ -1,0 +1,33 @@
+name: 🐛 Bug Report
+description: Report a CLI crash, rendering glitch, or GitHub/GitLab Action issue
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command or Workflow Config
+      description: Exact `npx contribdex ...` command or `.github/workflows/contribdex.yml` snippet.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ContribDex & Node.js Version
+      placeholder: "e.g. contribdex v1.2.1, Node v20.18.0, macOS / ubuntu-latest"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error Logs / Screenshots
+      description: Paste terminal output, CI logs, or screenshots of broken cards.
+      render: text

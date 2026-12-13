@@ -1,0 +1,27 @@
+name: Branch Guard
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-actor:
+    name: Verify Authorized Actor
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify actor on direct push to main
+        env:
+          ACTOR: ${{ github.actor }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "Event: ${EVENT} | Actor: ${ACTOR}"
+          if [ "${EVENT}" = "push" ] && [ "${ACTOR}" != "Boblebol" ] && [ "${ACTOR}" != "github-actions[bot]" ]; then
+            echo "::error::Direct pushes to main are restricted to @Boblebol. Please open a Pull Request."
+            exit 1
+          fi
+          echo "Actor verified."

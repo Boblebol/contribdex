@@ -1,0 +1,25 @@
+name: ✨ Feature Request
+description: Propose a new card style, theme preset, provider, or CLI option
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case / Problem
+      description: What are you trying to do with ContribDex?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the CLI flag, config option, or visual behavior you have in mind.
+    validations:
+      required: true
+  - type: checkboxes
+    id: alignment
+    attributes:
+      label: Project Fit
+      options:
+        - label: Compatible with ContribDex's zero-runtime-dependency and static-output design
