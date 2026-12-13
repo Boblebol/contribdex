@@ -414,6 +414,15 @@ dialog.is-snapping {
   color: var(--muted);
 }
 
+.hint-coarse {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .hint-fine { display: none; }
+  .hint-coarse { display: inline; }
+}
+
 .lineage-strip {
   display: flex;
   gap: 6px;

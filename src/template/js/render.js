@@ -608,10 +608,28 @@
   if (copyLinkBtn) {
     copyLinkBtn.addEventListener('click', function () {
       var url = window.location.href;
+      var fallbackCopy = function () {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = url;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          ta.remove();
+          showToast(ok ? 'Link copied to clipboard' : 'Copy failed — copy URL from address bar');
+        } catch (_e) {
+          showToast('Copy failed — copy URL from address bar');
+        }
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function () {
           showToast('Link copied to clipboard');
-        }).catch(function () {});
+        }).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
       }
     });
   }
@@ -690,12 +708,15 @@
     }
   });
 
-  // Mobile gyro support on iOS/Android
-  if (gyroBtn && typeof DeviceOrientationEvent !== 'undefined') {
+  // Mobile gyro support on touch devices (hidden on desktop and reduced-motion)
+  var isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (gyroBtn && typeof DeviceOrientationEvent !== 'undefined' && isCoarsePointer && !prefersReducedMotion) {
     gyroBtn.hidden = false;
     gyroBtn.addEventListener('click', function () {
       var attach = function () {
         window.addEventListener('deviceorientation', function (ev) {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           var activeCardEl = modalStage.querySelector('.pkmn-card');
           if (!activeCardEl || !modal.open) return;
           var rx = Math.max(-24, Math.min(24, ((ev.beta || 0) - 45) * 0.6));
@@ -712,11 +733,15 @@
         });
         gyroBtn.textContent = 'Gyro On';
         gyroBtn.disabled = true;
+        showToast('Motion tilt enabled');
       };
       if (typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission().then(function (res) {
           if (res === 'granted') attach();
-        }).catch(function () {});
+          else showToast('Motion sensor access denied');
+        }).catch(function () {
+          showToast('Motion sensor unavailable');
+        });
       } else {
         attach();
       }

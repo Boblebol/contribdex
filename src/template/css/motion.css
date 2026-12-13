@@ -92,8 +92,36 @@
     transition-duration: 0.1s;
   }
 
-  .pkmn-card {
+  .pkmn-card,
+  .card-shine,
+  .card-sparkle,
+  .card-glare,
+  .apple-nav,
+  .nav-brand-title,
+  .toast-item {
     transition: none;
+  }
+}
+
+/* Windows High Contrast / Forced Colors Mode */
+@media (forced-colors: active) {
+  .pkmn-card,
+  .control-dock,
+  .rarity-chip,
+  .apple-btn,
+  .lineage-btn,
+  .icon-btn,
+  dialog#card-modal,
+  dialog#help-modal {
+    border: 1px solid CanvasText;
+  }
+
+  .rarity-chip[aria-pressed="true"],
+  .lineage-btn[aria-current="true"],
+  .apple-btn-primary {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
   }
 }
 
