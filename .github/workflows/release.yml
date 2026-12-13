@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   release:
@@ -21,7 +22,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -89,4 +90,19 @@ jobs:
             git tag -f "$MAJOR" "$TAG"
             git push origin "refs/tags/$MAJOR" --force
             echo "Updated floating tag $MAJOR -> $TAG"
+          fi
+
+      - name: Publish to npm
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm run build
+          VER="$(node -p 'require("./package.json").version')"
+          if npm view "contribdex@${VER}" version >/dev/null 2>&1; then
+            echo "contribdex@${VER} already published on npm — skipping."
+          else
+            if [ -n "$NPM_TOKEN" ]; then
+              printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > ~/.npmrc
+            fi
+            npm publish --provenance --access public
           fi

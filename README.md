@@ -11,6 +11,7 @@
 <br />
 
 [![CI](https://github.com/Boblebol/contribdex/actions/workflows/ci.yml/badge.svg)](https://github.com/Boblebol/contribdex/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/contribdex?style=flat-square&color=cb3837)](https://www.npmjs.com/package/contribdex)
 [![Release](https://img.shields.io/github/v/release/Boblebol/contribdex?style=flat-square&color=f59e0b)](https://github.com/Boblebol/contribdex/releases)
 [![Zero Dependencies](https://img.shields.io/badge/runtime_deps-0-0ea5e9?style=flat-square)](#quickstart-under-60-seconds)
 [![Git-Agnostic](https://img.shields.io/badge/forges-GitHub_%7C_GitLab_%7C_Any_Git-6366f1?style=flat-square)](./docs/USAGE.md#4-data-providers)
@@ -48,13 +49,13 @@ Every contributor evolves through all five rarity tiers as they ship commits, PR
 
 ```bash
 # 1. Scaffold config (.contribdex/config.yml) + 10-line GitHub Actions workflow
-npx --yes github:Boblebol/contribdex init --mode chibi --deploy-pages
+npx contribdex init --mode chibi --deploy-pages
 
 # 2. (Optional) Customize contributor types, theme, or thank-you notes
 #    Edit .contribdex/config.yml
 
 # 3. Generate the 3D HTML binder + static README SVG badges from Git history
-npx --yes github:Boblebol/contribdex generate \
+npx contribdex generate \
   --provider git \
   --out .contribdex \
   --state .contribdex/contribdex.json \
@@ -66,7 +67,7 @@ open .contribdex/index.html   # Linux: xdg-open .contribdex/index.html
 ```
 
 > [!TIP]
-> Want to preview all 5 rarities offline with zero repo setup? Run `npx --yes github:Boblebol/contribdex demo ./demo-binder && open ./demo-binder/index.html`.
+> Want to preview all 5 rarities offline with zero repo setup? Run `npx contribdex demo ./demo-binder && open ./demo-binder/index.html` (or `npx --yes github:Boblebol/contribdex ...` directly from GitHub).
 
 ### Minimal Mode (Chibi Cards Only — No Binder, No Pages)
 
@@ -74,10 +75,10 @@ Only want compact SVG contributor cards in your `README.md` (linking straight to
 
 ```bash
 # Scaffold a minimal CI workflow (writes only contribdex.json + chibi/*.svg)
-npx --yes github:Boblebol/contribdex init --mode chibi --no-binder
+npx contribdex init --mode chibi --no-binder
 
 # Or run once locally
-npx --yes github:Boblebol/contribdex generate \
+npx contribdex generate \
   --provider git \
   --out .contribdex \
   --state .contribdex/contribdex.json \
@@ -297,7 +298,7 @@ jobs:
 - [x] Interactive 3D holographic CSS binder with damped spring physics & card flip
 - [x] 3 README SVG modes (`chibi`, `badges`, `preview`) + reusable GitHub Actions workflow `@v1`
 - [x] YAML config with 6 theme presets & custom contributor thank-you messages
-- [ ] Publish `@contribdex/cli` on npm for instant `npx contribdex` without GitHub clone
+- [x] Publish `contribdex` on npm for instant `npx contribdex` without GitHub clone
 - [ ] Optional Gitea & Bitbucket REST API enrichment adapters
 - [ ] Exportable booster-pack opening animation for release changelogs
 

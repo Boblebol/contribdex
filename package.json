@@ -27,6 +27,18 @@
     "css-3d"
   ],
   "license": "MIT",
+  "author": "Alexandre Enouf <alexandre.enouf@gmail.com>",
+  "homepage": "https://github.com/Boblebol/contribdex#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Boblebol/contribdex.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Boblebol/contribdex/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20.0.0"
   },
