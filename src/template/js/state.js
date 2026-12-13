@@ -155,9 +155,11 @@
   }
 
   var descText = projectConfig.description || (state.repo && state.repo.description ? state.repo.description : '');
+  var hasAboutContent = false;
   if (projectDescEl && descText && descText !== projectConfig.tagline) {
     projectDescEl.textContent = descText;
     projectDescEl.hidden = false;
+    hasAboutContent = true;
   }
 
   if (projectLinksEl) {
@@ -208,6 +210,15 @@
         projectMetaEl.appendChild(span);
       });
       projectMetaEl.hidden = false;
+      hasAboutContent = true;
+    }
+  }
+
+  var heroDetailsEl = document.getElementById('hero-details');
+  if (heroDetailsEl && hasAboutContent) {
+    heroDetailsEl.hidden = false;
+    if (window.matchMedia && window.matchMedia('(min-width: 641px)').matches) {
+      heroDetailsEl.open = true;
     }
   }
 

@@ -77,6 +77,10 @@ html[data-scrolled="true"] .apple-nav {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease-out-quint), transform 0.24s var(--ease-out-quint);
 }
 
 .brand-emblem {
@@ -92,15 +96,13 @@ html[data-scrolled="true"] .apple-nav {
   letter-spacing: -0.02em;
   color: var(--text-strong);
   white-space: nowrap;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.22s var(--ease-out-quint), transform 0.24s var(--ease-out-quint);
 }
 
-html[data-scrolled="true"] .nav-brand-title,
-html[data-present="1"] .nav-brand-title {
+html[data-scrolled="true"] .brand-lockup,
+html[data-present="1"] .brand-lockup {
   opacity: 1;
   transform: translateY(0);
+  pointer-events: auto;
 }
 
 .nav-actions {
@@ -188,28 +190,41 @@ html:has(dialog[open]:not([data-closing])) {
 .hero-bar {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 20px;
-  padding: 2px 2px 4px;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 0 2px 2px;
 }
 
 .hero-top {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .hero-copy {
   min-width: 0;
-  max-width: 720px;
+  max-width: 680px;
+}
+
+.hero-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-emblem {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 8px rgba(99, 102, 241, 0.30));
 }
 
 .large-title {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
-  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -218,30 +233,102 @@ html:has(dialog[open]:not([data-closing])) {
 }
 
 .hero-tagline {
-  margin: 6px 0 0;
-  font-size: 1.02rem;
+  margin: 5px 0 0;
+  font-size: 0.94rem;
   font-weight: 500;
   color: var(--text);
-  letter-spacing: -0.016em;
-  line-height: 1.38;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.hero-details {
+  margin-top: 2px;
+}
+
+.hero-details-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 2px;
+  color: var(--accent-link);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.hero-details-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.hero-details-toggle::after {
+  content: "▾";
+  font-size: 0.72rem;
+  transition: transform 0.2s var(--ease-out-quint);
+}
+
+.hero-details[open] > .hero-details-toggle::after {
+  transform: rotate(180deg);
+}
+
+.hero-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
 }
 
 .hero-description {
-  margin: 6px 0 0;
-  font-size: 0.88rem;
+  margin: 0;
+  font-size: 0.86rem;
   font-weight: 400;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.48;
   max-width: 68ch;
 }
 
 .hero-subtitle {
   margin: 4px 0 0;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 500;
   color: var(--muted);
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding-top: 6px;
+  }
+
+  .hero-bar {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .hero-links {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .hero-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-link-btn {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 5px 12px;
+    font-size: 0.76rem;
+  }
 }
 
 .hero-meta-row {

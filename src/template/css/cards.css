@@ -513,7 +513,7 @@ a.card-profile-link:active {
 }
 
 .card-art {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9.2;
   border-radius: 3.5px;
   background:
     repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.1) 0deg 15deg, transparent 15deg 30deg),
@@ -565,9 +565,10 @@ a.card-profile-link:active {
 }
 
 .card-caption-bar {
-  margin-top: 2.5%;
+  margin-top: 2%;
   padding: 1.5px 6px;
   border-radius: 3px;
+  flex-shrink: 0;
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.58));
   color: #1e293b;
   font-variant-numeric: tabular-nums;
