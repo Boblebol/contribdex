@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <title>ContribDex — Contributor Card Binder</title>
+  <script>(function(){try{var p=new URLSearchParams(location.search);var t=p.get('theme')||localStorage.getItem('contribdex-theme');if(!t&&matchMedia('(prefers-color-scheme:dark)').matches)t='dark';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(_){}})();</script>
   <style>/* CONTRIBDEX_CSS */</style>
 </head>
 <body>
@@ -15,7 +16,6 @@
     <div class="apple-nav-inner">
       <div class="nav-left">
         <a id="repo-pill" class="repo-pill" href="#" target="_blank" rel="noopener noreferrer" hidden>
-          <span class="repo-dot" aria-hidden="true"></span>
           <span id="repo-name">ContribDex</span>
         </a>
       </div>
@@ -78,14 +78,15 @@
 
     <section class="control-dock" aria-label="Filter cards by name and rarity">
       <div class="dock-simple">
-        <div class="apple-search" role="search">
+        <search class="apple-search">
+          <label for="search-input" class="sr-only">Search contributor by name</label>
           <svg class="search-glyph" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="9" cy="9" r="5.5"/>
             <path d="M13.5 13.5L17 17"/>
           </svg>
-          <input id="search-input" type="search" placeholder="Search by name..." aria-label="Search contributor by name" autocomplete="off" spellcheck="false" />
+          <input id="search-input" type="search" placeholder="Search by name..." autocomplete="off" spellcheck="false" />
           <kbd id="search-kbd" class="search-kbd" aria-hidden="true">⌘K</kbd>
-        </div>
+        </search>
 
         <div id="rarity-strip" class="rarity-strip" role="group" aria-label="Filter by rarity">
           <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">All</button>
@@ -98,7 +99,8 @@
       </div>
     </section>
 
-    <main id="binder-grid" class="binder-grid" aria-live="polite"></main>
+    <div id="grid-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    <main id="binder-grid" class="binder-grid"></main>
 
     <footer class="contribdex-footer">
       <a href="https://github.com/Boblebol/contribdex" target="_blank" rel="noopener noreferrer">
@@ -127,9 +129,9 @@
 
     <div class="modal-actions">
       <div class="modal-nav">
-        <button id="nav-prev" class="apple-btn apple-btn-secondary" type="button" aria-label="Previous card">← Prev</button>
+        <button id="nav-prev" class="apple-btn apple-btn-secondary" type="button" aria-label="Prev card">← Prev</button>
         <button id="nav-next" class="apple-btn apple-btn-secondary" type="button" aria-label="Next card">Next →</button>
-        <button id="flip-card-btn" class="apple-btn apple-btn-secondary" type="button" aria-pressed="false" aria-label="Flip card to view stats">Flip ↻</button>
+        <button id="flip-card-btn" class="apple-btn apple-btn-secondary" type="button" aria-pressed="false" aria-label="Flip card">Flip ↻</button>
         <button id="gyro-btn" class="apple-btn apple-btn-secondary" type="button" hidden>Gyro</button>
       </div>
       <div class="modal-share">
@@ -166,6 +168,6 @@
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script id="pokedex-data" type="application/json">/* CONTRIBDEX_DATA */</script>
-  <script>/* CONTRIBDEX_JS */</script>
+  <script id="contribdex-runtime">/* CONTRIBDEX_JS */</script>
 </body>
 </html>

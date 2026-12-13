@@ -21,6 +21,7 @@
     RARITY_LABEL[k] = r.label;
   });
   var ELEMENT_SYMBOL = {};
+  var ELEMENT_ICON_PATH = {};
   var ELEMENT_LABEL = {};
   var ELEMENT_COLORS = {};
   var ELEMENT_WEAKNESS = {};
@@ -28,8 +29,9 @@
   Object.keys(SHARED_PALETTE.elements || {}).forEach(function (k) {
     var e = SHARED_PALETTE.elements[k];
     ELEMENT_SYMBOL[k] = e.symbol;
+    ELEMENT_ICON_PATH[k] = e.iconPath || '';
     ELEMENT_LABEL[k] = e.label;
-    ELEMENT_COLORS[k] = { a: e.bodyA, b: e.bodyB, ink: e.ink, orb: e.orb, orbInk: e.orbInk };
+    ELEMENT_COLORS[k] = { a: e.bodyA, b: e.bodyB, ink: e.ink, orb: e.orb, orbInk: e.orbInk, artA: e.artA, artB: e.artB };
     ELEMENT_WEAKNESS[k] = e.weakness || 'fighting';
     ELEMENT_RETREAT[k] = e.retreat || 1;
   });
@@ -42,6 +44,7 @@
   var lastFocusedBeforeModal = null;
 
   var grid = document.getElementById('binder-grid');
+  var gridStatus = document.getElementById('grid-status');
   var repoPill = document.getElementById('repo-pill');
   var repoNameEl = document.getElementById('repo-name');
   var repoTitleEl = document.getElementById('repo-title');
@@ -141,7 +144,8 @@
       repoPill.hidden = false;
     }
     if (repoSubtitle) {
-      repoSubtitle.textContent = state.repo.fullName + ' · ' + contributors.length + ' contributor' + (contributors.length === 1 ? '' : 's') + ' · ' + totalCards + ' cards';
+      var countsText = contributors.length + ' contributor' + (contributors.length === 1 ? '' : 's') + ' · ' + totalCards + ' cards';
+      repoSubtitle.textContent = displayTitle === state.repo.fullName ? countsText : state.repo.fullName + ' · ' + countsText;
     }
   }
 
@@ -205,6 +209,19 @@
       });
       projectMetaEl.hidden = false;
     }
+  }
+
+  function createElementIconSvg(type) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('width', '64%');
+    svg.setAttribute('height', '64%');
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', ELEMENT_ICON_PATH[type] || ELEMENT_ICON_PATH.colorless || 'M8 2l1.6 4.4L14 8l-4.4 1.6L8 14l-1.6-4.4L2 8l4.4-1.6L8 2z');
+    svg.appendChild(path);
+    return svg;
   }
 
   function el(tag, className, text) {

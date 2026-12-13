@@ -144,7 +144,7 @@ function renderCardInner(
     <text x="54" y="19.5" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">${displayName}</text>
     <text x="${w - 25}" y="19.5" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.6" font-weight="900">HP ${hp}</text>
     <circle cx="${w - 15}" cy="16" r="6.5" fill="${el.orb}" stroke="#ffffff" stroke-width="1"/>
-    <text x="${w - 15}" y="19" text-anchor="middle" fill="${el.orbInk}" font-family="system-ui,sans-serif" font-size="7.5" font-weight="900">${el.symbol}</text>
+    <g transform="translate(${w - 19.5}, 11.5) scale(0.5625)" fill="${el.orbInk}"><path d="${el.iconPath}"/></g>
 ${evoEl}    <rect x="${artX}" y="${artY}" width="${artW}" height="${artH}" rx="5" fill="url(#${artGradId})" stroke="#e2e8f0" stroke-width="2"/>
     <circle cx="${cx}" cy="${artCy}" r="24" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.8"/>
     <circle cx="${cx}" cy="${artCy}" r="16" fill="#ffffff" fill-opacity="0.95"/>
@@ -239,7 +239,7 @@ export function renderChibiCardSvg(entry: ContributorEntry, _theme: SvgTheme = '
   <text x="9" y="15.5" fill="${ink}" font-family="system-ui,sans-serif" font-size="7.2" font-weight="900">${rStyle.pips}</text>
   <text x="64" y="15" text-anchor="end" fill="${ink}" fill-opacity="0.78" font-family="system-ui,sans-serif" font-size="6.4" font-weight="800">${serial}</text>
   <circle cx="74" cy="12.5" r="5.5" fill="${el.orb}" stroke="#ffffff" stroke-width="0.9"/>
-  <text x="74" y="15" text-anchor="middle" fill="${el.orbInk}" font-family="system-ui,sans-serif" font-size="6.4" font-weight="900">${el.symbol}</text>
+  <g transform="translate(70.2, 8.7) scale(0.475)" fill="${el.orbInk}"><path d="${el.iconPath}"/></g>
   <rect x="9" y="21" width="${w - 18}" height="52" rx="7" fill="url(#chibi-art)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
   <circle cx="20" cy="30" r="1.4" fill="#ffffff" fill-opacity="0.55"/>
   <circle cx="68" cy="34" r="1.1" fill="#ffffff" fill-opacity="0.45"/>

@@ -17,7 +17,10 @@
     var cardEl = el('article', 'pkmn-card' + (options.foreground ? ' is-foreground' : ''));
     cardEl.setAttribute('data-rarity', card.rarity);
     cardEl.setAttribute('data-type', card.type);
-    cardEl.setAttribute('tabindex', '0');
+    if (!options.foreground) {
+      cardEl.setAttribute('role', 'button');
+      cardEl.setAttribute('tabindex', '0');
+    }
     cardEl.setAttribute('aria-label', (contributor.name || contributor.login) + ', ' + (RARITY_STAGE[card.rarity] || card.rarity) + ', ' + card.hp + ' HP');
 
     cardEl.appendChild(el('div', 'card-shine'));
@@ -36,7 +39,10 @@
     var hpGroup = el('div', 'card-hp-group');
     hpGroup.appendChild(el('span', 'card-hp-label', 'HP'));
     hpGroup.appendChild(el('span', 'card-hp', card.hp));
-    hpGroup.appendChild(el('span', 'energy-orb', ELEMENT_SYMBOL[card.type] || '◈'));
+    var energyOrb = el('span', 'energy-orb');
+    energyOrb.setAttribute('aria-hidden', 'true');
+    energyOrb.appendChild(createElementIconSvg(card.type));
+    hpGroup.appendChild(energyOrb);
     head.appendChild(hpGroup);
     inner.appendChild(head);
 
@@ -103,9 +109,11 @@
     var weakColors = ELEMENT_COLORS[weakType] || ELEMENT_COLORS.colorless;
     var weakItem = el('span', 'wr-item');
     weakItem.appendChild(el('span', '', 'Weakness'));
-    var weakOrb = el('span', 'wr-orb', ELEMENT_SYMBOL[weakType] || '◈');
+    var weakOrb = el('span', 'wr-orb');
+    weakOrb.setAttribute('aria-hidden', 'true');
     weakOrb.style.background = weakColors.orb;
     weakOrb.style.color = weakColors.orbInk || '#ffffff';
+    weakOrb.appendChild(createElementIconSvg(weakType));
     weakItem.appendChild(weakOrb);
     weakItem.appendChild(el('span', '', '×2'));
     wrBar.appendChild(weakItem);
@@ -114,9 +122,11 @@
     retreatItem.appendChild(el('span', '', 'Retreat'));
     var retreatCount = Math.max(1, Math.min(3, Number(ELEMENT_RETREAT[card.type]) || 1));
     for (var r = 0; r < retreatCount; r++) {
-      var retOrb = el('span', 'wr-orb', '◈');
+      var retOrb = el('span', 'wr-orb');
+      retOrb.setAttribute('aria-hidden', 'true');
       retOrb.style.background = '#e2e8f0';
       retOrb.style.color = '#1e293b';
+      retOrb.appendChild(createElementIconSvg('colorless'));
       retreatItem.appendChild(retOrb);
     }
     wrBar.appendChild(retreatItem);
@@ -142,9 +152,11 @@
     var border = RARITY_FRAME[card.rarity] || '#cfd7e2';
     var palette = ELEMENT_COLORS[card.type] || ELEMENT_COLORS.colorless;
     var isFullArt = card.rarity === 'v' || card.rarity === 'vmax' || card.rarity === 'gold';
-    var bgA = card.rarity === 'gold' ? '#b48212' : isFullArt ? palette.orb : palette.a;
-    var bgB = card.rarity === 'gold' ? '#3f2804' : isFullArt ? '#0f172a' : palette.b;
-    var ink = isFullArt ? '#ffffff' : palette.ink;
+    var isDarkBody = isFullArt || card.type === 'darkness';
+    var bgA = card.rarity === 'gold' ? '#855808' : isFullArt ? (palette.artB || '#1e293b') : palette.a;
+    var bgB = card.rarity === 'gold' ? '#2e1c02' : isFullArt ? '#090d18' : palette.b;
+    var ink = card.rarity === 'gold' ? '#fef9c3' : isFullArt ? '#ffffff' : palette.ink;
+    var iconPath = ELEMENT_ICON_PATH[card.type] || ELEMENT_ICON_PATH.colorless || '';
     var name = escapeXml((contributor.name || contributor.login).slice(0, 20));
     var initials = escapeXml((contributor.login || '?').slice(0, 2).toUpperCase());
     var serial = '#' + String(card.serial).padStart(3, '0');
@@ -168,9 +180,10 @@
     };
 
     return [
-      '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448">',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="448" viewBox="0 0 320 448" role="img" aria-label="' + name + ' · ' + escapeXml(card.rarity.toUpperCase()) + ' · ' + card.scoreAtUnlock + ' pts">',
       '  <defs>',
       '    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bgA + '"/><stop offset="100%" stop-color="' + bgB + '"/></linearGradient>',
+      '    <linearGradient id="art" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + (palette.artA || palette.orb) + '"/><stop offset="100%" stop-color="' + (palette.artB || '#0f172a') + '"/></linearGradient>',
       '  </defs>',
       '  <rect x="4" y="4" width="312" height="440" rx="18" fill="' + border + '"/>',
       '  <rect x="14" y="14" width="292" height="420" rx="12" fill="url(#bg)"/>',
@@ -179,13 +192,13 @@
       '  <text x="86" y="39" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="16" font-weight="900">' + name + '</text>',
       '  <text x="268" y="39" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="14" font-weight="900">HP ' + card.hp + '</text>',
       '  <circle cx="284" cy="34" r="10" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="1.5"/>',
-      '  <text x="284" y="38" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="11" font-weight="900">' + sym + '</text>',
-      evo ? '  <text x="26" y="53" fill="' + ink + '" fill-opacity="0.78" font-family="system-ui,sans-serif" font-size="9.5" font-style="italic" font-weight="700">' + evo + '</text>' : '',
-      '  <rect x="24" y="60" width="272" height="146" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>',
+      '  <g transform="translate(277.6, 27.6) scale(0.8)" fill="' + (palette.orbInk || '#ffffff') + '"><path d="' + iconPath + '"/></g>',
+      evo ? '  <text x="26" y="53" fill="' + ink + '" fill-opacity="0.84" font-family="system-ui,sans-serif" font-size="9.5" font-style="italic" font-weight="700">' + evo + '</text>' : '',
+      '  <rect x="24" y="60" width="272" height="146" rx="8" fill="url(#art)" stroke="#e2e8f0" stroke-width="3"/>',
       '  <circle cx="160" cy="133" r="44" fill="' + palette.orb + '" stroke="#ffffff" stroke-width="3"/>',
       '  <text x="160" y="144" text-anchor="middle" fill="' + (palette.orbInk || '#ffffff') + '" font-family="system-ui,sans-serif" font-size="28" font-weight="900">' + initials + '</text>',
-      '  <rect x="24" y="212" width="272" height="20" rx="5" fill="' + (isFullArt ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.68)') + '"/>',
-      '  <text x="160" y="226" text-anchor="middle" fill="' + (isFullArt ? '#ffffff' : '#1e293b') + '" font-family="system-ui,sans-serif" font-size="10.5" font-weight="800">' + stripText + '</text>',
+      '  <rect x="24" y="212" width="272" height="20" rx="5" fill="' + (isDarkBody ? 'rgba(0,0,0,0.40)' : 'rgba(255,255,255,0.72)') + '"/>',
+      '  <text x="160" y="226" text-anchor="middle" fill="' + (isDarkBody ? '#ffffff' : '#1e293b') + '" font-family="system-ui,sans-serif" font-size="10.5" font-weight="800">' + stripText + '</text>',
       renderCostOrbs(atk1Cost, 266),
       '  <text x="' + (34 + atk1Cost * 16) + '" y="266" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk1.name) + '</text>',
       '  <text x="294" y="268" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk1.damage + '</text>',
@@ -193,9 +206,9 @@
       renderCostOrbs(atk2Cost, 314),
       '  <text x="' + (34 + atk2Cost * 16) + '" y="314" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="15" font-weight="800">' + escapeXml(atk2.name) + '</text>',
       '  <text x="294" y="316" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="18" font-weight="900">' + atk2.damage + '</text>',
-      '  <rect x="24" y="346" width="272" height="44" rx="6" fill="' + (isFullArt ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.45)') + '" stroke="' + ink + '" stroke-opacity="0.2"/>',
+      '  <rect x="24" y="346" width="272" height="44" rx="6" fill="' + (isDarkBody ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.52)') + '" stroke="' + ink + '" stroke-opacity="0.2"/>',
       '  <text x="34" y="372" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="10.5" font-style="italic">' + bio + '</text>',
-      '  <text x="26" y="418" fill="' + ink + '" fill-opacity="0.75" font-family="system-ui,sans-serif" font-size="11" font-weight="700">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
+      '  <text x="26" y="418" fill="' + ink + '" fill-opacity="0.82" font-family="system-ui,sans-serif" font-size="11" font-weight="700">' + serial + ' · ' + escapeXml(card.rarity.toUpperCase()) + '</text>',
       '  <text x="294" y="418" text-anchor="end" fill="' + ink + '" font-family="system-ui,sans-serif" font-size="12" font-weight="800">' + (RARITY_PIPS[card.rarity] || '◆') + '</text>',
       '</svg>',
     ].filter(Boolean).join('\n');
@@ -244,9 +257,20 @@
 
   function setModalCardFlipped(flipped) {
     if (!activeFlipInner) return;
-    activeFlipInner.classList.toggle('is-flipped', Boolean(flipped));
+    var isFlipped = Boolean(flipped);
+    activeFlipInner.classList.toggle('is-flipped', isFlipped);
+    var front = activeFlipInner.querySelector('.card-face-front');
+    var back = activeFlipInner.querySelector('.card-face-back');
+    if (front) {
+      front.setAttribute('aria-hidden', String(isFlipped));
+      front.inert = isFlipped;
+    }
+    if (back) {
+      back.setAttribute('aria-hidden', String(!isFlipped));
+      back.inert = !isFlipped;
+    }
     if (flipCardBtn) {
-      flipCardBtn.setAttribute('aria-pressed', String(Boolean(flipped)));
+      flipCardBtn.setAttribute('aria-pressed', String(isFlipped));
     }
   }
 
@@ -364,6 +388,8 @@
       btn.addEventListener('click', function () {
         var dir = c.serial > card.serial ? 1 : c.serial < card.serial ? -1 : 0;
         renderModalCard(contributor, c, dir);
+        var currentBtn = lineageStrip.querySelector('.lineage-btn[aria-current="true"]');
+        if (currentBtn && typeof currentBtn.focus === 'function') currentBtn.focus();
       });
       lineageStrip.appendChild(btn);
     });
@@ -404,7 +430,15 @@
       var cardEl = buildCardElement(item.contributor, item.card);
       cardEl.addEventListener('click', function () { openModal(idx); });
       cardEl.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          openModal(idx);
+        } else if (e.key === ' ') {
+          e.preventDefault();
+        }
+      });
+      cardEl.addEventListener('keyup', function (e) {
+        if (e.key === ' ') {
           e.preventDefault();
           openModal(idx);
         }

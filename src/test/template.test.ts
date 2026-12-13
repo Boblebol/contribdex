@@ -33,7 +33,7 @@ describe('Template & UI Quality Gate (Apple HIG / Emil Kowalski / WCAG AA)', () 
       assert.equal(html.includes(marker), false, `Unresolved placeholder found: ${marker}`);
     }
 
-    const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
+    const scriptMatch = html.match(/<script id="contribdex-runtime">([\s\S]*?)<\/script>\s*<\/body>/);
     assert.ok(scriptMatch && scriptMatch[1], 'Inline runtime <script> must be present');
     // Throws SyntaxError if any concatenated JS module is malformed
     assert.doesNotThrow(() => new Function(scriptMatch[1]));
