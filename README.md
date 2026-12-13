@@ -263,7 +263,7 @@ jobs:
 
 <!-- CONTRIBDEX:START -->
 <p align="center">
-  <a href="https://boblebol.github.io/contribdex/#card=Boblebol&amp;serial=3"><img src="./.contribdex/chibi/boblebol.svg" width="84" alt="Boblebol (V · 193 pts)" /></a>
+  <a href="https://boblebol.github.io/contribdex/#card=Boblebol&amp;serial=3"><img src="./.contribdex/chibi/boblebol.svg" width="84" alt="Boblebol (V · 195 pts)" /></a>
 </p>
 <p align="center"><sub><a href="https://github.com/Boblebol">@Boblebol</a></sub></p>
 <!-- CONTRIBDEX:END -->
