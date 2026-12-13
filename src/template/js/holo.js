@@ -126,7 +126,12 @@
       }
     }
 
+    function isCardFlipped() {
+      return isForeground && Boolean(cardEl.closest('.card-flip-inner.is-flipped'));
+    }
+
     function updateFromClient(clientX, clientY) {
+      if (isCardFlipped()) return;
       cancelDemo();
       var rect = cachedRect || cardEl.getBoundingClientRect();
       cachedRect = rect;

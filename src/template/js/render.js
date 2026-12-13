@@ -270,6 +270,10 @@
     if (front) {
       front.setAttribute('aria-hidden', String(isFlipped));
       front.inert = isFlipped;
+      if (isFlipped) {
+        var frontCard = front.querySelector('.pkmn-card');
+        if (frontCard) resetHoloCoords(frontCard, true);
+      }
     }
     if (back) {
       back.setAttribute('aria-hidden', String(!isFlipped));
@@ -373,8 +377,41 @@
     activeFlipInner = flipInner;
     setModalCardFlipped(false);
 
-    scene.addEventListener('dblclick', function () {
+    var lastFlipAt = 0;
+    var toggleFlip = function () {
+      var now = Date.now();
+      if (now - lastFlipAt < 240) return;
+      lastFlipAt = now;
       setModalCardFlipped(!flipInner.classList.contains('is-flipped'));
+    };
+
+    scene.addEventListener('dblclick', toggleFlip);
+
+    var lastTapTime = 0;
+    var tapStartX = 0;
+    var tapStartY = 0;
+    var tapMoved = false;
+    scene.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'touch') return;
+      tapStartX = e.clientX;
+      tapStartY = e.clientY;
+      tapMoved = false;
+    }, { passive: true });
+    scene.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'touch' || tapMoved) return;
+      if (Math.abs(e.clientX - tapStartX) > 18 || Math.abs(e.clientY - tapStartY) > 18) {
+        tapMoved = true;
+      }
+    }, { passive: true });
+    scene.addEventListener('pointerup', function (e) {
+      if (e.pointerType !== 'touch' || tapMoved) return;
+      var now = Date.now();
+      if (now - lastTapTime < 320) {
+        lastTapTime = 0;
+        toggleFlip();
+      } else {
+        lastTapTime = now;
+      }
     });
 
     modalStageCleanup = bindTilt(bigCard, { maxTilt: 24, foreground: true, stageEl: modalStage });

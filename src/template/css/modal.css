@@ -243,6 +243,8 @@ dialog.is-snapping {
   width: min(300px, 74vw);
   aspect-ratio: 63 / 88;
   perspective: 1200px;
+  -webkit-perspective: 1200px;
+  touch-action: manipulation;
 }
 
 .card-flip-inner {
@@ -250,7 +252,9 @@ dialog.is-snapping {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.62s var(--ease-apple-sheet);
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.56s var(--ease-apple-sheet);
 }
 
 .card-flip-inner.is-flipped {
@@ -262,15 +266,29 @@ dialog.is-snapping {
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transition: opacity 0.01s linear 0.16s, visibility 0.01s linear 0.16s;
+}
+
+.card-face-front {
+  transform: rotateY(0deg) translateZ(1px);
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
 }
 
 .card-face-front .pkmn-card {
   width: 100%;
   height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .card-face-back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1px);
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   border-radius: 16px;
   padding: 18px 16px;
   display: flex;
@@ -283,6 +301,25 @@ dialog.is-snapping {
   border: 2px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 24px 52px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: #f8fafc;
+}
+
+.card-flip-inner.is-flipped .card-face-front {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card-flip-inner.is-flipped .card-face-front .pkmn-card {
+  animation: none;
+  transform: none;
+}
+
+.card-flip-inner.is-flipped .card-face-back {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 3;
 }
 
 .back-header {
@@ -401,7 +438,8 @@ dialog.is-snapping {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-flip-inner {
+  .card-flip-inner,
+  .card-face {
     transition: none;
   }
 }
