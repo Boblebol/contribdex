@@ -6,20 +6,60 @@ const END_TAG = '<!-- CONTRIBDEX:END -->';
 
 export type ReadmeMode = 'preview' | 'badges' | 'chibi';
 
-function injectBetweenMarkers(existing: string, body: string): string {
-  const hasStart = existing.includes(START_TAG);
-  const hasEnd = existing.includes(END_TAG);
+function findMarkersOutsideCodeFences(content: string): { startIdx: number; endIdx: number } {
+  let startIdx = -1;
+  let endIdx = -1;
+  let activeFence: { char: string; len: number } | null = null;
+  let offset = 0;
 
-  if (hasStart !== hasEnd) {
+  const lines = content.split(/(\r?\n)/);
+  for (let i = 0; i < lines.length; i += 2) {
+    const line = lines[i];
+    const sep = lines[i + 1] ?? '';
+
+    const fenceMatch = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+    if (fenceMatch) {
+      const marker = fenceMatch[1];
+      const trailing = fenceMatch[2];
+      if (!activeFence) {
+        activeFence = { char: marker[0], len: marker.length };
+      } else if (
+        marker[0] === activeFence.char &&
+        marker.length >= activeFence.len &&
+        trailing.trim() === ''
+      ) {
+        activeFence = null;
+      }
+    } else if (!activeFence) {
+      if (startIdx === -1) {
+        const idx = line.indexOf(START_TAG);
+        if (idx !== -1) startIdx = offset + idx;
+      }
+      if (endIdx === -1) {
+        const idx = line.indexOf(END_TAG);
+        if (idx !== -1) endIdx = offset + idx;
+      }
+    }
+
+    offset += line.length + sep.length;
+  }
+
+  return { startIdx, endIdx };
+}
+
+function injectBetweenMarkers(existing: string, body: string): string {
+  const { startIdx, endIdx } = findMarkersOutsideCodeFences(existing);
+  const hasStart = startIdx !== -1;
+  const hasEnd = endIdx !== -1;
+
+  if (hasStart !== hasEnd || (hasStart && endIdx < startIdx)) {
     throw new Error('Orphan CONTRIBDEX marker found in README.md; aborting to prevent corruption.');
   }
 
   const block = `${START_TAG}\n${body}\n${END_TAG}`;
 
   if (hasStart && hasEnd) {
-    const startIdx = existing.indexOf(START_TAG);
-    const endIdx = existing.indexOf(END_TAG) + END_TAG.length;
-    return existing.slice(0, startIdx) + block + existing.slice(endIdx);
+    return existing.slice(0, startIdx) + block + existing.slice(endIdx + END_TAG.length);
   }
 
   const sep = existing.endsWith('\n') ? '\n' : '\n\n';
