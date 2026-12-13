@@ -46,7 +46,7 @@
   transition: opacity 0.22s var(--ease-out-quint);
 }
 
-.pkmn-card[data-rarity="common"] .card-shine {
+.cdx-card[data-rarity="common"] .card-shine {
   background: linear-gradient(
     var(--angle),
     transparent 24%,
@@ -59,7 +59,7 @@
   mix-blend-mode: soft-light;
 }
 
-.pkmn-card[data-rarity="holo"] .card-shine {
+.cdx-card[data-rarity="holo"] .card-shine {
   opacity: max(0.24, calc(var(--o) * 0.95));
   background:
     repeating-linear-gradient(
@@ -84,12 +84,12 @@
   filter: brightness(calc(0.85 + var(--hyp) * 0.35)) contrast(1.25) saturate(1.35);
 }
 
-.pkmn-card[data-rarity="holo"].is-active .card-sparkle,
-.pkmn-card[data-rarity="holo"].is-foreground .card-sparkle {
+.cdx-card[data-rarity="holo"].is-active .card-sparkle,
+.cdx-card[data-rarity="holo"].is-foreground .card-sparkle {
   opacity: calc(var(--o) * 0.65);
 }
 
-.pkmn-card[data-rarity="v"] .card-shine {
+.cdx-card[data-rarity="prism"] .card-shine {
   opacity: max(0.32, calc(var(--o) * 1));
   background:
     repeating-linear-gradient(
@@ -108,12 +108,12 @@
   filter: brightness(calc(0.82 + var(--hyp) * 0.42)) contrast(1.35) saturate(1.5);
 }
 
-.pkmn-card[data-rarity="v"].is-active .card-sparkle,
-.pkmn-card[data-rarity="v"].is-foreground .card-sparkle {
+.cdx-card[data-rarity="prism"].is-active .card-sparkle,
+.cdx-card[data-rarity="prism"].is-foreground .card-sparkle {
   opacity: calc(var(--o) * 0.85);
 }
 
-.pkmn-card[data-rarity="vmax"] .card-shine {
+.cdx-card[data-rarity="apex"] .card-shine {
   opacity: max(0.38, calc(var(--o) * 1));
   background:
     conic-gradient(
@@ -132,12 +132,12 @@
   filter: brightness(calc(0.84 + var(--hyp) * 0.45)) contrast(1.4) saturate(1.65);
 }
 
-.pkmn-card[data-rarity="vmax"].is-active .card-sparkle,
-.pkmn-card[data-rarity="vmax"].is-foreground .card-sparkle {
+.cdx-card[data-rarity="apex"].is-active .card-sparkle,
+.cdx-card[data-rarity="apex"].is-foreground .card-sparkle {
   opacity: calc(var(--o) * 0.95);
 }
 
-.pkmn-card[data-rarity="gold"] .card-shine {
+.cdx-card[data-rarity="gold"] .card-shine {
   opacity: max(0.4, calc(var(--o) * 1));
   background:
     linear-gradient(
@@ -154,21 +154,21 @@
   filter: brightness(calc(0.88 + var(--hyp) * 0.42)) contrast(1.35) saturate(1.45);
 }
 
-.pkmn-card[data-rarity="gold"].is-active .card-sparkle,
-.pkmn-card[data-rarity="gold"].is-foreground .card-sparkle {
+.cdx-card[data-rarity="gold"].is-active .card-sparkle,
+.cdx-card[data-rarity="gold"].is-foreground .card-sparkle {
   opacity: calc(var(--o) * 0.95);
 }
 
-.pkmn-card.is-foreground {
+.cdx-card.is-foreground {
   --o: 0.45;
   touch-action: none;
 }
 
-.pkmn-card.is-foreground.is-active {
+.cdx-card.is-foreground.is-active {
   --o: 1;
 }
 
-.pkmn-card.is-foreground .card-glare {
+.cdx-card.is-foreground .card-glare {
   background: radial-gradient(
     farthest-corner circle at var(--mx) var(--my),
     rgba(255, 255, 255, 0.78) 0%,

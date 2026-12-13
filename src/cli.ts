@@ -3,9 +3,9 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSyn
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { buildDemoPokedexState } from './demo.js';
+import { buildDemoState } from './demo.js';
 import { loadContribDexConfig } from './config.js';
-import { mergePokedexState } from './engine/lineage.js';
+import { mergeBinderState } from './engine/lineage.js';
 import { detectLocalGitRemote } from './providers/git.js';
 import { resolveProvider } from './providers/index.js';
 import { renderHtmlBundle } from './renderer/html.js';
@@ -23,7 +23,7 @@ import {
   renderRepoBadgeSvg,
   sanitizeBadgeFilename,
 } from './renderer/svg.js';
-import { PokedexState, ProviderName } from './types.js';
+import { BinderState, ProviderName } from './types.js';
 
 export function detectGitRemote(cwd: string = process.cwd()): {
   repo: string;
@@ -34,23 +34,23 @@ export function detectGitRemote(cwd: string = process.cwd()): {
   return { repo: detected.repo, provider: detected.forge };
 }
 
-async function loadPreviousState(stateSource?: string): Promise<PokedexState | null> {
+async function loadPreviousState(stateSource?: string): Promise<BinderState | null> {
   if (!stateSource) return null;
   if (stateSource.startsWith('https://') || stateSource.startsWith('http://')) {
     try {
       const res = await fetch(stateSource);
       if (!res.ok) return null;
-      return (await res.json()) as PokedexState;
+      return (await res.json()) as BinderState;
     } catch {
       return null;
     }
   }
   if (!existsSync(stateSource)) return null;
-  return JSON.parse(readFileSync(stateSource, 'utf8')) as PokedexState;
+  return JSON.parse(readFileSync(stateSource, 'utf8')) as BinderState;
 }
 
 export function writeArtifacts(
-  state: PokedexState,
+  state: BinderState,
   outDir: string,
   options: { updateReadme?: boolean; readmeMode?: ReadmeMode; pagesUrl?: string; readmePath?: string } = {},
 ): {
@@ -72,7 +72,7 @@ export function writeArtifacts(
   rmSync(chibiDir, { recursive: true, force: true });
   mkdirSync(chibiDir, { recursive: true });
 
-  const jsonPath = join(outDir, 'pokedex.json');
+  const jsonPath = join(outDir, 'contribdex.json');
   const htmlPath = join(outDir, 'index.html');
   const darkSvgPath = join(outDir, 'readme-preview-dark.svg');
   const lightSvgPath = join(outDir, 'readme-preview-light.svg');
@@ -151,7 +151,7 @@ function runInit(args: string[]): void {
       [
         '# ContribDex configuration — https://github.com/Boblebol/contribdex/blob/main/docs/USAGE.md',
         'theme:',
-        '  preset: apple     # apple | pokemon | midnight | emerald | sunset | mono',
+        '  preset: apple     # apple | collector | midnight | emerald | sunset | mono',
         '  mode: auto        # auto | light | dark',
         '',
         'project:',
@@ -245,7 +245,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
 
   if (command === 'demo') {
     const outDir = rest[0] && !rest[0].startsWith('-') ? rest[0] : '.contribdex/demo';
-    const demoState = buildDemoPokedexState();
+    const demoState = buildDemoState();
     const { htmlPath } = writeArtifacts(demoState, outDir);
     const count = Object.keys(demoState.contributors).length;
     console.log(`ContribDex demo: ${count} contributors -> ${htmlPath}`);
@@ -266,9 +266,9 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
     });
     const inputPath = positionals[0];
     if (!inputPath || !existsSync(inputPath)) {
-      throw new Error('Usage: contribdex render <pokedex.json> [--out dist] [--config .contribdex/config.yml]');
+      throw new Error('Usage: contribdex render <contribdex.json> [--out dist] [--config .contribdex/config.yml]');
     }
-    const state = JSON.parse(readFileSync(inputPath, 'utf8')) as PokedexState;
+    const state = JSON.parse(readFileSync(inputPath, 'utf8')) as BinderState;
     const renderConfig = loadContribDexConfig(values.config);
     if (renderConfig?.theme || renderConfig?.project) {
       state.site = {
@@ -297,10 +297,10 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
       },
     });
     if (!values.next || !existsSync(values.next)) {
-      throw new Error('Usage: contribdex pr --next <pokedex.json> [--prev <old.json>] [--pages-url <url>] [--out <file.md>]');
+      throw new Error('Usage: contribdex pr --next <contribdex.json> [--prev <old.json>] [--pages-url <url>] [--out <file.md>]');
     }
     const prevState = await loadPreviousState(values.prev);
-    const nextState = JSON.parse(readFileSync(values.next, 'utf8')) as PokedexState;
+    const nextState = JSON.parse(readFileSync(values.next, 'utf8')) as BinderState;
     const md = renderPrDeltaMarkdown(prevState, nextState, values['pages-url']);
     if (values.out) {
       mkdirSync(dirname(values.out), { recursive: true });
@@ -367,7 +367,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<vo
   const previousState = values.recalculate ? null : loadedPreviousState;
 
   const config = loadContribDexConfig(values.config);
-  const nextState = mergePokedexState({
+  const nextState = mergeBinderState({
     previousState,
     repo: snapshot.repo,
     rawContributors: snapshot.contributors,

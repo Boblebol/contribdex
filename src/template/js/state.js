@@ -1,5 +1,5 @@
 
-  var dataEl = document.getElementById('pokedex-data');
+  var dataEl = document.getElementById('contribdex-data');
   if (!dataEl) return;
 
   var state = JSON.parse(dataEl.textContent || '{}');
@@ -8,7 +8,7 @@
   var rarityFilter = 'all';
 
   var SHARED_PALETTE = /* CONTRIBDEX_PALETTE */;
-  var RARITY_RANK = { common: 1, holo: 2, v: 3, vmax: 4, gold: 5 };
+  var RARITY_RANK = { common: 1, holo: 2, prism: 3, apex: 4, gold: 5 };
   var RARITY_STAGE = {};
   var RARITY_PIPS = {};
   var RARITY_FRAME = {};
@@ -82,7 +82,7 @@
   var themeConfig = siteConfig.theme || {};
   var projectConfig = siteConfig.project || {};
 
-  var VALID_PRESETS = { apple: 1, pokemon: 1, midnight: 1, emerald: 1, sunset: 1, mono: 1 };
+  var VALID_PRESETS = { apple: 1, collector: 1, midnight: 1, emerald: 1, sunset: 1, mono: 1 };
   var requestedPreset = (queryParams.get('preset') || themeConfig.preset || 'apple').toLowerCase();
   var activePreset = VALID_PRESETS[requestedPreset] ? requestedPreset : 'apple';
   document.documentElement.setAttribute('data-preset', activePreset);

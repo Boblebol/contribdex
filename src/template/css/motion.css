@@ -92,7 +92,7 @@
     transition-duration: 0.1s;
   }
 
-  .pkmn-card,
+  .cdx-card,
   .card-shine,
   .card-sparkle,
   .card-glare,
@@ -105,7 +105,7 @@
 
 /* Windows High Contrast / Forced Colors Mode */
 @media (forced-colors: active) {
-  .pkmn-card,
+  .cdx-card,
   .control-dock,
   .rarity-chip,
   .apple-btn,

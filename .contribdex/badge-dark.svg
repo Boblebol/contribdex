@@ -1,15 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="333" height="28" viewBox="0 0 333 28" role="img" aria-label="ContribDex: 1 Contributors · 3 Cards · Top V">
+<svg xmlns="http://www.w3.org/2000/svg" width="358" height="28" viewBox="0 0 358 28" role="img" aria-label="ContribDex: 1 Contributors · 3 Cards · Top PRISM">
   <defs>
     <linearGradient id="badge-accent" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#67e8f9"/>
       <stop offset="100%" stop-color="#f472b6"/>
     </linearGradient>
   </defs>
-  <rect width="333" height="28" rx="6" fill="#131b2e" stroke="url(#badge-accent)" stroke-width="1.5"/>
+  <rect width="358" height="28" rx="6" fill="#131b2e" stroke="url(#badge-accent)" stroke-width="1.5"/>
   <rect x="1" y="1" width="104" height="26" rx="5" fill="url(#badge-accent)"/>
-  <circle cx="15" cy="14" r="5.5" fill="none" stroke="#0f172a" stroke-width="1.6"/>
-  <line x1="9.5" y1="14" x2="20.5" y2="14" stroke="#0f172a" stroke-width="1.5"/>
-  <circle cx="15" cy="14" r="1.8" fill="#0f172a"/>
+  <path d="M15 8.5L20 14L15 19.5L10 14Z" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M15 11.4L17.4 14L15 16.6L12.6 14Z" fill="#0f172a"/>
   <text x="26" y="18" fill="#0f172a" font-family="system-ui,sans-serif" font-size="11" font-weight="800">ContribDex</text>
-  <text x="218.4" y="18" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="11" font-weight="700">1 Contributors · 3 Cards · Top V</text>
+  <text x="231.2" y="18" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="11" font-weight="700">1 Contributors · 3 Cards · Top PRISM</text>
 </svg>

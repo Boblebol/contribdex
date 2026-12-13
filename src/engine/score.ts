@@ -3,12 +3,12 @@ import { Rarity, RarityThresholds, StatsSnapshot } from '../types.js';
 export const DEFAULT_THRESHOLDS: RarityThresholds = {
   common: 1,
   holo: 30,
-  v: 100,
-  vmax: 300,
+  prism: 100,
+  apex: 300,
   gold: 800,
 };
 
-export const RARITY_ORDER: Rarity[] = ['common', 'holo', 'v', 'vmax', 'gold'];
+export const RARITY_ORDER: Rarity[] = ['common', 'holo', 'prism', 'apex', 'gold'];
 
 export function rarityStage(rarity: Rarity): number {
   return RARITY_ORDER.indexOf(rarity);
@@ -38,8 +38,8 @@ export function resolveRarity(
 ): Rarity | null {
   if (score <= 0) return null;
   if (score >= thresholds.gold) return 'gold';
-  if (score >= thresholds.vmax) return 'vmax';
-  if (score >= thresholds.v) return 'v';
+  if (score >= thresholds.apex) return 'apex';
+  if (score >= thresholds.prism) return 'prism';
   if (score >= thresholds.holo) return 'holo';
   if (score >= thresholds.common) return 'common';
   return null;

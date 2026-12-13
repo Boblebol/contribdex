@@ -3,7 +3,7 @@
 
 # 1. Visual Theme Selector for the deployed binder page
 theme:
-  # Available presets: apple | pokemon | midnight | emerald | sunset | mono
+  # Available presets: apple | collector | midnight | emerald | sunset | mono
   preset: apple
   # Default appearance when visitor has no saved preference: auto | light | dark
   mode: auto
@@ -13,7 +13,7 @@ theme:
 # 2. Project Showcase (displayed in the Hero section of the deployed binder)
 project:
   name: ContribDex
-  tagline: Turn Git contributors into collectible 3D holographic Pokémon cards.
+  tagline: Turn Git contributors into collectible 3D holographic cards.
   description: >
     Zero-dependency, Git-agnostic collector binder generator. Builds a single-file
     interactive 3D HTML binder, dual-theme README SVG badges, and PR evolution deltas
@@ -32,7 +32,7 @@ project:
     - label: Architecture
       url: https://boblebol.github.io/contribdex/architecture.html
 
-# 3. Pokémon Element Types
+# 3. Element Types
 # Valid types: grass | fire | water | lightning | psychic | fighting | darkness | metal | dragon | colorless
 defaultType: colorless
 
@@ -58,16 +58,16 @@ descriptions:
 thresholds:
   common: 1
   holo: 30
-  v: 100
-  vmax: 300
+  prism: 100
+  apex: 300
   gold: 800
 
-# 6. Optional Custom Attack Pools per Element Type
+# 6. Optional Custom Move Pools per Element Type
 # attacks:
 #   psychic:
 #     fast:
-#       - name: Psybeam
-#         effect: Confuses stale codebases.
+#       - name: Mind Map
+#         effect: Clarifies complex codebases.
 #     heavy:
-#       - name: Psychic
+#       - name: Deep Refactor
 #         effect: Ships clean architecture across the repo.

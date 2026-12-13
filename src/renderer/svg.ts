@@ -1,4 +1,4 @@
-import { ContributorEntry, ElementType, PokedexState, Rarity } from '../types.js';
+import { BinderState, ContributorEntry, ElementType, Rarity } from '../types.js';
 import { ELEMENT_STYLE, RARITY_STYLE } from './palette.js';
 
 export type SvgTheme = 'dark' | 'light';
@@ -71,19 +71,19 @@ function renderCardInner(
   const hp = latest?.hp ?? 60;
   const serial = latest ? `#${String(latest.serial).padStart(3, '0')}` : '#001';
   const evoRaw = latest?.evolvesFrom
-    ? `Evolves from ${latest.evolvesFrom}`
+    ? `Promoted from ${latest.evolvesFrom}`
     : (latest?.stage ?? 0) > 0
-      ? `Evolves from ${entry.name || entry.login}`
+      ? `Promoted from ${entry.name || entry.login}`
       : '';
   const evoLine = escapeXml(evoRaw.slice(0, 28));
   const bioRaw = entry.bio && entry.bio.trim() ? entry.bio.trim() : `Contributor · ${entry.currentScore} pts`;
   const bioLine = escapeXml(bioRaw.slice(0, 32) + (bioRaw.length > 32 ? '…' : ''));
   const atk1 = latest?.attacks?.[0];
   const atk2 = latest?.attacks?.[1];
-  const atk1Name = escapeXml((atk1?.name ?? 'Tackle').slice(0, 14));
+  const atk1Name = escapeXml((atk1?.name ?? 'Quick Commit').slice(0, 14));
   const atk1Dmg = atk1 ? String(atk1.damage) : '20';
   const atk1Cost = Math.max(1, Math.min(3, atk1?.cost ?? 1));
-  const atk2Name = escapeXml((atk2?.name ?? 'Body Slam').slice(0, 14));
+  const atk2Name = escapeXml((atk2?.name ?? 'Squash Merge').slice(0, 14));
   const atk2Dmg = atk2 ? String(atk2.damage) : '50';
   const atk2Cost = Math.max(1, Math.min(3, atk2?.cost ?? 2));
 
@@ -168,7 +168,7 @@ ${holoOverlay}`;
 }
 
 /**
- * Generates a standalone, Camo-safe Pokémon TCG card badge SVG for one contributor.
+ * Generates a standalone, Camo-safe collectible trading card badge SVG for one contributor.
  */
 export function renderCardBadgeSvg(entry: ContributorEntry, theme: SvgTheme = 'dark'): string {
   const w = 172;
@@ -183,7 +183,7 @@ ${body}
 }
 
 /**
- * Generates a compact, minimalist "chibi" Pokémon card SVG (88x116) for dense README contributor grids.
+ * Generates a compact, minimalist "chibi" collector card SVG (88x116) for dense README contributor grids.
  * Camo-safe: zero external images, zero scripts, high-contrast initials medallion + rarity frame.
  */
 export function renderChibiCardSvg(entry: ContributorEntry, _theme: SvgTheme = 'dark'): string {
@@ -254,9 +254,9 @@ ${holoOverlay}</svg>`;
 }
 
 /**
- * Generates a compact Pokémon-themed repository summary badge SVG for README headers.
+ * Generates a compact trading-card repository summary badge SVG for README headers.
  */
-export function renderRepoBadgeSvg(state: PokedexState, theme: SvgTheme = 'dark'): string {
+export function renderRepoBadgeSvg(state: BinderState, theme: SvgTheme = 'dark'): string {
   const palette = PALETTE[theme];
   const entries = Object.values(state.contributors);
   const totalContributors = entries.length;
@@ -283,9 +283,8 @@ export function renderRepoBadgeSvg(state: PokedexState, theme: SvgTheme = 'dark'
   </defs>
   <rect width="${width}" height="${height}" rx="6" fill="${palette.cardBg}" stroke="url(#badge-accent)" stroke-width="1.5"/>
   <rect x="1" y="1" width="${leftW}" height="${height - 2}" rx="5" fill="url(#badge-accent)"/>
-  <circle cx="15" cy="14" r="5.5" fill="none" stroke="#0f172a" stroke-width="1.6"/>
-  <line x1="9.5" y1="14" x2="20.5" y2="14" stroke="#0f172a" stroke-width="1.5"/>
-  <circle cx="15" cy="14" r="1.8" fill="#0f172a"/>
+  <path d="M15 8.5L20 14L15 19.5L10 14Z" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M15 11.4L17.4 14L15 16.6L12.6 14Z" fill="#0f172a"/>
   <text x="26" y="18" fill="#0f172a" font-family="system-ui,sans-serif" font-size="11" font-weight="800">ContribDex</text>
   <text x="${leftW + rightW / 2}" y="18" text-anchor="middle" fill="${palette.title}" font-family="system-ui,sans-serif" font-size="11" font-weight="700">${escapeXml(rightText)}</text>
 </svg>`;
@@ -293,10 +292,10 @@ export function renderRepoBadgeSvg(state: PokedexState, theme: SvgTheme = 'dark'
 
 /**
  * Generates a GitHub Camo CSP-safe SVG preview (no external image URLs).
- * Renders up to 5 top contributors as miniature Pokémon TCG cards.
+ * Renders up to 5 top contributors as miniature collectible trading cards.
  * Supports dual themes ('dark' | 'light') for <picture> README embeds.
  */
-export function renderReadmeSvg(state: PokedexState, theme: SvgTheme = 'dark'): string {
+export function renderReadmeSvg(state: BinderState, theme: SvgTheme = 'dark'): string {
   const palette = PALETTE[theme];
   const top = Object.values(state.contributors)
     .sort((a, b) => b.currentScore - a.currentScore)

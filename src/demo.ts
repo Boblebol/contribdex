@@ -1,5 +1,5 @@
-import { mergePokedexState } from './engine/lineage.js';
-import { PokedexState, RepoMeta } from './types.js';
+import { mergeBinderState } from './engine/lineage.js';
+import { BinderState, RepoMeta } from './types.js';
 
 const DEMO_REPO: RepoMeta = {
   provider: 'github',
@@ -12,11 +12,11 @@ const DEMO_REPO: RepoMeta = {
 };
 
 /**
- * Builds a deterministic offline demo Pokédex showcasing all 5 rarities
- * and multi-card evolution lineages (Common -> Holo -> V -> VMAX -> Gold).
+ * Builds a deterministic offline demo binder showcasing all 5 rarities
+ * and multi-card progression lineages (Common -> Holo -> Prism -> Apex -> Gold).
  */
-export function buildDemoPokedexState(): PokedexState {
-  const step1 = mergePokedexState({
+export function buildDemoState(): BinderState {
+  const step1 = mergeBinderState({
     previousState: null,
     repo: { ...DEMO_REPO, latestRelease: 'v0.1.0' },
     now: '2026-01-15T10:00:00.000Z',
@@ -63,7 +63,7 @@ export function buildDemoPokedexState(): PokedexState {
     ],
   });
 
-  const step2 = mergePokedexState({
+  const step2 = mergeBinderState({
     previousState: step1,
     repo: { ...DEMO_REPO, latestRelease: 'v0.5.0' },
     now: '2026-06-10T10:00:00.000Z',
@@ -110,7 +110,7 @@ export function buildDemoPokedexState(): PokedexState {
     ],
   });
 
-  return mergePokedexState({
+  return mergeBinderState({
     previousState: step2,
     repo: DEMO_REPO,
     now: '2026-12-12T12:00:00.000Z',

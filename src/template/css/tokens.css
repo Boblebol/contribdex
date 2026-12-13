@@ -34,8 +34,8 @@ html[data-theme="light"] {
   /* Unified Rarity Tier Gradients */
   --tier-common-bg: #34c759;
   --tier-holo-bg: linear-gradient(135deg, #38bdf8, #34d399);
-  --tier-v-bg: linear-gradient(135deg, #a855f7, #38bdf8);
-  --tier-vmax-bg: linear-gradient(135deg, #ec4899, #8b5cf6);
+  --tier-prism-bg: linear-gradient(135deg, #a855f7, #38bdf8);
+  --tier-apex-bg: linear-gradient(135deg, #ec4899, #8b5cf6);
   --tier-gold-bg: linear-gradient(135deg, #fde047, #ca8a04);
 
   /* Emil Kowalski / Apple Motion Curves */
@@ -76,8 +76,8 @@ html[data-theme="dark"] {
   --ambient-opacity: 0.26;
 }
 
-/* --- Configurable Theme Presets (data-preset="apple|pokemon|midnight|emerald|sunset|mono") --- */
-html[data-preset="pokemon"] {
+/* --- Configurable Theme Presets (data-preset="apple|collector|midnight|emerald|sunset|mono") --- */
+html[data-preset="collector"] {
   --accent: #1d4ed8;
   --accent-hover: #1e40af;
   --accent-link: #1d4ed8;
@@ -88,7 +88,7 @@ html[data-preset="pokemon"] {
   --ambient-c: rgba(239, 68, 68, 0.22);
   --ambient-opacity: 0.42;
 }
-html[data-preset="pokemon"][data-theme="dark"] {
+html[data-preset="collector"][data-theme="dark"] {
   --bg: #080d1a;
   --bg-elevated: #11192e;
   --surface-glass: rgba(17, 25, 46, 0.80);

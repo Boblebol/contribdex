@@ -1,4 +1,4 @@
-import { PokedexState } from '../types.js';
+import { BinderState } from '../types.js';
 import { escapeXml, sanitizeBadgeFilename } from './svg.js';
 
 const START_TAG = '<!-- CONTRIBDEX:START -->';
@@ -91,7 +91,7 @@ export function updateReadmeContent(
 
 export function updateReadmeBadgesContent(
   existing: string,
-  state: PokedexState,
+  state: BinderState,
   badgesRelDir: string,
   pagesUrl?: string,
   maxCards = 12,
@@ -132,7 +132,7 @@ export function updateReadmeBadgesContent(
 
 export function updateReadmeChibiContent(
   existing: string,
-  state: PokedexState,
+  state: BinderState,
   chibiRelDir: string,
   pagesUrl?: string,
   maxCards = 36,
@@ -150,9 +150,9 @@ export interface PrCardUnlock {
   score: number;
 }
 
-export function diffPokedexUnlocks(
-  previousState: PokedexState | null,
-  nextState: PokedexState,
+export function diffBinderUnlocks(
+  previousState: BinderState | null,
+  nextState: BinderState,
 ): PrCardUnlock[] {
   const unlocks: PrCardUnlock[] = [];
   const prevMap = previousState?.contributors ?? {};
@@ -189,11 +189,11 @@ export function diffPokedexUnlocks(
 }
 
 export function renderPrDeltaMarkdown(
-  previousState: PokedexState | null,
-  nextState: PokedexState,
+  previousState: BinderState | null,
+  nextState: BinderState,
   pagesUrl?: string,
 ): string {
-  const unlocks = diffPokedexUnlocks(previousState, nextState);
+  const unlocks = diffBinderUnlocks(previousState, nextState);
   const lines: string[] = [
     '<!-- CONTRIBDEX-PR -->',
     `### 🃏 ContribDex · ${nextState.repo.fullName}`,

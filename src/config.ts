@@ -14,7 +14,7 @@ import {
 } from './types.js';
 import { parseSimpleYaml } from './yaml.js';
 
-const VALID_RARITIES: ReadonlySet<Rarity> = new Set<Rarity>(['common', 'holo', 'v', 'vmax', 'gold']);
+const VALID_RARITIES: ReadonlySet<Rarity> = new Set<Rarity>(['common', 'holo', 'prism', 'apex', 'gold']);
 
 export const VALID_ELEMENT_TYPES: ReadonlySet<ElementType> = new Set<ElementType>([
   'grass',
@@ -31,7 +31,7 @@ export const VALID_ELEMENT_TYPES: ReadonlySet<ElementType> = new Set<ElementType
 
 export const VALID_THEME_PRESETS: ReadonlySet<ThemePreset> = new Set<ThemePreset>([
   'apple',
-  'pokemon',
+  'collector',
   'midnight',
   'emerald',
   'sunset',

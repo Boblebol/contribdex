@@ -23,7 +23,7 @@ export const CLASSIC_TYPES: readonly ElementType[] = [
 ];
 
 /**
- * Simple, iconic real Pokémon TCG moves for every official type.
+ * Original developer-themed moves for every element type.
  */
 export const CLASSIC_ATTACKS: Record<
   ElementType,
@@ -31,102 +31,102 @@ export const CLASSIC_ATTACKS: Record<
 > = {
   grass: {
     fast: [
-      { name: 'Vine Whip', effect: '' },
-      { name: 'Razor Leaf', effect: '' },
+      { name: 'Branch Sprout', effect: '' },
+      { name: 'Tree Shake', effect: '' },
     ],
     heavy: [
-      { name: 'Solar Beam', effect: '' },
-      { name: 'Giga Drain', effect: 'Heal 20 HP.' },
+      { name: 'Root Refactor', effect: '' },
+      { name: 'Canopy Merge', effect: 'Restore 20 HP.' },
     ],
   },
   fire: {
     fast: [
-      { name: 'Ember', effect: '' },
-      { name: 'Fire Fang', effect: '' },
+      { name: 'Hotfix Spark', effect: '' },
+      { name: 'Flame Graph', effect: '' },
     ],
     heavy: [
-      { name: 'Flamethrower', effect: '' },
-      { name: 'Fire Blast', effect: '' },
+      { name: 'Blazing Build', effect: '' },
+      { name: 'Force Push', effect: '' },
     ],
   },
   water: {
     fast: [
-      { name: 'Water Gun', effect: '' },
-      { name: 'Bubble', effect: '' },
+      { name: 'Stream Tap', effect: '' },
+      { name: 'Pipe Flow', effect: '' },
     ],
     heavy: [
-      { name: 'Surf', effect: '' },
-      { name: 'Hydro Pump', effect: '' },
+      { name: 'Tidal Deploy', effect: '' },
+      { name: 'Deep Sync', effect: '' },
     ],
   },
   lightning: {
     fast: [
-      { name: 'Thunder Shock', effect: '' },
-      { name: 'Spark', effect: '' },
+      { name: 'Fast Lint', effect: '' },
+      { name: 'Live Reload', effect: '' },
     ],
     heavy: [
-      { name: 'Thunderbolt', effect: '' },
-      { name: 'Thunder', effect: '' },
+      { name: 'Bolt Bundle', effect: '' },
+      { name: 'Turbo Surge', effect: '' },
     ],
   },
   psychic: {
     fast: [
-      { name: 'Confusion', effect: '' },
-      { name: 'Psybeam', effect: '' },
+      { name: 'Type Infer', effect: '' },
+      { name: 'Mind Map', effect: '' },
     ],
     heavy: [
-      { name: 'Psychic', effect: '' },
-      { name: 'Shadow Ball', effect: '' },
+      { name: 'Graph Resolve', effect: '' },
+      { name: 'Deep Refactor', effect: '' },
     ],
   },
   fighting: {
     fast: [
-      { name: 'Karate Chop', effect: '' },
-      { name: 'Low Kick', effect: '' },
+      { name: 'Lint Strike', effect: '' },
+      { name: 'Unit Jab', effect: '' },
     ],
     heavy: [
-      { name: 'Seismic Toss', effect: '' },
-      { name: 'Brick Break', effect: '' },
+      { name: 'Chaos Smash', effect: '' },
+      { name: 'Stress Break', effect: '' },
     ],
   },
   darkness: {
     fast: [
-      { name: 'Bite', effect: '' },
-      { name: 'Pursuit', effect: '' },
+      { name: 'Shadow Trace', effect: '' },
+      { name: 'Patch Veil', effect: '' },
     ],
     heavy: [
-      { name: 'Crunch', effect: '' },
-      { name: 'Dark Pulse', effect: '' },
+      { name: 'Zero-Day Guard', effect: '' },
+      { name: 'Nightly Audit', effect: '' },
     ],
   },
   metal: {
     fast: [
-      { name: 'Metal Claw', effect: '' },
-      { name: 'Steel Wing', effect: '' },
+      { name: 'Iron Build', effect: '' },
+      { name: 'Static Check', effect: '' },
     ],
     heavy: [
-      { name: 'Iron Tail', effect: '' },
-      { name: 'Flash Cannon', effect: '' },
+      { name: 'Alloy Lock', effect: '' },
+      { name: 'Kernel Forge', effect: '' },
     ],
   },
   dragon: {
     fast: [
-      { name: 'Twister', effect: '' },
-      { name: 'Dragon Breath', effect: '' },
+      { name: 'Core Pulse', effect: '' },
+      { name: 'Scale Breath', effect: '' },
     ],
     heavy: [
-      { name: 'Dragon Claw', effect: '' },
-      { name: 'Outrage', effect: '' },
+      { name: 'Monolith Claw', effect: '' },
+      { name: 'Apex Release', effect: '' },
     ],
   },
   colorless: {
     fast: [
-      { name: 'Tackle', effect: '' },
-      { name: 'Quick Attack', effect: '' },
+      { name: 'Quick Commit', effect: '' },
+      { name: 'Clean Diff', effect: '' },
     ],
     heavy: [
-      { name: 'Body Slam', effect: '' },
-      { name: 'Hyper Beam', effect: '' },
+      { name: 'Squash Merge', effect: '' },
+      { name: 'Major Release', effect: '' },
     ],
   },
 };

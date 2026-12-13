@@ -23,12 +23,12 @@
     <rect width="172" height="236" rx="12" fill="url(#card-frame)"/>
     <rect x="6" y="6" width="160" height="224" rx="8" fill="url(#card-body)"/>
     <rect x="10" y="10" width="40" height="12" rx="6" fill="#ffffff" fill-opacity="0.92"/>
-    <text x="30" y="18.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="6.5" font-weight="900">STAGE 1</text>
+    <text x="30" y="18.5" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="6.5" font-weight="900">HOLO</text>
     <text x="54" y="19.5" fill="#141a26" font-family="system-ui,sans-serif" font-size="9.5" font-weight="900">Marcus Ops</text>
     <text x="147" y="19.5" text-anchor="end" fill="#141a26" font-family="system-ui,sans-serif" font-size="8.6" font-weight="900">HP 100</text>
     <circle cx="157" cy="16" r="6.5" fill="#cbd5e1" stroke="#ffffff" stroke-width="1"/>
     <g transform="translate(152.5, 11.5) scale(0.5625)" fill="#141a26"><path d="M8 2l1.6 4.4L14 8l-4.4 1.6L8 14l-1.6-4.4L2 8l4.4-1.6L8 2z"/></g>
-    <text x="12" y="30" fill="rgba(15,23,42,0.80)" font-family="system-ui,sans-serif" font-size="6.4" font-style="italic" font-weight="700">Evolves from Marcus Ops (Com</text>
+    <text x="12" y="30" fill="rgba(15,23,42,0.80)" font-family="system-ui,sans-serif" font-size="6.4" font-style="italic" font-weight="700">Promoted from Marcus Ops (Co</text>
     <rect x="11" y="34" width="150" height="80" rx="5" fill="url(#card-art)" stroke="#e2e8f0" stroke-width="2"/>
     <circle cx="86" cy="74" r="24" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.8"/>
     <circle cx="86" cy="74" r="16" fill="#ffffff" fill-opacity="0.95"/>
@@ -36,12 +36,12 @@
     <rect x="11" y="118" width="150" height="11" rx="3" fill="rgba(255,255,255,0.72)"/>
     <text x="86" y="126" text-anchor="middle" fill="#1e293b" font-family="system-ui,sans-serif" font-size="6.8" font-weight="800">#007 · Colorless · 88 pts</text>
     <circle cx="16" cy="138" r="4" fill="#cbd5e1" stroke="#ffffff" stroke-width="0.9"/>
-    <text x="28" y="141" fill="#141a26" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800">Tackle</text>
+    <text x="28" y="141" fill="#141a26" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800">Quick Commit</text>
     <text x="160" y="141" text-anchor="end" fill="#141a26" font-family="system-ui,sans-serif" font-size="9.2" font-weight="900">40</text>
     <line x1="12" y1="147" x2="160" y2="147" stroke="#141a26" stroke-opacity="0.16" stroke-width="0.9"/>
     <circle cx="16" cy="159" r="4" fill="#cbd5e1" stroke="#ffffff" stroke-width="0.9"/>
     <circle cx="26" cy="159" r="4" fill="#cbd5e1" stroke="#ffffff" stroke-width="0.9"/>
-    <text x="38" y="162" fill="#141a26" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800">Body Slam</text>
+    <text x="38" y="162" fill="#141a26" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800">Squash Merge</text>
     <text x="160" y="162" text-anchor="end" fill="#141a26" font-family="system-ui,sans-serif" font-size="9.2" font-weight="900">80</text>
     <rect x="11" y="198" width="150" height="16" rx="3" fill="rgba(255,255,255,0.52)" stroke="#141a26" stroke-opacity="0.22" stroke-width="0.8"/>
     <text x="86" y="208.5" text-anchor="middle" fill="#141a26" font-family="system-ui,sans-serif" font-size="6.3" font-style="italic">CI/CD engineer keeping pipelines…</text>

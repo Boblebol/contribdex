@@ -12,8 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Open-source governance files (`LICENSE`, `CONTRIBUTING.md`, `CHANGELOG.md`).
 
 ### Changed
-- Rewrote `README.md` with visual-first structure, 60-second quickstart, complete YAML/JSON data reference, theme/rarity tables, and fan-project disclaimer.
-- Balanced offline demo contributor scores so all 5 rarities (`Common`, `Holo`, `V`, `VMAX`, `Gold`) are represented.
+- Rewrote `README.md` with visual-first structure, 60-second quickstart, complete YAML/JSON data reference, and theme/rarity tables.
+- Balanced offline demo contributor scores so all 5 rarities (`Common`, `Holo`, `Prism`, `Apex`, `Gold`) are represented.
+- Replaced all card terminology, tier labels (`Prism` / `Apex`), state filename (`contribdex.json`), theme preset (`collector`), emblem SVG, and move pools with 100% original developer-themed assets.
 
 ## [1.1.0] - 2026-12-13
 
@@ -21,8 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Minimalist `chibi` README card mode (`--readme-mode chibi`, `84px` SVG cards for dense contributor walls).
 - Reusable GitHub Actions workflow (`Boblebol/contribdex/.github/workflows/reusable.yml@v1`) with opt-in GitHub Pages deployment and fork-safe PR comments.
 - `init` CLI command (`npx --yes github:Boblebol/contribdex init`) to scaffold `.contribdex/config.yml` and `.github/workflows/contribdex.yml`.
-- Zero-dependency YAML config parser (`.contribdex/config.yml`) with 6 theme presets (`apple`, `pokemon`, `midnight`, `emerald`, `sunset`, `mono`), custom accent color, and project metadata hero.
-- Full evolution chain generation (`Common` → `Holo` → `V` → `VMAX` → `Gold`) without skipped tiers, plus `--recalculate` flag.
+- Zero-dependency YAML config parser (`.contribdex/config.yml`) with 6 theme presets (`apple`, `collector`, `midnight`, `emerald`, `sunset`, `mono`), custom accent color, and project metadata hero.
+- Full progression chain generation (`Common` → `Holo` → `Prism` → `Apex` → `Gold`) without skipped tiers, plus `--recalculate` flag.
 - 3D card flip (front card / back contributor stats), damped `rAF` spring tilt physics, View Transitions, and WCAG AA contrast test gate.
 
 ### Fixed
@@ -36,7 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 - Initial release of **ContribDex** with zero runtime dependencies (Node.js 20+).
-- Weighted log-capped scoring engine and append-only contributor lineage (`pokedex.json`).
+- Weighted log-capped scoring engine and append-only contributor lineage (`contribdex.json`).
 - Git-agnostic provider (`git log --numstat` + `.mailmap`) with optional GitHub and GitLab API enrichment.
 - Standalone single-file 3D holographic HTML binder (`index.html`), dual-theme README SVG previews, and PR delta Markdown generator.
 - Composite GitHub Action (`action.yml`), GitLab CI template (`.gitlab-ci.yml`), and ASD-STE100 usage guide (`docs/USAGE.md`).

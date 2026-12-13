@@ -31,13 +31,13 @@ Every contributor evolves through all five rarity tiers as they ship commits, PR
 <p align="center">
   <a href="https://boblebol.github.io/contribdex/demo/#card=leo-first"><img src="./docs/assets/gallery/leo-first.svg" width="152" alt="Léo First — Common Grass Card" /></a>
   <a href="https://boblebol.github.io/contribdex/demo/#card=marcus-ops"><img src="./docs/assets/gallery/marcus-ops.svg" width="152" alt="Marcus Ops — Holo Colorless Card" /></a>
-  <a href="https://boblebol.github.io/contribdex/demo/#card=nina-ui"><img src="./docs/assets/gallery/nina-ui.svg" width="152" alt="Nina UI — V Psychic Card" /></a>
-  <a href="https://boblebol.github.io/contribdex/demo/#card=sara-dev"><img src="./docs/assets/gallery/sara-dev.svg" width="152" alt="Sara Lin — VMAX Darkness Card" /></a>
+  <a href="https://boblebol.github.io/contribdex/demo/#card=nina-ui"><img src="./docs/assets/gallery/nina-ui.svg" width="152" alt="Nina UI — Prism Psychic Card" /></a>
+  <a href="https://boblebol.github.io/contribdex/demo/#card=sara-dev"><img src="./docs/assets/gallery/sara-dev.svg" width="152" alt="Sara Lin — Apex Darkness Card" /></a>
   <a href="https://boblebol.github.io/contribdex/demo/#card=alexandre"><img src="./docs/assets/gallery/alexandre.svg" width="152" alt="Alexandre — Gold Secret Lightning Card" /></a>
 </p>
 
 <p align="center">
-  <sub><code>Common</code> · <code>Holo</code> · <code>V / Full Art</code> · <code>VMAX</code> · <code>Gold Secret</code> — 100% static Camo-safe SVG in README, interactive 3D holo CSS in browser.</sub>
+  <sub><code>Common</code> · <code>Holo</code> · <code>Prism</code> · <code>Apex</code> · <code>Gold Secret</code> — 100% static Camo-safe SVG in README, interactive 3D holo CSS in browser.</sub>
 </p>
 
 ---
@@ -57,7 +57,7 @@ npx --yes github:Boblebol/contribdex init --mode chibi --deploy-pages
 npx --yes github:Boblebol/contribdex generate \
   --provider git \
   --out .contribdex \
-  --state .contribdex/pokedex.json \
+  --state .contribdex/contribdex.json \
   --readme-mode chibi \
   --update-readme
 
@@ -72,7 +72,7 @@ open .contribdex/index.html   # Linux: xdg-open .contribdex/index.html
 
 ## 📦 Data Format
 
-ContribDex reads an optional `.contribdex/config.yml` (or `.json`) to customize project metadata, theme, element types, and personal thank-you messages, and persists append-only contributor lineages in `.contribdex/pokedex.json`.
+ContribDex reads an optional `.contribdex/config.yml` (or `.json`) to customize project metadata, theme, element types, and personal thank-you messages, and persists append-only contributor lineages in `.contribdex/contribdex.json`.
 
 ### `.contribdex/config.yml`
 
@@ -89,11 +89,11 @@ project:
       url: https://example.com/docs
 
 theme:
-  preset: apple        # apple | pokemon | midnight | emerald | sunset | mono
+  preset: apple        # apple | collector | midnight | emerald | sunset | mono
   mode: auto           # auto | light | dark
   accent: "#0a84ff"    # optional hex override
 
-# Assign official Pokémon element types by contributor login (case-insensitive)
+# Assign element types by contributor login (case-insensitive)
 types:
   alexandre: lightning
   sara-dev: darkness
@@ -108,13 +108,13 @@ descriptions:
 thresholds:
   common: 1
   holo: 30
-  v: 100
-  vmax: 300
+  prism: 100
+  apex: 300
   gold: 800
 ```
 
 <details>
-<summary><strong>📄 Generated state schema (<code>.contribdex/pokedex.json</code>)</strong></summary>
+<summary><strong>📄 Generated state schema (<code>.contribdex/contribdex.json</code>)</strong></summary>
 
 ```json
 {
@@ -134,7 +134,7 @@ thresholds:
       "avatarUrl": "https://avatars.githubusercontent.com/u/10797812?v=4",
       "profileUrl": "https://github.com/Boblebol",
       "bio": "Thank you for building ContribDex!",
-      "highestRarity": "v",
+      "highestRarity": "prism",
       "cards": [
         {
           "serial": 1,
@@ -142,7 +142,7 @@ thresholds:
           "type": "psychic",
           "hp": 50,
           "score": 20,
-          "attacks": [{ "name": "Psybeam", "cost": 1, "damage": 20 }]
+          "attacks": [{ "name": "Mind Map", "cost": 1, "damage": 20 }]
         }
       ]
     }
@@ -163,7 +163,7 @@ Test any theme live by appending `?preset=<name>` (and optional `&theme=dark|lig
 | Preset | Mood | Accent | Live Preview |
 | :--- | :--- | :--- | :--- |
 | **`apple`** *(default)* | Frosted glass, crisp Apple HIG clarity | `#0071e3` / `#0a66e0` | [Preview](https://boblebol.github.io/contribdex/demo/?preset=apple) |
-| **`pokemon`** | Vibrant collector blue & gold | `#1d4ed8` / `#facc15` | [Preview](https://boblebol.github.io/contribdex/demo/?preset=pokemon) |
+| **`collector`** | Vibrant collector blue & gold | `#1d4ed8` / `#facc15` | [Preview](https://boblebol.github.io/contribdex/demo/?preset=collector) |
 | **`midnight`** | Deep OLED indigo & violet studio | `#4f46e5` / `#818cf8` | [Preview](https://boblebol.github.io/contribdex/demo/?preset=midnight&theme=dark) |
 | **`emerald`** | Fresh emerald & teal foil | `#047857` / `#34d399` | [Preview](https://boblebol.github.io/contribdex/demo/?preset=emerald) |
 | **`sunset`** | Warm amber, coral & rose | `#c2410c` / `#fb923c` | [Preview](https://boblebol.github.io/contribdex/demo/?preset=sunset) |
@@ -173,13 +173,13 @@ Test any theme live by appending `?preset=<name>` (and optional `&theme=dark|lig
 
 Score formula: `score = 2×commits + 10×mergedPRs + 3×closedIssues + round(5 × log2(1 + additions + deletions))` (lockfiles and build artifacts are excluded automatically).
 
-| Rarity | Stage | Min Score | Visual Finish |
+| Rarity | Tier Badge | Min Score | Visual Finish |
 | :--- | :--- | :---: | :--- |
-| **Common** | `BASIC` | `1` | Matte silver frame & subtle satin sheen |
-| **Holo** | `STAGE 1` | `30` | Diagonal rainbow holographic foil |
-| **V / Full Art** | `STAGE 2` | `100` | Full-art dark canvas & prismatic cross-rays |
-| **VMAX** | `VMAX` | `300` | Radiant crimson-violet pulse & conic holo |
-| **Gold Secret** | `GOLD` | `800` | 24K molten gold frame & sparkle shader |
+| **Common** | `CORE` | `1` | Matte silver frame & subtle satin sheen |
+| **Holo** | `HOLO` | `30` | Diagonal rainbow holographic foil |
+| **Prism** | `PRISM` | `100` | Full-art dark canvas & prismatic cross-rays |
+| **Apex** | `APEX` | `300` | Radiant crimson-violet pulse & conic holo |
+| **Gold Secret** | `CROWN` | `800` | 24K molten gold frame & sparkle shader |
 
 ### Element Types (`types:`)
 
@@ -200,7 +200,7 @@ Add these markers anywhere in your `README.md` for automatic CI updates:
 ```markdown
 <!-- CONTRIBDEX:START -->
 <p align="center">
-  <a href="https://boblebol.github.io/contribdex/#card=Boblebol&amp;serial=3"><img src="./.contribdex/chibi/boblebol.svg" width="84" alt="Boblebol (V · 193 pts)" /></a>
+  <a href="https://boblebol.github.io/contribdex/#card=Boblebol&amp;serial=3"><img src="./.contribdex/chibi/boblebol.svg" width="84" alt="Boblebol (PRISM · 193 pts)" /></a>
 </p>
 <p align="center"><sub><a href="https://github.com/Boblebol">@Boblebol</a></sub></p>
 <!-- CONTRIBDEX:END -->
@@ -244,7 +244,7 @@ jobs:
 
 ### 3. Deploy Anywhere (Zero Backend)
 
-`.contribdex/` is a pure static directory (`index.html` + SVGs + `pokedex.json`). Pass `--pages-url <url>` so every README card links to your hosted binder:
+`.contribdex/` is a pure static directory (`index.html` + SVGs + `contribdex.json`). Pass `--pages-url <url>` so every README card links to your hosted binder:
 
 | Host | One-Line Deploy |
 | :--- | :--- |
@@ -263,7 +263,7 @@ jobs:
 
 <!-- CONTRIBDEX:START -->
 <p align="center">
-  <a href="https://boblebol.github.io/contribdex/#card=Boblebol&amp;serial=3"><img src="./.contribdex/chibi/boblebol.svg" width="84" alt="Boblebol (V · 195 pts)" /></a>
+  <a href="https://boblebol.github.io/contribdex/#card=Boblebol&amp;serial=3"><img src="./.contribdex/chibi/boblebol.svg" width="84" alt="Boblebol (PRISM · 195 pts)" /></a>
 </p>
 <p align="center"><sub><a href="https://github.com/Boblebol">@Boblebol</a></sub></p>
 <!-- CONTRIBDEX:END -->
@@ -294,8 +294,7 @@ Contributions are welcome — and every merged PR evolves your own card in this 
 
 ---
 
-## 📄 License, Credits & Disclaimer
+## 📄 License & Credits
 
 - **License:** Released under the [**MIT License**](./LICENSE).
-- **Credits:** Workflow architecture inspired by [Archify](https://github.com/tt-a1i/archify); card interaction polish inspired by Apple HIG and [Emil Kowalski](https://emilkowal.ski/).
-- **Disclaimer:** ContribDex is an independent open-source fan project. It is **not affiliated with, endorsed by, sponsored by, or approved by Nintendo, Creatures Inc., GAME FREAK Inc., or The Pokémon Company**. All CSS shaders, card layouts, SVG templates, and vector icons in this repository are 100% original assets created for developer recognition.
+- **Credits:** Workflow architecture inspired by [Archify](https://github.com/tt-a1i/archify); card interaction polish inspired by Apple HIG and [Emil Kowalski](https://emilkowal.ski/). All CSS shaders, card layouts, SVG templates, and vector icons in this repository are 100% original assets.

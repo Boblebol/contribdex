@@ -1,5 +1,5 @@
 name: 'ContribDex'
-description: 'Generate an interactive 3D holographic Pokémon-style contributor binder, README preview, and PR delta'
+description: 'Generate an interactive 3D holographic collectible trading card binder, README preview, and PR delta'
 inputs:
   repo:
     description: 'Repository slug (owner/repo)'
@@ -14,9 +14,9 @@ inputs:
     required: false
     default: ${{ github.token }}
   state:
-    description: 'Path or HTTPS URL to previous pokedex.json'
+    description: 'Path or HTTPS URL to previous contribdex.json'
     required: false
-    default: '.contribdex/pokedex.json'
+    default: '.contribdex/contribdex.json'
   config:
     description: 'Optional path to contribdex config (.yml, .yaml, or .json: theme, project, types, descriptions, attacks, thresholds)'
     required: false
@@ -30,11 +30,11 @@ inputs:
     required: false
     default: ''
   update-readme:
-    description: 'Inject Pokémon card preview or badges into README.md'
+    description: 'Inject collector card preview or badges into README.md'
     required: false
     default: 'false'
   readme-mode:
-    description: 'README embed mode: chibi (compact mini Pokémon cards), badges (full Pokémon card SVGs), or preview (top-5 dual-theme showcase)'
+    description: 'README embed mode: chibi (compact mini collector cards), badges (full card SVGs), or preview (top-5 dual-theme showcase)'
     required: false
     default: 'chibi'
   pr-out:

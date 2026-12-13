@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildDemoPokedexState } from '../demo.js';
+import { buildDemoState } from '../demo.js';
 import { renderHtmlBundle } from '../renderer/html.js';
 import { ELEMENT_STYLE, RARITY_STYLE } from '../renderer/palette.js';
 
@@ -24,7 +24,7 @@ function contrastRatio(hexA: string, hexB: string): number {
 
 describe('Template & UI Quality Gate (Apple HIG / Emil Kowalski / WCAG AA)', () => {
   it('renders a syntactically valid JS bundle with zero unresolved template placeholders', () => {
-    const html = renderHtmlBundle(buildDemoPokedexState());
+    const html = renderHtmlBundle(buildDemoState());
 
     for (const marker of [
       '/* CONTRIBDEX_CSS */',
@@ -42,7 +42,7 @@ describe('Template & UI Quality Gate (Apple HIG / Emil Kowalski / WCAG AA)', () 
   });
 
   it('includes Apple HIG, Emil Kowalski motion, flip 3D, official TCG layout, and a11y primitives', () => {
-    const html = renderHtmlBundle(buildDemoPokedexState());
+    const html = renderHtmlBundle(buildDemoState());
 
     assert.match(html, /IntersectionObserver/);
     assert.match(html, /startViewTransition/);
@@ -96,7 +96,7 @@ describe('Template & UI Quality Gate (Apple HIG / Emil Kowalski / WCAG AA)', () 
     assert.ok(checked >= 12, `Expected >= 12 light/dark preset blocks checked, got ${checked}`);
     assert.match(tokensCss, /--radius-card:/);
     assert.ok(
-      tokensCss.indexOf('html[data-theme="dark"]') < tokensCss.indexOf('html[data-preset="pokemon"]'),
+      tokensCss.indexOf('html[data-theme="dark"]') < tokensCss.indexOf('html[data-preset="collector"]'),
       'Base dark theme must precede preset overrides in cascade',
     );
   });

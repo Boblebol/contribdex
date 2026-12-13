@@ -7,14 +7,14 @@
   }
 
   function getEvolutionLabel(contributor, card) {
-    if (card.evolvesFrom) return 'Evolves from ' + card.evolvesFrom;
-    if (card.stage > 0) return 'Evolves from ' + (contributor.name || contributor.login);
+    if (card.evolvesFrom) return 'Promoted from ' + card.evolvesFrom;
+    if (card.stage > 0) return 'Promoted from ' + (contributor.name || contributor.login);
     return '';
   }
 
   function buildCardElement(contributor, card, opts) {
     var options = opts || {};
-    var cardEl = el('article', 'pkmn-card' + (options.foreground ? ' is-foreground' : ''));
+    var cardEl = el('article', 'cdx-card' + (options.foreground ? ' is-foreground' : ''));
     cardEl.setAttribute('data-rarity', card.rarity);
     cardEl.setAttribute('data-type', card.type);
     if (!options.foreground) {
@@ -29,10 +29,10 @@
 
     var inner = el('div', 'card-inner');
 
-    // 1. Official Top Header: [STAGE] Name | HP + Energy Orb
+    // 1. Card Top Header: [TIER] Name | HP + Element Orb
     var head = el('div', 'card-head');
     var titleGroup = el('div', 'card-title-group');
-    titleGroup.appendChild(el('span', 'stage-pill', RARITY_STAGE[card.rarity] || 'BASIC'));
+    titleGroup.appendChild(el('span', 'stage-pill', RARITY_STAGE[card.rarity] || 'CORE'));
     titleGroup.appendChild(el('span', 'card-name', contributor.name || contributor.login));
     head.appendChild(titleGroup);
 
@@ -79,14 +79,14 @@
     artFrame.appendChild(art);
     inner.appendChild(artFrame);
 
-    // 4. Official Pokédex Metallic Info Strip
-    var serialStr = 'NO.' + String(card.serial).padStart(3, '0');
+    // 4. Metallic Info Strip
+    var serialStr = '#' + String(card.serial).padStart(3, '0');
     var typeName = ELEMENT_LABEL[card.type] || 'Colorless';
     inner.appendChild(
       el('div', 'card-caption-bar', serialStr + ' · ' + typeName + ' · ' + card.scoreAtUnlock + ' pts')
     );
 
-    // 5. Classic Simple Pokémon Attacks
+    // 5. Developer Signature Moves
     var attacks = el('div', 'card-attacks');
     (card.attacks || []).forEach(function (atk) {
       var row = el('div', 'attack-row');
@@ -109,12 +109,12 @@
     });
     inner.appendChild(attacks);
 
-    // 6. Official Weakness / Retreat Strip
+    // 6. Counter / Deploy Cost Strip
     var wrBar = el('div', 'card-wr-bar');
     var weakType = ELEMENT_WEAKNESS[card.type] || 'fighting';
     var weakColors = ELEMENT_COLORS[weakType] || ELEMENT_COLORS.colorless;
     var weakItem = el('span', 'wr-item');
-    weakItem.appendChild(el('span', '', 'Weakness'));
+    weakItem.appendChild(el('span', '', 'Counter'));
     var weakOrb = el('span', 'wr-orb');
     weakOrb.setAttribute('aria-hidden', 'true');
     weakOrb.style.background = weakColors.orb;
@@ -125,7 +125,7 @@
     wrBar.appendChild(weakItem);
 
     var retreatItem = el('span', 'wr-item');
-    retreatItem.appendChild(el('span', '', 'Retreat'));
+    retreatItem.appendChild(el('span', '', 'Deploy'));
     var retreatCount = Math.max(1, Math.min(3, Number(ELEMENT_RETREAT[card.type]) || 1));
     for (var r = 0; r < retreatCount; r++) {
       var retOrb = el('span', 'wr-orb');
@@ -138,10 +138,10 @@
     wrBar.appendChild(retreatItem);
     inner.appendChild(wrBar);
 
-    // 7. Official Pokédex Flavor Box (User Description / Bio)
+    // 7. Contributor Flavor Box (User Description / Bio)
     inner.appendChild(el('div', 'card-bio-box', getContributorBio(contributor)));
 
-    // 8. Official Micro-Footer (Serial · Rarity + Pips)
+    // 8. Micro-Footer (Serial · Rarity + Pips)
     var foot = el('div', 'card-foot');
     foot.appendChild(el('span', '', '#' + String(card.serial).padStart(3, '0') + ' · ' + (RARITY_LABEL[card.rarity] || card.rarity.toUpperCase())));
     foot.appendChild(el('span', 'rarity-pips', RARITY_PIPS[card.rarity] || '◆'));
@@ -157,7 +157,7 @@
   function buildStandaloneCardSvg(contributor, card) {
     var border = RARITY_FRAME[card.rarity] || '#cfd7e2';
     var palette = ELEMENT_COLORS[card.type] || ELEMENT_COLORS.colorless;
-    var isFullArt = card.rarity === 'v' || card.rarity === 'vmax' || card.rarity === 'gold';
+    var isFullArt = card.rarity === 'prism' || card.rarity === 'apex' || card.rarity === 'gold';
     var isDarkBody = isFullArt || card.type === 'darkness';
     var bgA = card.rarity === 'gold' ? '#855808' : isFullArt ? (palette.artB || '#1e293b') : palette.a;
     var bgB = card.rarity === 'gold' ? '#2e1c02' : isFullArt ? '#090d18' : palette.b;
@@ -166,14 +166,14 @@
     var name = escapeXml((contributor.name || contributor.login).slice(0, 20));
     var initials = escapeXml((contributor.login || '?').slice(0, 2).toUpperCase());
     var serial = '#' + String(card.serial).padStart(3, '0');
-    var stage = RARITY_STAGE[card.rarity] || 'BASIC';
+    var stage = RARITY_STAGE[card.rarity] || 'CORE';
     var sym = ELEMENT_SYMBOL[card.type] || '◈';
     var evo = escapeXml(getEvolutionLabel(contributor, card).slice(0, 38));
     var bio = escapeXml(getContributorBio(contributor).slice(0, 56));
     var typeLabel = escapeXml(ELEMENT_LABEL[card.type] || 'Colorless');
-    var stripText = 'NO.' + String(card.serial).padStart(3, '0') + ' · ' + typeLabel + ' · ' + card.scoreAtUnlock + ' pts';
-    var atk1 = (card.attacks && card.attacks[0]) || { name: 'Tackle', cost: 1, metric: '', damage: 20 };
-    var atk2 = (card.attacks && card.attacks[1]) || { name: 'Body Slam', cost: 2, metric: '', damage: 50 };
+    var stripText = '#' + String(card.serial).padStart(3, '0') + ' · ' + typeLabel + ' · ' + card.scoreAtUnlock + ' pts';
+    var atk1 = (card.attacks && card.attacks[0]) || { name: 'Quick Commit', cost: 1, metric: '', damage: 20 };
+    var atk2 = (card.attacks && card.attacks[1]) || { name: 'Squash Merge', cost: 2, metric: '', damage: 50 };
     var atk1Cost = Math.max(1, Math.min(3, Number(atk1.cost) || 1));
     var atk2Cost = Math.max(1, Math.min(3, Number(atk2.cost) || 2));
 
@@ -229,7 +229,7 @@
     activeIndex = index;
     var item = visibleItems[index];
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var sourceCardEl = !wasOpen && lastFocusedBeforeModal && lastFocusedBeforeModal.classList && lastFocusedBeforeModal.classList.contains('pkmn-card')
+    var sourceCardEl = !wasOpen && lastFocusedBeforeModal && lastFocusedBeforeModal.classList && lastFocusedBeforeModal.classList.contains('cdx-card')
       ? lastFocusedBeforeModal
       : null;
 
@@ -246,12 +246,12 @@
       var transition = document.startViewTransition(function () {
         sourceCardEl.style.viewTransitionName = '';
         doOpen();
-        var stageCard = modalStage.querySelector('.pkmn-card');
+        var stageCard = modalStage.querySelector('.cdx-card');
         if (stageCard) stageCard.style.viewTransitionName = 'active-card';
       });
       transition.finished.finally(function () {
         sourceCardEl.style.viewTransitionName = '';
-        var stageCard = modalStage.querySelector('.pkmn-card');
+        var stageCard = modalStage.querySelector('.cdx-card');
         if (stageCard) stageCard.style.viewTransitionName = '';
       });
     } else {
@@ -271,7 +271,7 @@
       front.setAttribute('aria-hidden', String(isFlipped));
       front.inert = isFlipped;
       if (isFlipped) {
-        var frontCard = front.querySelector('.pkmn-card');
+        var frontCard = front.querySelector('.cdx-card');
         if (frontCard) resetHoloCoords(frontCard, true);
       }
     }
@@ -327,7 +327,7 @@
 
     var unlockedDate = card.unlockedAt ? String(card.unlockedAt).slice(0, 10) : '—';
     var footer = el('div', 'back-footer');
-    footer.appendChild(el('span', '', 'NO.' + String(card.serial).padStart(3, '0') + ' · ' + (ELEMENT_LABEL[card.type] || card.type)));
+    footer.appendChild(el('span', '', '#' + String(card.serial).padStart(3, '0') + ' · ' + (ELEMENT_LABEL[card.type] || card.type)));
     footer.appendChild(el('span', '', 'Unlocked ' + unlockedDate));
     back.appendChild(footer);
 
@@ -718,7 +718,7 @@
     }
 
     if (!modal.open && !isTyping && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-      var cards = Array.prototype.slice.call(grid.querySelectorAll('.pkmn-card'));
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('.cdx-card'));
       var focusedIdx = cards.indexOf(activeEl);
       if (focusedIdx !== -1 && cards.length > 1) {
         e.preventDefault();
@@ -754,7 +754,7 @@
       var attach = function () {
         window.addEventListener('deviceorientation', function (ev) {
           if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-          var activeCardEl = modalStage.querySelector('.pkmn-card');
+          var activeCardEl = modalStage.querySelector('.cdx-card');
           if (!activeCardEl || !modal.open) return;
           var rx = Math.max(-24, Math.min(24, ((ev.beta || 0) - 45) * 0.6));
           var ry = Math.max(-24, Math.min(24, (ev.gamma || 0) * 0.6));

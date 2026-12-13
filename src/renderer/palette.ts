@@ -31,7 +31,7 @@ export interface ElementStyle {
 export const RARITY_STYLE: Record<Rarity, RarityStyle> = {
   common: {
     label: 'COMMON',
-    stageLabel: 'BASIC',
+    stageLabel: 'CORE',
     pips: '◆',
     borderStart: '#e5e9f0',
     borderMid: '#c4ccd8',
@@ -43,7 +43,7 @@ export const RARITY_STYLE: Record<Rarity, RarityStyle> = {
   },
   holo: {
     label: 'HOLO',
-    stageLabel: 'STAGE 1',
+    stageLabel: 'HOLO',
     pips: '◆◆',
     borderStart: '#bae6fd',
     borderMid: '#f5d0fe',
@@ -53,9 +53,9 @@ export const RARITY_STYLE: Record<Rarity, RarityStyle> = {
     holo: true,
     fullArt: false,
   },
-  v: {
-    label: 'V',
-    stageLabel: 'STAGE 2',
+  prism: {
+    label: 'PRISM',
+    stageLabel: 'PRISM',
     pips: '★',
     borderStart: '#67e8f9',
     borderMid: '#c084fc',
@@ -65,9 +65,9 @@ export const RARITY_STYLE: Record<Rarity, RarityStyle> = {
     holo: true,
     fullArt: true,
   },
-  vmax: {
-    label: 'VMAX',
-    stageLabel: 'VMAX',
+  apex: {
+    label: 'APEX',
+    stageLabel: 'APEX',
     pips: '★★',
     borderStart: '#fb7185',
     borderMid: '#facc15',
@@ -79,7 +79,7 @@ export const RARITY_STYLE: Record<Rarity, RarityStyle> = {
   },
   gold: {
     label: 'GOLD',
-    stageLabel: 'GOLD',
+    stageLabel: 'CROWN',
     pips: '★★★',
     borderStart: '#fef9c3',
     borderMid: '#eab308',

@@ -52,14 +52,14 @@ jobs:
           node "$CLI" generate \
             --provider git \
             --out .contribdex \
-            --state .contribdex/pokedex.json \
+            --state .contribdex/contribdex.json \
             --readme-mode chibi \
             --update-readme
 
           test -s .contribdex/config.yml
           test -s .github/workflows/contribdex.yml
           test -s .contribdex/index.html
-          test -s .contribdex/pokedex.json
+          test -s .contribdex/contribdex.json
           grep -q '<!-- CONTRIBDEX:START -->' README.md
           ls .contribdex/chibi/*.svg >/dev/null
 
@@ -142,7 +142,7 @@ jobs:
           repo: ${{ github.repository }}
           provider: auto
           token: ${{ secrets.GITHUB_TOKEN }}
-          state: .contribdex/pokedex.json
+          state: .contribdex/contribdex.json
           out: .contribdex
           pages-url: https://boblebol.github.io/contribdex/
           update-readme: 'true'
@@ -151,7 +151,7 @@ jobs:
       - name: Verify generated artifacts
         run: |
           test -s .contribdex/index.html
-          test -s .contribdex/pokedex.json
+          test -s .contribdex/contribdex.json
           test -s .contribdex/readme-preview-dark.svg
           test -s .contribdex/readme-preview-light.svg
           test -s .contribdex/badge-dark.svg
@@ -194,7 +194,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .contribdex/pokedex.json .contribdex/readme-preview-dark.svg .contribdex/readme-preview-light.svg .contribdex/badge-dark.svg .contribdex/badge-light.svg .contribdex/badges .contribdex/chibi .contribdex/index.html docs/assets/gallery README.md
+          git add .contribdex/contribdex.json .contribdex/readme-preview-dark.svg .contribdex/readme-preview-light.svg .contribdex/badge-dark.svg .contribdex/badge-light.svg .contribdex/badges .contribdex/chibi .contribdex/index.html docs/assets/gallery README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(contribdex): update contributor binder [skip ci]"
             git push
@@ -242,7 +242,7 @@ jobs:
           repo: ${{ github.repository }}
           provider: auto
           token: ${{ secrets.GITHUB_TOKEN }}
-          state: .contribdex/pokedex.json
+          state: .contribdex/contribdex.json
           out: dist
           pages-url: https://boblebol.github.io/contribdex/
           pr-out: dist/pr-delta.md

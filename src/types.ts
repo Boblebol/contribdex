@@ -1,4 +1,4 @@
-export type Rarity = 'common' | 'holo' | 'v' | 'vmax' | 'gold';
+export type Rarity = 'common' | 'holo' | 'prism' | 'apex' | 'gold';
 
 export type ElementType =
   | 'lightning'
@@ -14,7 +14,7 @@ export type ElementType =
 
 export type ProviderName = 'auto' | 'git' | 'github' | 'gitlab';
 
-export type ThemePreset = 'apple' | 'pokemon' | 'midnight' | 'emerald' | 'sunset' | 'mono';
+export type ThemePreset = 'apple' | 'collector' | 'midnight' | 'emerald' | 'sunset' | 'mono';
 
 export type ThemeMode = 'auto' | 'light' | 'dark';
 
@@ -55,8 +55,8 @@ export interface SiteConfig {
 export interface RarityThresholds {
   common: number;
   holo: number;
-  v: number;
-  vmax: number;
+  prism: number;
+  apex: number;
   gold: number;
 }
 
@@ -111,7 +111,7 @@ export interface RepoMeta {
   latestRelease: string | null;
 }
 
-export interface PokedexState {
+export interface BinderState {
   schemaVersion: 1;
   generatedAt: string;
   repo: RepoMeta;
@@ -145,15 +145,15 @@ export interface ContribDexConfig {
   theme?: ThemeConfig;
   /** Project presentation metadata displayed on the deployed binder page. */
   project?: ProjectConfig;
-  /** Fallback Pokémon type when no contributor or language mapping matches. */
+  /** Fallback element type when no contributor or language mapping matches. */
   defaultType?: ElementType;
-  /** Per-contributor Pokémon type overrides keyed by login (case-insensitive). */
+  /** Per-contributor element type overrides keyed by login (case-insensitive). */
   types?: Record<string, ElementType>;
-  /** Language-to-Pokémon-type overrides (e.g. { "typescript": "lightning" }). */
+  /** Language-to-element-type overrides (e.g. { "typescript": "lightning" }). */
   languageTypes?: Record<string, ElementType>;
   /** Optional custom short card descriptions (flavor text) keyed by login (case-insensitive). */
   descriptions?: Record<string, string>;
-  /** Optional custom attack pools per Pokémon type. */
+  /** Optional custom move pools per element type. */
   attacks?: Partial<Record<ElementType, { fast?: AttackDefinition[]; heavy?: AttackDefinition[] }>>;
   /** Optional custom rarity score thresholds. */
   thresholds?: Partial<RarityThresholds>;

@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeScore, resolveRarity } from '../engine/score.js';
 import { buildAttacks, computeHp, resolveElementType } from '../engine/card-builder.js';
-import { mergePokedexState, sanitizeHttpsUrl } from '../engine/lineage.js';
+import { mergeBinderState, sanitizeHttpsUrl } from '../engine/lineage.js';
 import { RepoMeta } from '../types.js';
 
 const MOCK_REPO: RepoMeta = {
@@ -31,8 +31,8 @@ describe('Core Engine — score & rarity', () => {
   it('resolves all 5 rarity tiers accurately', () => {
     assert.equal(resolveRarity(1), 'common');
     assert.equal(resolveRarity(30), 'holo');
-    assert.equal(resolveRarity(100), 'v');
-    assert.equal(resolveRarity(300), 'vmax');
+    assert.equal(resolveRarity(100), 'prism');
+    assert.equal(resolveRarity(300), 'apex');
     assert.equal(resolveRarity(800), 'gold');
   });
 });
@@ -50,7 +50,7 @@ describe('Core Engine — card-builder', () => {
     assert.equal(resolveElementType('TypeScript', 'Boblebol'), resolveElementType('TypeScript', 'Boblebol'));
   });
 
-  it('builds 2 deterministic classic Pokémon-style attacks with round-10 damage', () => {
+  it('builds 2 deterministic developer-themed moves with round-10 damage', () => {
     const attacks = buildAttacks(
       { commits: 5, prsMerged: 0, issuesClosed: 0, additions: 120, deletions: 0 },
       'fire',
@@ -60,8 +60,8 @@ describe('Core Engine — card-builder', () => {
     assert.equal(attacks.length, 2);
     assert.equal(attacks[0].damage % 10, 0);
     assert.equal(attacks[1].damage % 10, 0);
-    assert.ok(['Ember', 'Fire Fang'].includes(attacks[0].name));
-    assert.ok(['Flamethrower', 'Fire Blast'].includes(attacks[1].name));
+    assert.ok(['Hotfix Spark', 'Flame Graph'].includes(attacks[0].name));
+    assert.ok(['Blazing Build', 'Force Push'].includes(attacks[1].name));
   });
 
   it('clamps HP between 50 and 340 rounded to tens', () => {
@@ -73,7 +73,7 @@ describe('Core Engine — card-builder', () => {
 
 describe('Core Engine — lineage & non-regression', () => {
   it('preserves existing cards on rename and appends new card on tier-up', () => {
-    const state1 = mergePokedexState({
+    const state1 = mergeBinderState({
       previousState: null,
       repo: MOCK_REPO,
       now: '2026-12-12T10:00:00Z',
@@ -97,7 +97,7 @@ describe('Core Engine — lineage & non-regression', () => {
     assert.equal(state1.contributors['github:123'].cards[0].rarity, 'common');
     assert.equal(state1.contributors['github:123'].cards[0].serial, 1);
 
-    const state2 = mergePokedexState({
+    const state2 = mergeBinderState({
       previousState: state1,
       repo: { ...MOCK_REPO, latestRelease: 'v1.1.0' },
       now: '2026-12-12T12:00:00Z',
@@ -122,16 +122,16 @@ describe('Core Engine — lineage & non-regression', () => {
     assert.equal(entry.cards.length, 3);
     assert.deepEqual(
       entry.cards.map((c) => c.rarity),
-      ['common', 'holo', 'v'],
+      ['common', 'holo', 'prism'],
     );
     assert.equal(entry.cards[0].serial, 1);
     assert.equal(entry.cards[1].evolvesFrom, 'Alex (Common)');
     assert.equal(entry.cards[2].evolvesFrom, 'Alex (Holo)');
-    assert.equal(entry.highestRarity, 'v');
+    assert.equal(entry.highestRarity, 'prism');
   });
 
   it('generates every rarity card up to highestRarity without skipping stages', () => {
-    const state = mergePokedexState({
+    const state = mergeBinderState({
       previousState: null,
       repo: MOCK_REPO,
       rawContributors: [
@@ -154,7 +154,7 @@ describe('Core Engine — lineage & non-regression', () => {
     assert.equal(entry.highestRarity, 'gold');
     assert.deepEqual(
       entry.cards.map((c) => c.rarity),
-      ['common', 'holo', 'v', 'vmax', 'gold'],
+      ['common', 'holo', 'prism', 'apex', 'gold'],
     );
     assert.deepEqual(
       entry.cards.map((c) => c.evolvesFrom),
@@ -162,14 +162,14 @@ describe('Core Engine — lineage & non-regression', () => {
         null,
         'Veteran (Common)',
         'Veteran (Holo)',
-        'Veteran (V)',
-        'Veteran (VMAX)',
+        'Veteran (Prism)',
+        'Veteran (Apex)',
       ],
     );
   });
 
   it('never regresses highestRarity or deletes cards when score drops', () => {
-    const state1 = mergePokedexState({
+    const state1 = mergeBinderState({
       previousState: null,
       repo: MOCK_REPO,
       rawContributors: [
@@ -188,7 +188,7 @@ describe('Core Engine — lineage & non-regression', () => {
       ],
     });
 
-    const state2 = mergePokedexState({
+    const state2 = mergeBinderState({
       previousState: state1,
       repo: MOCK_REPO,
       rawContributors: [
@@ -208,11 +208,11 @@ describe('Core Engine — lineage & non-regression', () => {
     });
 
     assert.equal(state2.contributors['github:456'].cards.length, 3);
-    assert.equal(state2.contributors['github:456'].highestRarity, 'v');
+    assert.equal(state2.contributors['github:456'].highestRarity, 'prism');
   });
 
   it('reconciles legacy git:* contributor into forge identity without duplicating', () => {
-    const state1 = mergePokedexState({
+    const state1 = mergeBinderState({
       previousState: null,
       repo: MOCK_REPO,
       rawContributors: [
@@ -231,7 +231,7 @@ describe('Core Engine — lineage & non-regression', () => {
       ],
     });
 
-    const state2 = mergePokedexState({
+    const state2 = mergeBinderState({
       previousState: state1,
       repo: MOCK_REPO,
       rawContributors: [
@@ -265,7 +265,7 @@ describe('Core Engine — lineage & non-regression', () => {
       descriptions: { alice: 'Builds fast CLI tools.' },
     };
 
-    const s1 = mergePokedexState({
+    const s1 = mergeBinderState({
       previousState: null,
       repo: MOCK_REPO,
       config,
@@ -285,7 +285,7 @@ describe('Core Engine — lineage & non-regression', () => {
       ],
     });
 
-    const s2 = mergePokedexState({
+    const s2 = mergeBinderState({
       previousState: s1,
       repo: MOCK_REPO,
       config,

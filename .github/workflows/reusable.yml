@@ -88,7 +88,7 @@ jobs:
           repo: ${{ github.repository }}
           provider: ${{ inputs.provider }}
           token: ${{ github.token }}
-          state: ${{ inputs.out }}/pokedex.json
+          state: ${{ inputs.out }}/contribdex.json
           config: ${{ inputs.config }}
           out: ${{ inputs.out }}
           pages-url: ${{ steps.url.outputs.url }}
@@ -157,7 +157,7 @@ jobs:
           repo: ${{ github.repository }}
           provider: ${{ inputs.provider }}
           token: ${{ github.token }}
-          state: ${{ inputs.out }}/pokedex.json
+          state: ${{ inputs.out }}/contribdex.json
           config: ${{ inputs.config }}
           out: dist
           pages-url: ${{ inputs.pages-url }}

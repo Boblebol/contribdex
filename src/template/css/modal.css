@@ -183,7 +183,7 @@ dialog.is-snapping {
 .modal-stage[data-type="dragon"]    { --stage-glow: rgba(234, 179, 8, 0.48); }
 .modal-stage[data-type="metal"]     { --stage-glow: rgba(148, 163, 184, 0.44); }
 .modal-stage[data-type="colorless"] { --stage-glow: rgba(148, 163, 184, 0.40); }
-.modal-stage[data-rarity="vmax"]    { --stage-glow: rgba(244, 114, 182, 0.54); }
+.modal-stage[data-rarity="apex"]    { --stage-glow: rgba(244, 114, 182, 0.54); }
 .modal-stage[data-rarity="gold"]    { --stage-glow: rgba(250, 204, 21, 0.58); }
 
 .modal-stage::before {
@@ -209,7 +209,7 @@ dialog.is-snapping {
   }
 }
 
-.modal-stage .pkmn-card {
+.modal-stage .cdx-card {
   position: relative;
   z-index: 2;
   width: min(300px, 74vw);
@@ -221,12 +221,12 @@ dialog.is-snapping {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .modal-stage .pkmn-card {
+  .modal-stage .cdx-card {
     animation: modal-card-pop 0.36s var(--ease-apple-sheet) both;
   }
 }
 
-.modal-stage .pkmn-card.is-interacting {
+.modal-stage .cdx-card.is-interacting {
   animation: none;
   cursor: grabbing;
 }
@@ -276,7 +276,7 @@ dialog.is-snapping {
   visibility: visible;
 }
 
-.card-face-front .pkmn-card {
+.card-face-front .cdx-card {
   width: 100%;
   height: 100%;
   backface-visibility: hidden;
@@ -310,7 +310,7 @@ dialog.is-snapping {
   z-index: 1;
 }
 
-.card-flip-inner.is-flipped .card-face-front .pkmn-card {
+.card-flip-inner.is-flipped .card-face-front .cdx-card {
   animation: none;
   transform: none;
 }
@@ -606,8 +606,8 @@ dialog.is-snapping {
 
 .tier-common { background: var(--tier-common-bg); }
 .tier-holo   { background: var(--tier-holo-bg); }
-.tier-v      { background: var(--tier-v-bg); }
-.tier-vmax   { background: var(--tier-vmax-bg); }
+.tier-prism  { background: var(--tier-prism-bg); }
+.tier-apex   { background: var(--tier-apex-bg); }
 .tier-gold   { background: var(--tier-gold-bg); }
 
 .help-body .help-formula {

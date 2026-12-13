@@ -132,8 +132,8 @@ a.card-profile-link:active {
   opacity: 0.74;
 }
 
-/* --- Authentic Colorful Pokémon TCG Card Shell --- */
-.pkmn-card {
+/* --- Colorful Collectible Trading Card Shell --- */
+.cdx-card {
   --mx: 50%;
   --my: 50%;
   --posx: 50%;
@@ -175,21 +175,21 @@ a.card-profile-link:active {
   container-type: inline-size;
 }
 
-.pkmn-card:hover {
+.cdx-card:hover {
   will-change: transform;
   box-shadow: var(--shadow-card-hover), 0 0 20px color-mix(in srgb, var(--glow) 38%, transparent);
 }
 
-.pkmn-card:active:not(.is-foreground) {
+.cdx-card:active:not(.is-foreground) {
   --press-scale: 0.975;
 }
 
-.pkmn-card.is-interacting {
+.cdx-card.is-interacting {
   will-change: transform;
   transition: transform 0.04s linear, box-shadow 0.14s ease;
 }
 
-.pkmn-card:focus-visible {
+.cdx-card:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
@@ -212,7 +212,7 @@ a.card-profile-link:active {
 }
 
 /* --- Vibrant Element Palettes (Aligned with palette.ts WCAG AA tokens) --- */
-.pkmn-card[data-type="grass"] {
+.cdx-card[data-type="grass"] {
   --body-a: #b8ea6f;
   --body-b: #74bf39;
   --body-c: #52a624;
@@ -226,7 +226,7 @@ a.card-profile-link:active {
   --glow: rgba(74, 222, 128, 0.65);
 }
 
-.pkmn-card[data-type="fire"] {
+.cdx-card[data-type="fire"] {
   --body-a: #ffa468;
   --body-b: #ea5d3b;
   --body-c: #c93b1d;
@@ -240,7 +240,7 @@ a.card-profile-link:active {
   --glow: rgba(251, 113, 60, 0.70);
 }
 
-.pkmn-card[data-type="water"] {
+.cdx-card[data-type="water"] {
   --body-a: #8de1ff;
   --body-b: #47a3e0;
   --body-c: #197fd4;
@@ -254,7 +254,7 @@ a.card-profile-link:active {
   --glow: rgba(56, 189, 248, 0.70);
 }
 
-.pkmn-card[data-type="lightning"] {
+.cdx-card[data-type="lightning"] {
   --body-a: #fff26b;
   --body-b: #f0b60c;
   --body-c: #e09f00;
@@ -268,7 +268,7 @@ a.card-profile-link:active {
   --glow: rgba(250, 204, 21, 0.75);
 }
 
-.pkmn-card[data-type="psychic"] {
+.cdx-card[data-type="psychic"] {
   --body-a: #e4b2ec;
   --body-b: #b574c9;
   --body-c: #9338b8;
@@ -282,7 +282,7 @@ a.card-profile-link:active {
   --glow: rgba(192, 132, 252, 0.72);
 }
 
-.pkmn-card[data-type="fighting"] {
+.cdx-card[data-type="fighting"] {
   --body-a: #f0bc74;
   --body-b: #d17c38;
   --body-c: #b45309;
@@ -296,7 +296,7 @@ a.card-profile-link:active {
   --glow: rgba(245, 158, 11, 0.65);
 }
 
-.pkmn-card[data-type="darkness"] {
+.cdx-card[data-type="darkness"] {
   --body-a: #4e6177;
   --body-b: #222f3f;
   --body-c: #141e2c;
@@ -310,7 +310,7 @@ a.card-profile-link:active {
   --glow: rgba(99, 102, 241, 0.58);
 }
 
-.pkmn-card[data-type="dragon"] {
+.cdx-card[data-type="dragon"] {
   --body-a: #e6c87e;
   --body-b: #b59442;
   --body-c: #8e6c1e;
@@ -324,7 +324,7 @@ a.card-profile-link:active {
   --glow: rgba(234, 179, 8, 0.70);
 }
 
-.pkmn-card[data-type="metal"] {
+.cdx-card[data-type="metal"] {
   --body-a: #dce3ea;
   --body-b: #9aa7b4;
   --body-c: #7c8c9c;
@@ -338,7 +338,7 @@ a.card-profile-link:active {
   --glow: rgba(148, 163, 184, 0.65);
 }
 
-.pkmn-card[data-type="colorless"] {
+.cdx-card[data-type="colorless"] {
   --body-a: #f8fafd;
   --body-b: #cfd7e3;
   --body-c: #bac5d6;
@@ -353,15 +353,15 @@ a.card-profile-link:active {
 }
 
 /* --- Rarity Frames --- */
-.pkmn-card[data-rarity="holo"] {
+.cdx-card[data-rarity="holo"] {
   --frame-bg: linear-gradient(135deg, #7dd3fc 0%, #f0abfc 26%, #fde047 52%, #6ee7b7 76%, #60a5fa 100%);
 }
 
-.pkmn-card[data-rarity="v"] {
+.cdx-card[data-rarity="prism"] {
   --frame-bg: conic-gradient(from 45deg, #38bdf8, #a855f7, #f472b6, #fde047, #4ade80, #38bdf8);
 }
 
-.pkmn-card[data-rarity="v"] .card-inner {
+.cdx-card[data-rarity="prism"] .card-inner {
   background:
     linear-gradient(180deg, rgba(9, 13, 24, 0.52) 0%, rgba(9, 13, 24, 0.36) 50%, rgba(9, 13, 24, 0.64) 100%),
     radial-gradient(circle at 50% 34%, var(--art-a) 0%, var(--art-b) 62%, #0c1220 100%);
@@ -370,11 +370,11 @@ a.card-profile-link:active {
   --ink-muted: rgba(255, 255, 255, 0.86);
 }
 
-.pkmn-card[data-rarity="vmax"] {
+.cdx-card[data-rarity="apex"] {
   --frame-bg: conic-gradient(from 120deg, #ff3bc8, #38bdf8, #fde047, #4ade80, #f43f5e, #ff3bc8);
 }
 
-.pkmn-card[data-rarity="vmax"] .card-inner {
+.cdx-card[data-rarity="apex"] .card-inner {
   background:
     linear-gradient(180deg, rgba(9, 13, 24, 0.50) 0%, rgba(9, 13, 24, 0.34) 50%, rgba(9, 13, 24, 0.64) 100%),
     radial-gradient(circle at 28% 22%, rgba(255, 59, 200, 0.58), transparent 54%),
@@ -385,12 +385,12 @@ a.card-profile-link:active {
   --ink-muted: rgba(255, 255, 255, 0.88);
 }
 
-.pkmn-card[data-rarity="gold"] {
+.cdx-card[data-rarity="gold"] {
   --frame-bg: linear-gradient(135deg, #fef9c3 0%, #facc15 24%, #ca8a04 50%, #fef08a 76%, #a16207 100%);
   --glow: rgba(250, 204, 21, 0.85);
 }
 
-.pkmn-card[data-rarity="gold"] .card-inner {
+.cdx-card[data-rarity="gold"] .card-inner {
   background:
     radial-gradient(circle at 30% 20%, rgba(254, 249, 195, 0.34), transparent 50%),
     linear-gradient(150deg, #855808 0%, #5c3a04 48%, #2e1c02 100%);
@@ -444,13 +444,13 @@ a.card-profile-link:active {
   text-transform: uppercase;
 }
 
-.pkmn-card[data-rarity="v"] .stage-pill,
-.pkmn-card[data-rarity="vmax"] .stage-pill {
+.cdx-card[data-rarity="prism"] .stage-pill,
+.cdx-card[data-rarity="apex"] .stage-pill {
   background: linear-gradient(135deg, #fef08a, #f472b6, #38bdf8);
   color: #0f172a;
 }
 
-.pkmn-card[data-rarity="gold"] .stage-pill {
+.cdx-card[data-rarity="gold"] .stage-pill {
   background: linear-gradient(135deg, #fef9c3, #eab308);
   color: #422006;
 }
@@ -508,7 +508,7 @@ a.card-profile-link:active {
   z-index: 2;
 }
 
-.pkmn-card[data-rarity="gold"] .card-art-frame {
+.cdx-card[data-rarity="gold"] .card-art-frame {
   background: linear-gradient(135deg, #fef9c3 0%, #ca8a04 50%, #fde047 100%);
 }
 
@@ -581,10 +581,10 @@ a.card-profile-link:active {
   z-index: 2;
 }
 
-.pkmn-card[data-type="darkness"] .card-caption-bar,
-.pkmn-card[data-rarity="v"] .card-caption-bar,
-.pkmn-card[data-rarity="vmax"] .card-caption-bar,
-.pkmn-card[data-rarity="gold"] .card-caption-bar {
+.cdx-card[data-type="darkness"] .card-caption-bar,
+.cdx-card[data-rarity="prism"] .card-caption-bar,
+.cdx-card[data-rarity="apex"] .card-caption-bar,
+.cdx-card[data-rarity="gold"] .card-caption-bar {
   background: rgba(0, 0, 0, 0.38);
   color: rgba(255, 255, 255, 0.94);
 }
@@ -613,10 +613,10 @@ a.card-profile-link:active {
   padding-bottom: 0;
 }
 
-.pkmn-card[data-type="darkness"] .attack-row,
-.pkmn-card[data-rarity="v"] .attack-row,
-.pkmn-card[data-rarity="vmax"] .attack-row,
-.pkmn-card[data-rarity="gold"] .attack-row {
+.cdx-card[data-type="darkness"] .attack-row,
+.cdx-card[data-rarity="prism"] .attack-row,
+.cdx-card[data-rarity="apex"] .attack-row,
+.cdx-card[data-rarity="gold"] .attack-row {
   border-bottom-color: rgba(255, 255, 255, 0.18);
 }
 
@@ -663,7 +663,7 @@ a.card-profile-link:active {
   line-height: 1;
 }
 
-/* Official Pokémon TCG Weakness / Retreat Strip */
+/* Counter / Deploy Cost Strip */
 .card-wr-bar {
   display: flex;
   align-items: center;
@@ -678,10 +678,10 @@ a.card-profile-link:active {
   z-index: 2;
 }
 
-.pkmn-card[data-type="darkness"] .card-wr-bar,
-.pkmn-card[data-rarity="v"] .card-wr-bar,
-.pkmn-card[data-rarity="vmax"] .card-wr-bar,
-.pkmn-card[data-rarity="gold"] .card-wr-bar {
+.cdx-card[data-type="darkness"] .card-wr-bar,
+.cdx-card[data-rarity="prism"] .card-wr-bar,
+.cdx-card[data-rarity="apex"] .card-wr-bar,
+.cdx-card[data-rarity="gold"] .card-wr-bar {
   border-top-color: rgba(255, 255, 255, 0.2);
 }
 
@@ -702,7 +702,7 @@ a.card-profile-link:active {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
-/* Official Pokémon TCG Flavor Text / User Description Box */
+/* Contributor Flavor Text / User Description Box */
 .card-bio-box {
   margin-top: 2%;
   padding: 2.5% 4%;
@@ -720,10 +720,10 @@ a.card-profile-link:active {
   z-index: 2;
 }
 
-.pkmn-card[data-type="darkness"] .card-bio-box,
-.pkmn-card[data-rarity="v"] .card-bio-box,
-.pkmn-card[data-rarity="vmax"] .card-bio-box,
-.pkmn-card[data-rarity="gold"] .card-bio-box {
+.cdx-card[data-type="darkness"] .card-bio-box,
+.cdx-card[data-rarity="prism"] .card-bio-box,
+.cdx-card[data-rarity="apex"] .card-bio-box,
+.cdx-card[data-rarity="gold"] .card-bio-box {
   border-color: rgba(255, 255, 255, 0.26);
   background: rgba(0, 0, 0, 0.34);
   color: rgba(255, 255, 255, 0.94);

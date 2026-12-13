@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { escapeJsonForHtml, renderHtmlBundle } from '../renderer/html.js';
 import { renderCardBadgeSvg, renderChibiCardSvg, renderReadmeSvg, renderRepoBadgeSvg, sanitizeBadgeFilename } from '../renderer/svg.js';
 import { renderPrDeltaMarkdown, updateReadmeBadgesContent, updateReadmeChibiContent, updateReadmeContent } from '../renderer/readme.js';
-import { mergePokedexState } from '../engine/lineage.js';
-import { buildDemoPokedexState } from '../demo.js';
+import { mergeBinderState } from '../engine/lineage.js';
+import { buildDemoState } from '../demo.js';
 import { RepoMeta } from '../types.js';
 
 const MOCK_REPO: RepoMeta = {
@@ -25,10 +25,10 @@ describe('Renderer — HTML, SVG, README & PR Delta', () => {
   });
 
   it('renders single-file HTML bundle with inline CSS, JS, themes and deep-link runtime', () => {
-    const state = buildDemoPokedexState();
+    const state = buildDemoState();
     const html = renderHtmlBundle(state);
     assert.ok(html.includes('ContribDex'));
-    assert.ok(html.includes('pkmn-card'));
+    assert.ok(html.includes('cdx-card'));
     assert.ok(html.includes('data-theme="light"'));
     assert.ok(html.includes('export-svg-btn'));
     assert.ok(html.includes('card-profile-link'));
@@ -36,7 +36,7 @@ describe('Renderer — HTML, SVG, README & PR Delta', () => {
   });
 
   it('renders Camo-safe dual-theme SVGs without external URLs', () => {
-    const emptyState = mergePokedexState({ previousState: null, repo: MOCK_REPO, rawContributors: [] });
+    const emptyState = mergeBinderState({ previousState: null, repo: MOCK_REPO, rawContributors: [] });
     const darkSvg = renderReadmeSvg(emptyState, 'dark');
     const lightSvg = renderReadmeSvg(emptyState, 'light');
     assert.ok(darkSvg.includes('#0b0e17'));
@@ -68,14 +68,14 @@ describe('Renderer — HTML, SVG, README & PR Delta', () => {
   });
 
   it('generates PR delta Markdown for new cards and evolutions', () => {
-    const prev = mergePokedexState({
+    const prev = mergeBinderState({
       previousState: null,
       repo: MOCK_REPO,
       rawContributors: [
         { id: 'github:1', login: 'alex', name: 'Alex', avatarUrl: null, profileUrl: null, commits: 2, prsMerged: 0, issuesClosed: 0, additions: 10, deletions: 0 },
       ],
     });
-    const next = mergePokedexState({
+    const next = mergeBinderState({
       previousState: prev,
       repo: MOCK_REPO,
       rawContributors: [
@@ -91,8 +91,8 @@ describe('Renderer — HTML, SVG, README & PR Delta', () => {
     assert.ok(md.includes('#card=sara'));
   });
 
-  it('renders Camo-safe Pokémon card badges, repo summary badge, and README badges wall', () => {
-    const state = buildDemoPokedexState();
+  it('renders Camo-safe collector card badges, repo summary badge, and README badges wall', () => {
+    const state = buildDemoState();
     const first = Object.values(state.contributors)[0];
 
     const cardSvg = renderCardBadgeSvg(first, 'dark');
@@ -128,7 +128,7 @@ describe('Renderer — HTML, SVG, README & PR Delta', () => {
   });
 
   it('renders Camo-safe minimalist chibi card SVGs and chibi README wall', () => {
-    const state = buildDemoPokedexState();
+    const state = buildDemoState();
     const first = Object.values(state.contributors)[0];
 
     const chibiSvg = renderChibiCardSvg(first, 'dark');

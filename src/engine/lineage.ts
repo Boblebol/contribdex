@@ -1,8 +1,8 @@
 import {
+  BinderState,
   Card,
   ContribDexConfig,
   ContributorEntry,
-  PokedexState,
   Rarity,
   RarityThresholds,
   RawContributor,
@@ -22,8 +22,8 @@ import {
 const RARITY_DISPLAY: Record<Rarity, string> = {
   common: 'Common',
   holo: 'Holo',
-  v: 'V',
-  vmax: 'VMAX',
+  prism: 'Prism',
+  apex: 'Apex',
   gold: 'Gold',
 };
 
@@ -41,7 +41,7 @@ export function sanitizeBio(bio: string | null | undefined): string | null {
 }
 
 export interface MergeOptions {
-  previousState: PokedexState | null;
+  previousState: BinderState | null;
   repo: RepoMeta;
   rawContributors: RawContributor[];
   thresholds?: RarityThresholds;
@@ -64,13 +64,13 @@ function scaleStatsForTier(stats: StatsSnapshot, tierScore: number, currentScore
 }
 
 /**
- * Merges incoming contributor stats with previous PokedexState.
+ * Merges incoming contributor stats with previous BinderState.
  * - Preserves immutable contributor IDs & existing cards (append-only).
  * - Never regresses highestRarity or deletes cards if score drops.
- * - Enforces a complete evolution chain: every rarity from Common up to
- *   highestRarity always has a card (no skipped stages).
+ * - Enforces a complete progression chain: every rarity from Common up to
+ *   highestRarity always has a card (no skipped tiers).
  */
-export function mergePokedexState(options: MergeOptions): PokedexState {
+export function mergeBinderState(options: MergeOptions): BinderState {
   const {
     previousState,
     repo,

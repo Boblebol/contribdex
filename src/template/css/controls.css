@@ -129,8 +129,8 @@
 }
 
 .chip-gold   { background: var(--tier-gold-bg); }
-.chip-vmax   { background: var(--tier-vmax-bg); }
-.chip-v      { background: var(--tier-v-bg); }
+.chip-apex   { background: var(--tier-apex-bg); }
+.chip-prism  { background: var(--tier-prism-bg); }
 .chip-holo   { background: var(--tier-holo-bg); }
 .chip-common { background: var(--tier-common-bg); }
 

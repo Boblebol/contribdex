@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadContribDexConfig, normalizeConfig } from '../config.js';
 import { runCli, writeArtifacts } from '../cli.js';
-import { buildDemoPokedexState } from '../demo.js';
+import { buildDemoState } from '../demo.js';
 import { renderHtmlBundle } from '../renderer/html.js';
 
 describe('Config — loading & normalization', () => {
@@ -15,11 +15,11 @@ describe('Config — loading & normalization', () => {
       types: { Alice: 'Psychic' as never, Bob: 'invalid-type' as never },
       languageTypes: { TypeScript: 'Lightning' as never },
       descriptions: { Alice: '  Core maintainer  ', Empty: '   ' },
-      thresholds: { holo: 45.4, v: -10, gold: Number.NaN, bogus: 100 } as never,
+      thresholds: { holo: 45.4, prism: -10, gold: Number.NaN, bogus: 100 } as never,
       attacks: {
         FIRE: {
-          fast: [{ name: '  Flame Wheel  ', effect: ' Burn ' }, { name: '' }],
-          heavy: [{ name: 'Overheat' }],
+          fast: [{ name: '  Hotfix Spark  ', effect: ' Burn ' }, { name: '' }],
+          heavy: [{ name: 'Force Push' }],
         },
         unknown: { fast: [{ name: 'Skip' }] },
       } as never,
@@ -32,8 +32,8 @@ describe('Config — loading & normalization', () => {
     assert.deepEqual(normalized.thresholds, { holo: 45 });
     assert.deepEqual(normalized.attacks, {
       fire: {
-        fast: [{ name: 'Flame Wheel', effect: 'Burn' }],
-        heavy: [{ name: 'Overheat', effect: '' }],
+        fast: [{ name: 'Hotfix Spark', effect: 'Burn' }],
+        heavy: [{ name: 'Force Push', effect: '' }],
       },
     });
   });
@@ -65,7 +65,7 @@ describe('Config — loading & normalization', () => {
         [
           '# ContribDex YAML test',
           'theme:',
-          '  preset: pokemon',
+          '  preset: collector',
           '  mode: dark',
           '  accent: "#facc15"',
           'project:',
@@ -93,7 +93,7 @@ describe('Config — loading & normalization', () => {
 
       const loaded = loadContribDexConfig(yamlPath, dir);
       assert.deepEqual(loaded?.theme, {
-        preset: 'pokemon',
+        preset: 'collector',
         mode: 'dark',
         accent: '#facc15',
       });
@@ -120,15 +120,15 @@ describe('CLI — demo, render, pr & HTML dollar-sign safety', () => {
       const demoOut = join(dir, 'demo-out');
       await runCli(['demo', demoOut]);
       assert.ok(existsSync(join(demoOut, 'index.html')));
-      assert.ok(existsSync(join(demoOut, 'pokedex.json')));
+      assert.ok(existsSync(join(demoOut, 'contribdex.json')));
       assert.ok(existsSync(join(demoOut, 'badges')));
 
       const renderOut = join(dir, 'render-out');
-      await runCli(['render', join(demoOut, 'pokedex.json'), '--out', renderOut]);
+      await runCli(['render', join(demoOut, 'contribdex.json'), '--out', renderOut]);
       assert.ok(existsSync(join(renderOut, 'index.html')));
 
       const prOut = join(dir, 'nested', 'dir', 'pr-delta.md');
-      await runCli(['pr', '--next', join(demoOut, 'pokedex.json'), '--out', prOut]);
+      await runCli(['pr', '--next', join(demoOut, 'contribdex.json'), '--out', prOut]);
       const prMd = readFileSync(prOut, 'utf8');
       assert.ok(prMd.includes('<!-- CONTRIBDEX-PR -->'));
       assert.ok(prMd.includes('NEW'));
@@ -138,12 +138,12 @@ describe('CLI — demo, render, pr & HTML dollar-sign safety', () => {
   });
 
   it('preserves $&, $\' and $` literally inside embedded HTML JSON', () => {
-    const state = buildDemoPokedexState();
+    const state = buildDemoState();
     const first = Object.values(state.contributors)[0];
     first.bio = "Price $& $' $` test";
     const html = renderHtmlBundle(state);
-    const match = html.match(/<script id="pokedex-data" type="application\/json">([\s\S]*?)<\/script>/);
-    assert.ok(match, 'Expected embedded pokedex-data script');
+    const match = html.match(/<script id="contribdex-data" type="application\/json">([\s\S]*?)<\/script>/);
+    assert.ok(match, 'Expected embedded contribdex-data script');
     const parsed = JSON.parse(match[1]);
     assert.equal(parsed.contributors[first.id].bio, "Price $& $' $` test");
   });
@@ -151,7 +151,7 @@ describe('CLI — demo, render, pr & HTML dollar-sign safety', () => {
   it('writes artifacts cleanly with writeArtifacts', () => {
     const dir = mkdtempSync(join(tmpdir(), 'contribdex-art-'));
     try {
-      const state = buildDemoPokedexState();
+      const state = buildDemoState();
       const out = writeArtifacts(state, join(dir, 'out'));
       assert.ok(existsSync(out.jsonPath));
       assert.ok(existsSync(out.htmlPath));

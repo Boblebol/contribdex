@@ -33,9 +33,8 @@
             </defs>
             <rect x="3" y="2" width="26" height="28" rx="6.5" fill="url(#cdx-prism)"/>
             <rect x="6" y="5" width="20" height="22" rx="4" fill="#0f172a" fill-opacity="0.22"/>
-            <circle cx="16" cy="16" r="6.2" stroke="#ffffff" stroke-width="2.1"/>
-            <path d="M9.8 16h12.4" stroke="#ffffff" stroke-width="2.1"/>
-            <circle cx="16" cy="16" r="2.4" fill="#fef08a" stroke="#ffffff" stroke-width="1.4"/>
+            <path d="M16 8.5L22.2 16L16 23.5L9.8 16Z" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M16 12.2L19 16L16 19.8L13 16Z" fill="#fef08a"/>
           </svg>
         </span>
         <span class="nav-brand-title">ContribDex</span>
@@ -71,9 +70,8 @@
               <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
                 <rect x="3" y="2" width="26" height="28" rx="6.5" fill="url(#cdx-prism)"/>
                 <rect x="6" y="5" width="20" height="22" rx="4" fill="#0f172a" fill-opacity="0.22"/>
-                <circle cx="16" cy="16" r="6.2" stroke="#ffffff" stroke-width="2.1"/>
-                <path d="M9.8 16h12.4" stroke="#ffffff" stroke-width="2.1"/>
-                <circle cx="16" cy="16" r="2.4" fill="#fef08a" stroke="#ffffff" stroke-width="1.4"/>
+                <path d="M16 8.5L22.2 16L16 23.5L9.8 16Z" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M16 12.2L19 16L16 19.8L13 16Z" fill="#fef08a"/>
               </svg>
             </span>
             <h1 id="repo-title" class="large-title">ContribDex</h1>
@@ -108,8 +106,8 @@
           <button class="rarity-chip" type="button" data-rarity="all" aria-pressed="true">All</button>
           <button class="rarity-chip" type="button" data-rarity="common" aria-pressed="false"><span class="chip-dot chip-common"></span>Common</button>
           <button class="rarity-chip" type="button" data-rarity="holo" aria-pressed="false"><span class="chip-dot chip-holo"></span>Holo</button>
-          <button class="rarity-chip" type="button" data-rarity="v" aria-pressed="false"><span class="chip-dot chip-v"></span>V</button>
-          <button class="rarity-chip" type="button" data-rarity="vmax" aria-pressed="false"><span class="chip-dot chip-vmax"></span>VMAX</button>
+          <button class="rarity-chip" type="button" data-rarity="prism" aria-pressed="false"><span class="chip-dot chip-prism"></span>Prism</button>
+          <button class="rarity-chip" type="button" data-rarity="apex" aria-pressed="false"><span class="chip-dot chip-apex"></span>Apex</button>
           <button class="rarity-chip" type="button" data-rarity="gold" aria-pressed="false"><span class="chip-dot chip-gold"></span>Gold</button>
         </div>
       </div>
@@ -174,10 +172,10 @@
     <div class="help-body">
       <p>Each new card for a contributor is an evolution that unlocks a higher rarity tier while preserving earlier cards.</p>
       <div class="help-tiers">
-        <div class="tier-row"><span class="tier-dot tier-common"></span><strong>Common</strong><span>1+ pts · Basic</span></div>
-        <div class="tier-row"><span class="tier-dot tier-holo"></span><strong>Holo</strong><span>30+ pts · Stage 1</span></div>
-        <div class="tier-row"><span class="tier-dot tier-v"></span><strong>V</strong><span>100+ pts · Stage 2</span></div>
-        <div class="tier-row"><span class="tier-dot tier-vmax"></span><strong>VMAX</strong><span>300+ pts · VMAX</span></div>
+        <div class="tier-row"><span class="tier-dot tier-common"></span><strong>Common</strong><span>1+ pts · Core</span></div>
+        <div class="tier-row"><span class="tier-dot tier-holo"></span><strong>Holo</strong><span>30+ pts · Holo</span></div>
+        <div class="tier-row"><span class="tier-dot tier-prism"></span><strong>Prism</strong><span>100+ pts · Prism</span></div>
+        <div class="tier-row"><span class="tier-dot tier-apex"></span><strong>Apex</strong><span>300+ pts · Apex</span></div>
         <div class="tier-row"><span class="tier-dot tier-gold"></span><strong>Gold Secret</strong><span>800+ pts · Crown</span></div>
       </div>
       <p class="help-formula">Score = commits×2 + PRs×10 + issues×3 + round(log₂(1 + Δlines)×5)</p>
@@ -186,7 +184,7 @@
 
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script id="pokedex-data" type="application/json">/* CONTRIBDEX_DATA */</script>
+  <script id="contribdex-data" type="application/json">/* CONTRIBDEX_DATA */</script>
   <script id="contribdex-runtime">/* CONTRIBDEX_JS */</script>
 </body>
 </html>

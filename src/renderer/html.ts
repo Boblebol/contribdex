@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PokedexState } from '../types.js';
+import { BinderState } from '../types.js';
 import { SHARED_PALETTE_PAYLOAD } from './palette.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -34,7 +34,7 @@ const JS_MODULES = [
   'render.js',
 ];
 
-export function renderHtmlBundle(state: PokedexState): string {
+export function renderHtmlBundle(state: BinderState): string {
   const html = readFileSync(join(TEMPLATE_DIR, 'index.html'), 'utf8');
   const css = CSS_MODULES.map((file) =>
     readFileSync(join(TEMPLATE_DIR, 'css', file), 'utf8')

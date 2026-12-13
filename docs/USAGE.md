@@ -62,18 +62,18 @@ Run this command in your repository root:
 ```bash
 node dist-cli/cli.js generate \
   --out .contribdex \
-  --state .contribdex/pokedex.json \
+  --state .contribdex/contribdex.json \
   --update-readme
 ```
 
 ContribDex creates these files in `.contribdex/`:
 
-- `pokedex.json`: The typed state file that stores all contributor lineages.
+- `contribdex.json`: The typed state file that stores all contributor lineages.
 - `index.html`: The standalone 3D holographic card viewer.
-- `readme-preview-dark.svg` and `readme-preview-light.svg`: The dual-theme Pokémon card showcase for `README.md`.
+- `readme-preview-dark.svg` and `readme-preview-light.svg`: The dual-theme collector card showcase for `README.md`.
 - `badge-dark.svg` and `badge-light.svg`: The compact repository summary badge for `README.md` headers.
-- `badges/<login>.svg`: One full Pokémon card SVG badge (`172×236`) for each contributor.
-- `chibi/<login>.svg`: One compact minimalist chibi Pokémon card SVG (`88×116`) for dense README contributor grids.
+- `badges/<login>.svg`: One full collector card SVG badge (`172×236`) for each contributor.
+- `chibi/<login>.svg`: One compact minimalist chibi collector card SVG (`88×116`) for dense README contributor grids.
 
 ContribDex also updates `README.md` between the `<!-- CONTRIBDEX:START -->` and `<!-- CONTRIBDEX:END -->` markers.
 
@@ -129,32 +129,32 @@ node dist-cli/cli.js generate [options]
 | `--repo <owner/name>` | Auto-detected | Sets the repository slug. |
 | `--provider <name>` | `auto` | Sets the provider (`auto`, `git`, `github`, or `gitlab`). |
 | `--token <token>` | Env var | Sets the API token. Defaults to `GITHUB_TOKEN` or `GITLAB_TOKEN`. |
-| `--state <path\|url>` | None | Loads a previous `pokedex.json` file to keep card history. |
+| `--state <path\|url>` | None | Loads a previous `contribdex.json` file to keep card history. |
 | `--out <dir>` | `dist` | Sets the output directory. |
 | `--pages-url <url>` | None | Makes the README preview and card badges clickable and adds deep links to PR summaries. |
 | `--update-readme` | `false` | Updates `README.md` between the ContribDex markers. |
-| `--readme-mode <mode>` | `preview` | Sets the README embed mode: `chibi` (compact mini Pokémon cards), `badges` (full Pokémon card SVGs), or `preview` (top-5 dual-theme showcase). |
+| `--readme-mode <mode>` | `preview` | Sets the README embed mode: `chibi` (compact mini collector cards), `badges` (full card SVGs), or `preview` (top-5 dual-theme showcase). |
 | `--pr-out <file>` | None | Writes a Markdown PR delta summary to `file`. |
 | `--max-pages <n>` | `5` | Sets the maximum API pagination depth. |
 | `--include-bots` | `false` | Includes bot accounts in the binder. |
 
-### 5.4 `render <pokedex.json>`
+### 5.4 `render <contribdex.json>`
 
-Rebuilds `index.html` and the SVG previews from an existing `pokedex.json` file without network calls.
-Use this command after you edit `pokedex.json` manually.
+Rebuilds `index.html` and the SVG previews from an existing `contribdex.json` file without network calls.
+Use this command after you edit `contribdex.json` manually.
 
 ```bash
-node dist-cli/cli.js render .contribdex/pokedex.json --out .contribdex --update-readme
+node dist-cli/cli.js render .contribdex/contribdex.json --out .contribdex --update-readme
 ```
 
 ### 5.5 `pr`
 
-Compares two `pokedex.json` files and generates a Markdown summary of new and evolved cards.
+Compares two `contribdex.json` files and generates a Markdown summary of new and evolved cards.
 
 ```bash
 node dist-cli/cli.js pr \
-  --prev .contribdex/pokedex.json \
-  --next dist/pokedex.json \
+  --prev .contribdex/contribdex.json \
+  --next dist/contribdex.json \
   --pages-url https://owner.github.io/repo/ \
   --out dist/pr-delta.md
 ```
@@ -186,8 +186,8 @@ Where $C$ = commits, $P$ = merged pull/merge requests, $I$ = closed issues, and 
 | :--- | :--- |
 | `common` | 1 |
 | `holo` | 30 |
-| `v` | 100 |
-| `vmax` | 300 |
+| `prism` | 100 |
+| `apex` | 300 |
 | `gold` | 800 |
 
 ### Evolution Rules
@@ -198,15 +198,15 @@ Where $C$ = commits, $P$ = merged pull/merge requests, $I$ = closed issues, and 
 
 ---
 
-## 7. Pokémon Card Badges in `README.md`
+## 7. Collector Card Badges in `README.md`
 
 ContribDex generates four SVG formats that work inside GitHub and GitLab `README.md` files (Camo-safe, zero JavaScript, zero external image requests):
 
 1. **Chibi Mini Cards (`--readme-mode chibi`)**:
-   Displays compact minimalist Pokémon cards (`chibi/<login>.svg`, `84px` wide, up to 36 contributors) arranged like a classic contributor avatar grid. Each mini card links directly to `#card=<login>&serial=<n>` when `--pages-url` is set.
-2. **Full Pokémon Card Wall (`--readme-mode badges`)**:
-   Displays full-detail Pokémon card SVGs (`badges/<login>.svg`, `160px` wide) with attacks, bio, and HP.
-3. **Top-5 Pokémon Card Showcase (`--readme-mode preview`)**:
+   Displays compact minimalist collector cards (`chibi/<login>.svg`, `84px` wide, up to 36 contributors) arranged like a classic contributor avatar grid. Each mini card links directly to `#card=<login>&serial=<n>` when `--pages-url` is set.
+2. **Full Collector Card Wall (`--readme-mode badges`)**:
+   Displays full-detail collector card SVGs (`badges/<login>.svg`, `160px` wide) with moves, bio, and HP.
+3. **Top-5 Collector Card Showcase (`--readme-mode preview`)**:
    Displays the top 5 contributors in a single dual-theme banner (`readme-preview-dark.svg` and `readme-preview-light.svg`).
 4. **Compact Header Summary Badge (`badge-dark.svg` / `badge-light.svg`)**:
    Add this snippet at the top of your `README.md` to show total contributors, total cards, and the highest rarity tier:
@@ -231,7 +231,7 @@ You can also embed a single contributor card anywhere (for example, in a profile
 ## 8. Deploy Anywhere
 
 GitHub removes JavaScript and custom CSS from `README.md` for security.
-Because `.contribdex/` is a self-contained static directory (`index.html` + `pokedex.json` + SVGs), you can deploy it on any static host and pass its URL via `--pages-url`.
+Because `.contribdex/` is a self-contained static directory (`index.html` + `contribdex.json` + SVGs), you can deploy it on any static host and pass its URL via `--pages-url`.
 
 ### 8.1 GitHub Actions Reusable Workflow (Recommended)
 
@@ -302,7 +302,7 @@ contribdex:main:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:
     - apk add --no-cache git
-    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out .contribdex --pages-url "$CI_PAGES_URL" --update-readme
+    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/contribdex.json --out .contribdex --pages-url "$CI_PAGES_URL" --update-readme
   artifacts:
     paths:
       - .contribdex/
@@ -326,7 +326,7 @@ contribdex:mr:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   script:
     - apk add --no-cache git
-    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/pokedex.json --out dist --pages-url "$CI_PAGES_URL" --pr-out dist/pr-delta.md
+    - npx contribdex --provider auto --repo "$CI_PROJECT_PATH" --state .contribdex/contribdex.json --out dist --pages-url "$CI_PAGES_URL" --pr-out dist/pr-delta.md
     - cat dist/pr-delta.md
   artifacts:
     paths:
@@ -344,7 +344,7 @@ The generated `index.html` file is a standalone web application. It requires no 
 ### Interactive Controls
 
 - **Search bar**: Filters contributors by name or login.
-- **Rarity selector**: Filters cards by tier (`gold`, `vmax`, `v`, `holo`, `common`).
+- **Rarity selector**: Filters cards by tier (`gold`, `apex`, `prism`, `holo`, `common`).
 - **Best card / All cards toggle**: Switches between the top card per contributor and the full card history.
 - **Card click**: Opens the large inspection modal with 3D tilt and the evolution lineage strip.
 - **🔗 Link**: Copies the direct URL to the selected card.
@@ -354,7 +354,7 @@ The generated `index.html` file is a standalone web application. It requires no 
 
 | Parameter | Example | Effect |
 | :--- | :--- | :--- |
-| `?preset=<name>` | `index.html?preset=pokemon` | Selects a visual theme preset (`apple`, `pokemon`, `midnight`, `emerald`, `sunset`, `mono`). |
+| `?preset=<name>` | `index.html?preset=collector` | Selects a visual theme preset (`apple`, `collector`, `midnight`, `emerald`, `sunset`, `mono`). |
 | `?theme=dark` | `index.html?theme=dark` | Forces dark appearance. |
 | `?theme=light` | `index.html?theme=light` | Forces light appearance. |
 | `?present=1` | `index.html?present=1` | Hides the top header and filter controls for clean embeds. |
@@ -373,7 +373,7 @@ ContribDex automatically loads `.contribdex/config.yml` (`.yaml` or `.json`), or
 | Preset | Visual Style |
 | :--- | :--- |
 | `apple` (default) | Clean translucent glass, subtle prism glow, Apple blue accent. |
-| `pokemon` | Vibrant collector blue and gold accent, energetic ambient backdrop. |
+| `collector` | Vibrant collector blue and gold accent, energetic ambient backdrop. |
 | `midnight` | Deep indigo and violet studio dark palette. |
 | `emerald` | Botanical emerald and teal accent. |
 | `sunset` | Warm amber, coral, and rose ambient palette. |
@@ -383,13 +383,13 @@ ContribDex automatically loads `.contribdex/config.yml` (`.yaml` or `.json`), or
 
 ```yaml
 theme:
-  preset: apple     # apple | pokemon | midnight | emerald | sunset | mono
+  preset: apple     # apple | collector | midnight | emerald | sunset | mono
   mode: auto        # auto | light | dark
   # accent: "#0071e3"
 
 project:
   name: ContribDex
-  tagline: Turn Git contributors into collectible 3D holographic Pokémon cards.
+  tagline: Turn Git contributors into collectible 3D holographic cards.
   description: >
     Zero-dependency, Git-agnostic collector binder generator for GitHub,
     GitLab, Gitea, Bitbucket, or any local Git repository.
@@ -416,8 +416,8 @@ descriptions:
 thresholds:
   common: 1
   holo: 30
-  v: 100
-  vmax: 300
+  prism: 100
+  apex: 300
   gold: 800
 ```
 

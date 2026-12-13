@@ -8,8 +8,8 @@ import { renderChibiCardSvg, sanitizeBadgeFilename } from '../renderer/svg.js';
 import { updateReadmeChibiContent } from '../renderer/readme.js';
 import { parseSimpleYaml } from '../yaml.js';
 import { normalizeConfig } from '../config.js';
-import { buildDemoPokedexState } from '../demo.js';
-import { ContributorEntry, ElementType, PokedexState, Rarity } from '../types.js';
+import { buildDemoState } from '../demo.js';
+import { BinderState, ContributorEntry, ElementType, Rarity } from '../types.js';
 
 const ROOT = process.cwd();
 
@@ -36,7 +36,7 @@ describe('README Contract & Chibi Card Badges Full Verification', () => {
     const indexHtml = readFileSync(join(ROOT, 'src', 'template', 'index.html'), 'utf8');
 
     // 1. All 6 theme presets documented in README exist in CSS
-    for (const preset of ['apple', 'pokemon', 'midnight', 'emerald', 'sunset', 'mono']) {
+    for (const preset of ['apple', 'collector', 'midnight', 'emerald', 'sunset', 'mono']) {
       assert.ok(readme.includes(`\`${preset}\``), `README missing theme preset: ${preset}`);
       assert.ok(
         readme.includes(`?preset=${preset}`),
@@ -54,8 +54,8 @@ describe('README Contract & Chibi Card Badges Full Verification', () => {
     const expectedTableRows: Array<[string, number]> = [
       ['**Common**', DEFAULT_THRESHOLDS.common],
       ['**Holo**', DEFAULT_THRESHOLDS.holo],
-      ['**V / Full Art**', DEFAULT_THRESHOLDS.v],
-      ['**VMAX**', DEFAULT_THRESHOLDS.vmax],
+      ['**Prism**', DEFAULT_THRESHOLDS.prism],
+      ['**Apex**', DEFAULT_THRESHOLDS.apex],
       ['**Gold Secret**', DEFAULT_THRESHOLDS.gold],
     ];
     for (const [label, minScore] of expectedTableRows) {
@@ -117,21 +117,21 @@ describe('README Contract & Chibi Card Badges Full Verification', () => {
     }
   });
 
-  it('keeps README live Contributors chibi block synced with .contribdex/pokedex.json and chibi SVGs', () => {
+  it('keeps README live Contributors chibi block synced with .contribdex/contribdex.json and chibi SVGs', () => {
     const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
-    const pokedex = JSON.parse(readFileSync(join(ROOT, '.contribdex', 'pokedex.json'), 'utf8')) as PokedexState;
+    const state = JSON.parse(readFileSync(join(ROOT, '.contribdex', 'contribdex.json'), 'utf8')) as BinderState;
 
-    // Updating README with current pokedex state must be a no-op (proves real Contributors block is in sync)
+    // Updating README with current binder state must be a no-op (proves real Contributors block is in sync)
     const updated = updateReadmeChibiContent(
       readme,
-      pokedex,
+      state,
       './.contribdex/chibi',
       'https://boblebol.github.io/contribdex/',
     );
-    assert.equal(updated, readme, 'README.md Contributors chibi block is out of sync with .contribdex/pokedex.json');
+    assert.equal(updated, readme, 'README.md Contributors chibi block is out of sync with .contribdex/contribdex.json');
 
-    // Every contributor in pokedex.json must have a matching Camo-safe chibi SVG on disk
-    for (const c of Object.values(pokedex.contributors)) {
+    // Every contributor in contribdex.json must have a matching Camo-safe chibi SVG on disk
+    for (const c of Object.values(state.contributors)) {
       const slug = sanitizeBadgeFilename(c.login);
       const chibiPath = join(ROOT, '.contribdex', 'chibi', `${slug}.svg`);
       assert.ok(existsSync(chibiPath), `Missing chibi SVG for ${c.login}: ${chibiPath}`);
@@ -170,8 +170,8 @@ describe('README Contract & Chibi Card Badges Full Verification', () => {
               type: element,
               scoreAtUnlock: 150,
               attacks: [
-                { name: 'Tackle', cost: 1, damage: 20, metric: '' },
-                { name: 'Hyper Beam', cost: 2, damage: 90, metric: '' },
+                { name: 'Quick Commit', cost: 1, damage: 20, metric: '' },
+                { name: 'Major Release', cost: 2, damage: 90, metric: '' },
               ],
               statsSnapshot: { commits: 10, prsMerged: 2, issuesClosed: 1, additions: 100, deletions: 20 },
               unlockedAt: '2026-12-13T00:00:00.000Z',
@@ -228,7 +228,7 @@ describe('README Contract & Chibi Card Badges Full Verification', () => {
   });
 
   it('ignores CONTRIBDEX markers inside fenced code blocks when updating README chibi section', () => {
-    const state = buildDemoPokedexState();
+    const state = buildDemoState();
     const doc = [
       '# Example',
       '',
