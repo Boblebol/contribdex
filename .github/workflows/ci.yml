@@ -135,6 +135,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ssh-key: ${{ secrets.CONTRIBDEX_BOT_KEY }}
 
       - name: Run ContribDex Action
         uses: ./
