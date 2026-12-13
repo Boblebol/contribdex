@@ -36,7 +36,7 @@
     <circle cx="78" cy="72" r="16" fill="#ffffff" fill-opacity="0.95"/>
     <text x="78" y="77" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="13" font-weight="900">BO</text>
     <rect x="11" y="114" width="134" height="11" rx="3" fill="rgba(0,0,0,0.40)"/>
-    <text x="78" y="122" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="6.8" font-weight="800">#003 · Psychic · 197 pts</text>
+    <text x="78" y="122" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="6.8" font-weight="800">#003 · Psychic · 199 pts</text>
     <circle cx="16" cy="134" r="4" fill="#7e22ce" stroke="#ffffff" stroke-width="0.9"/>
     <circle cx="26" cy="134" r="4" fill="#7e22ce" stroke="#ffffff" stroke-width="0.9"/>
     <text x="38" y="137" fill="#ffffff" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800">Mind Map</text>
