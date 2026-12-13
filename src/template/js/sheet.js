@@ -62,6 +62,7 @@
     var deltaY = 0;
     var dragging = false;
     var activePointerId = null;
+    var cachedSheetHeight = 420;
 
     function setDragProgress(p) {
       var clamped = Math.max(0, Math.min(1, p));
@@ -79,6 +80,7 @@
       startY = e.clientY;
       startTime = performance.now();
       deltaY = 0;
+      cachedSheetHeight = Math.max(240, (dialogEl.offsetHeight || 420) * 0.65);
       dialogEl.classList.remove('is-snapping');
       dialogEl.classList.add('is-dragging');
       document.documentElement.classList.add('is-sheet-dragging');
@@ -95,8 +97,7 @@
         setDragProgress(0);
       } else {
         deltaY = raw;
-        var sheetHeight = Math.max(240, (dialogEl.offsetHeight || 420) * 0.65);
-        setDragProgress(deltaY / sheetHeight);
+        setDragProgress(deltaY / cachedSheetHeight);
       }
       dialogEl.style.transform = 'translateY(' + deltaY.toFixed(1) + 'px)';
     }

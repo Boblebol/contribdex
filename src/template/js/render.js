@@ -62,7 +62,13 @@
       img.alt = contributor.login;
       img.width = 96;
       img.height = 96;
-      img.loading = 'lazy';
+      img.decoding = 'async';
+      if (options.foreground || options.priority) {
+        img.loading = 'eager';
+        img.fetchPriority = 'high';
+      } else {
+        img.loading = 'lazy';
+      }
       img.onerror = function () {
         img.replaceWith(fallback);
       };
@@ -395,7 +401,9 @@
     });
   }
 
-  function renderGrid() {
+  function renderGrid(opts) {
+    var options = opts || {};
+    var animateEntrance = options.animate !== false;
     grid.textContent = '';
     visibleItems = [];
 
@@ -403,8 +411,8 @@
       return b.currentScore - a.currentScore;
     });
 
+    var q = searchQuery.trim().toLowerCase();
     sortedContributors.forEach(function (c) {
-      var q = searchQuery.trim().toLowerCase();
       if (q && c.login.toLowerCase().indexOf(q) === -1 && (c.name || '').toLowerCase().indexOf(q) === -1) {
         return;
       }
@@ -416,18 +424,37 @@
       });
     });
 
+    if (gridStatus) {
+      gridStatus.textContent = visibleItems.length === totalCards
+        ? 'Showing all ' + totalCards + ' cards'
+        : 'Showing ' + visibleItems.length + ' of ' + totalCards + ' cards';
+    }
+
     if (visibleItems.length === 0) {
-      grid.appendChild(el('div', 'empty-state', 'No cards match this filter.'));
+      var empty = el('div', 'empty-state');
+      empty.appendChild(el('p', 'empty-state-text', 'No cards match this filter.'));
+      var resetBtn = el('button', 'apple-btn apple-btn-secondary empty-reset-btn', 'Reset filters');
+      resetBtn.type = 'button';
+      resetBtn.addEventListener('click', function () {
+        searchQuery = '';
+        if (searchInput) searchInput.value = '';
+        setRarityFilter('all');
+      });
+      empty.appendChild(resetBtn);
+      grid.appendChild(empty);
       return;
     }
 
+    var fragment = document.createDocumentFragment();
     visibleItems.forEach(function (item, idx) {
-      var slot = el('div', 'card-slot');
+      var slot = el('div', 'card-slot' + (animateEntrance ? '' : ' no-enter-anim'));
       slot.setAttribute('data-type', item.card.type);
-      slot.style.setProperty('--enter-delay', Math.min(idx, 10) * 22 + 'ms');
+      if (animateEntrance) {
+        slot.style.setProperty('--enter-delay', Math.min(idx, 10) * 22 + 'ms');
+      }
 
       var frameWrap = el('div', 'card-frame-wrap');
-      var cardEl = buildCardElement(item.contributor, item.card);
+      var cardEl = buildCardElement(item.contributor, item.card, { priority: idx < 6 });
       cardEl.addEventListener('click', function () { openModal(idx); });
       cardEl.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
@@ -460,32 +487,35 @@
         slot.appendChild(el('span', 'card-profile-link is-static', label));
       }
 
-      grid.appendChild(slot);
+      fragment.appendChild(slot);
     });
+    grid.appendChild(fragment);
   }
 
-  function setRarityFilter(value) {
+  function setRarityFilter(value, skipRender) {
     rarityFilter = value || 'all';
     document.querySelectorAll('.rarity-chip').forEach(function (chip) {
       chip.setAttribute('aria-pressed', String(chip.getAttribute('data-rarity') === rarityFilter));
     });
-    renderGrid();
+    if (!skipRender) {
+      renderGrid({ animate: false });
+    }
   }
 
-  function applyHashRoute() {
+  function bootBinder() {
     var raw = (window.location.hash || '').replace(/^#/, '');
-    if (!raw) return;
-    var sp = new URLSearchParams(raw);
-    if (sp.get('rarity')) {
-      setRarityFilter(sp.get('rarity'));
+    var sp = raw ? new URLSearchParams(raw) : null;
+    if (sp && sp.get('rarity')) {
+      setRarityFilter(sp.get('rarity'), true);
     }
-    if (sp.get('q') && searchInput) {
+    if (sp && sp.get('q') && searchInput) {
       searchQuery = sp.get('q');
       searchInput.value = searchQuery;
     }
-    renderGrid();
 
-    var targetLogin = sp.get('card') || sp.get('focus');
+    renderGrid({ animate: true });
+
+    var targetLogin = sp ? (sp.get('card') || sp.get('focus')) : null;
     if (targetLogin) {
       var targetSerial = sp.get('serial') ? Number(sp.get('serial')) : null;
       var foundIdx = visibleItems.findIndex(function (it) {
@@ -503,18 +533,23 @@
     }
   }
 
-  // --- Controls Wiring (Name Search + Rarity Pills) ---
+  // --- Controls Wiring (Debounced Name Search + Rarity Pills) ---
+  var searchTimer = 0;
   if (searchInput) {
     searchInput.addEventListener('input', function (e) {
       searchQuery = e.target.value || '';
-      renderGrid();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        renderGrid({ animate: false });
+      }, 120);
     });
     searchInput.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
+        clearTimeout(searchTimer);
         if (searchInput.value) {
           searchInput.value = '';
           searchQuery = '';
-          renderGrid();
+          renderGrid({ animate: false });
         }
         searchInput.blur();
       }
@@ -688,5 +723,4 @@
     });
   }
 
-  renderGrid();
-  applyHashRoute();
+  bootBinder();

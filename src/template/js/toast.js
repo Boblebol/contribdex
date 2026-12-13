@@ -76,6 +76,9 @@
       swiping = true;
       swipeStartX = e.clientX;
       swipeStartY = e.clientY;
+      if (typeof item.setPointerCapture === 'function' && e.pointerId !== undefined) {
+        try { item.setPointerCapture(e.pointerId); } catch (_e) {}
+      }
       item.classList.add('is-swiping');
       pause();
     });

@@ -49,9 +49,7 @@ dialog#help-modal {
 
 dialog::backdrop {
   background-color: transparent;
-  backdrop-filter: blur(0px);
-  -webkit-backdrop-filter: blur(0px);
-  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-property: background-color, opacity, display, overlay;
   transition-duration: 0.24s;
   transition-timing-function: var(--ease-apple-sheet);
   transition-behavior: allow-discrete;
@@ -59,14 +57,10 @@ dialog::backdrop {
 
 :is(dialog[open]):where(:not([data-closing]))::backdrop {
   background-color: var(--modal-backdrop);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   transition-duration: 0.32s;
 
   @starting-style {
     background-color: transparent;
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
   }
 }
 

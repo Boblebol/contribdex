@@ -9,12 +9,16 @@
     var ry = (dx * maxTilt * 2).toFixed(2) + 'deg';
     var posx = (50 + dx * 60).toFixed(1) + '%';
     var posy = (50 + dy * 60).toFixed(1) + '%';
+    var sparkleTx = (-dx * 14).toFixed(2) + '%';
+    var sparkleTy = (-dy * 14).toFixed(2) + '%';
     var angle = (125 + dx * 45 - dy * 25).toFixed(1) + 'deg';
 
     cardEl.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
     cardEl.style.setProperty('--my', (y * 100).toFixed(1) + '%');
     cardEl.style.setProperty('--posx', posx);
     cardEl.style.setProperty('--posy', posy);
+    cardEl.style.setProperty('--sparkle-tx', sparkleTx);
+    cardEl.style.setProperty('--sparkle-ty', sparkleTy);
     cardEl.style.setProperty('--hyp', hyp.toFixed(3));
     cardEl.style.setProperty('--angle', angle);
     cardEl.style.setProperty('--rx', rx);
@@ -31,6 +35,8 @@
     cardEl.style.setProperty('--my', '50%');
     cardEl.style.setProperty('--posx', '50%');
     cardEl.style.setProperty('--posy', '50%');
+    cardEl.style.setProperty('--sparkle-tx', '0%');
+    cardEl.style.setProperty('--sparkle-ty', '0%');
     cardEl.style.setProperty('--hyp', '0');
     cardEl.style.setProperty('--angle', '130deg');
     cardEl.style.setProperty('--rx', '0deg');
@@ -54,6 +60,15 @@
     var springRaf = 0;
     var lastTime = 0;
     var demoRaf = 0;
+    var cachedRect = null;
+
+    function refreshRect() {
+      cachedRect = cardEl.getBoundingClientRect();
+    }
+
+    function clearRect() {
+      cachedRect = null;
+    }
 
     function cancelDemo() {
       if (demoRaf) {
@@ -113,7 +128,8 @@
 
     function updateFromClient(clientX, clientY) {
       cancelDemo();
-      var rect = cardEl.getBoundingClientRect();
+      var rect = cachedRect || cardEl.getBoundingClientRect();
+      cachedRect = rect;
       if (!rect.width || !rect.height) return;
       spring.tx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       spring.ty = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
@@ -122,11 +138,16 @@
       ensureSpringRunning();
     }
 
+    function onPointerEnter() {
+      refreshRect();
+    }
+
     function onPointerMove(e) {
       updateFromClient(e.clientX, e.clientY);
     }
 
     function onPointerDown(e) {
+      refreshRect();
       if (isForeground) {
         updateFromClient(e.clientX, e.clientY);
       }
@@ -140,6 +161,7 @@
 
     function onReset() {
       cancelDemo();
+      clearRect();
       spring.active = false;
       spring.tx = 0.5;
       spring.ty = 0.5;
@@ -147,10 +169,15 @@
       ensureSpringRunning();
     }
 
+    target.addEventListener('pointerenter', onPointerEnter);
     target.addEventListener('pointermove', onPointerMove);
     target.addEventListener('pointerdown', onPointerDown);
     target.addEventListener('pointerleave', onReset);
     target.addEventListener('pointercancel', onReset);
+    window.addEventListener('resize', clearRect, { passive: true });
+    if (!isForeground) {
+      window.addEventListener('scroll', clearRect, { passive: true });
+    }
     if (isForeground) {
       target.addEventListener('pointerup', onReset);
       cardEl.addEventListener('touchmove', onTouchMove, { passive: false });
@@ -183,10 +210,16 @@
     return function cleanup() {
       cancelDemo();
       stopSpring();
+      clearRect();
+      target.removeEventListener('pointerenter', onPointerEnter);
       target.removeEventListener('pointermove', onPointerMove);
       target.removeEventListener('pointerdown', onPointerDown);
       target.removeEventListener('pointerleave', onReset);
       target.removeEventListener('pointercancel', onReset);
+      window.removeEventListener('resize', clearRect);
+      if (!isForeground) {
+        window.removeEventListener('scroll', clearRect);
+      }
       if (isForeground) {
         target.removeEventListener('pointerup', onReset);
         cardEl.removeEventListener('touchmove', onTouchMove);

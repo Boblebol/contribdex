@@ -28,6 +28,10 @@
 
 .empty-state {
   grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   text-align: center;
   padding: 56px 20px;
   color: var(--muted);
@@ -36,6 +40,10 @@
   border: 0.5px solid var(--hairline);
   font-size: 0.94rem;
   font-weight: 500;
+}
+
+.empty-state-text {
+  margin: 0;
 }
 
 /* --- Card Slot + Subtle Stagger Entrance + Apple Profile Pill --- */
@@ -63,7 +71,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card-slot {
+  .card-slot:not(.no-enter-anim) {
     animation: card-enter 0.36s var(--ease-out-quint) backwards;
     animation-delay: var(--enter-delay, 0ms);
   }
