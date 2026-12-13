@@ -255,14 +255,26 @@
     searchKbd.textContent = 'Ctrl K';
   }
 
-  // --- Apple HIG Scroll-Reactive Large Title (IntersectionObserver, 0 scroll jank) ---
+  // --- Apple HIG Scroll-Reactive Large Title (IntersectionObserver + Glass State) ---
   var heroTitleEl = document.getElementById('repo-title');
   document.documentElement.setAttribute('data-scrolled', 'false');
+  document.documentElement.setAttribute('data-nav-glass', 'false');
+  var syncNavGlass = function () {
+    var y = window.scrollY || window.pageYOffset || 0;
+    document.documentElement.setAttribute('data-nav-glass', y > 4 ? 'true' : 'false');
+    if (y <= 4) {
+      document.documentElement.setAttribute('data-scrolled', 'false');
+    }
+  };
+  window.addEventListener('scroll', syncNavGlass, { passive: true });
+  syncNavGlass();
   if (heroTitleEl && typeof IntersectionObserver !== 'undefined') {
     var titleObserver = new IntersectionObserver(
       function (entries) {
         if (!entries || !entries.length) return;
-        document.documentElement.setAttribute('data-scrolled', entries[0].isIntersecting ? 'false' : 'true');
+        var y = window.scrollY || window.pageYOffset || 0;
+        var isScrolled = y > 4 && !entries[0].isIntersecting;
+        document.documentElement.setAttribute('data-scrolled', isScrolled ? 'true' : 'false');
       },
       { threshold: 0, rootMargin: '-52px 0px 0px 0px' }
     );

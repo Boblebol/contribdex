@@ -1,17 +1,21 @@
-/* --- Apple Translucent Navigation Bar (Scroll-Reactive Large Title) --- */
+/* --- Apple Translucent Navigation Bar (Fixed Flush Top + Scroll-Reactive Large Title) --- */
 .apple-nav {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 40;
   padding-top: env(safe-area-inset-top, 0px);
   background: transparent;
   border-bottom: 0.5px solid transparent;
   transition:
-    background-color 0.24s var(--ease-out-quint),
-    border-color 0.24s var(--ease-out-quint),
-    backdrop-filter 0.24s var(--ease-out-quint);
+    background-color 0.22s var(--ease-out-quint),
+    border-color 0.22s var(--ease-out-quint),
+    backdrop-filter 0.22s var(--ease-out-quint);
 }
 
+html[data-nav-glass="true"] .apple-nav,
 html[data-scrolled="true"] .apple-nav {
   background: var(--surface-glass);
   backdrop-filter: saturate(180%) blur(20px);
@@ -78,9 +82,10 @@ html[data-scrolled="true"] .apple-nav {
   justify-content: center;
   gap: 8px;
   opacity: 0;
+  visibility: hidden;
   transform: translateY(4px);
   pointer-events: none;
-  transition: opacity 0.22s var(--ease-out-quint), transform 0.24s var(--ease-out-quint);
+  transition: opacity 0.22s var(--ease-out-quint), transform 0.24s var(--ease-out-quint), visibility 0.22s var(--ease-out-quint);
 }
 
 .brand-emblem {
@@ -101,6 +106,7 @@ html[data-scrolled="true"] .apple-nav {
 html[data-scrolled="true"] .brand-lockup,
 html[data-present="1"] .brand-lockup {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0);
   pointer-events: auto;
 }
@@ -158,7 +164,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
 .app-shell {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  padding: calc(52px + env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   transform-origin: center top;
   transition: transform 0.36s var(--ease-apple-sheet), opacity 0.32s var(--ease-apple-sheet), filter 0.32s var(--ease-apple-sheet);
 }
@@ -301,7 +307,7 @@ html:has(dialog[open]:not([data-closing])) {
 
 @media (max-width: 640px) {
   .app-shell {
-    padding-top: 6px;
+    padding-top: calc(52px + env(safe-area-inset-top, 0px) + 4px);
   }
 
   .hero-bar {
