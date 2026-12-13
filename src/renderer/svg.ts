@@ -56,10 +56,15 @@ function renderCardInner(
   const el = ELEMENT_STYLE[elKey];
 
   const isGold = entry.highestRarity === 'gold';
-  const bodyA = isGold ? '#b48212' : rStyle.fullArt ? el.artA : el.bodyA;
-  const bodyB = isGold ? '#3f2804' : rStyle.fullArt ? '#0f172a' : el.bodyB;
-  const ink = rStyle.fullArt ? '#ffffff' : el.ink;
-  const inkMuted = rStyle.fullArt ? 'rgba(255,255,255,0.78)' : 'rgba(15,23,42,0.68)';
+  const isDarkBody = rStyle.fullArt || elKey === 'darkness';
+  const bodyA = isGold ? '#855808' : rStyle.fullArt ? el.artB : el.bodyA;
+  const bodyB = isGold ? '#2e1c02' : rStyle.fullArt ? '#090d18' : el.bodyB;
+  const ink = isGold ? '#fef9c3' : rStyle.fullArt ? '#ffffff' : el.ink;
+  const inkMuted = isGold
+    ? 'rgba(254,249,195,0.88)'
+    : isDarkBody
+      ? 'rgba(255,255,255,0.84)'
+      : 'rgba(15,23,42,0.80)';
 
   const displayName = escapeXml((entry.name || entry.login).slice(0, 12));
   const initials = escapeXml((entry.login || '?').slice(0, 2).toUpperCase());
@@ -144,8 +149,8 @@ ${evoEl}    <rect x="${artX}" y="${artY}" width="${artW}" height="${artH}" rx="5
     <circle cx="${cx}" cy="${artCy}" r="24" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.8"/>
     <circle cx="${cx}" cy="${artCy}" r="16" fill="#ffffff" fill-opacity="0.95"/>
     <text x="${cx}" y="${artCy + 5}" text-anchor="middle" fill="#0f172a" font-family="system-ui,sans-serif" font-size="13" font-weight="900">${initials}</text>
-    <rect x="${artX}" y="${stripY}" width="${artW}" height="11" rx="3" fill="${rStyle.fullArt ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.68)'}"/>
-    <text x="${cx}" y="${stripY + 8}" text-anchor="middle" fill="${rStyle.fullArt ? '#ffffff' : '#1e293b'}" font-family="system-ui,sans-serif" font-size="6.8" font-weight="800">${serial} · ${el.label} · ${entry.currentScore} pts</text>
+    <rect x="${artX}" y="${stripY}" width="${artW}" height="11" rx="3" fill="${isDarkBody ? 'rgba(0,0,0,0.40)' : 'rgba(255,255,255,0.72)'}"/>
+    <text x="${cx}" y="${stripY + 8}" text-anchor="middle" fill="${isDarkBody ? '#ffffff' : '#1e293b'}" font-family="system-ui,sans-serif" font-size="6.8" font-weight="800">${serial} · ${el.label} · ${entry.currentScore} pts</text>
 ${renderOrbs(atk1Cost, atk1Y)}
     <text x="${18 + atk1Cost * 10}" y="${atk1Y}" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800">${atk1Name}</text>
     <text x="${w - 12}" y="${atk1Y}" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.2" font-weight="900">${atk1Dmg}</text>
@@ -153,7 +158,7 @@ ${renderOrbs(atk1Cost, atk1Y)}
 ${renderOrbs(atk2Cost, atk2Y)}
     <text x="${18 + atk2Cost * 10}" y="${atk2Y}" fill="${ink}" font-family="system-ui,sans-serif" font-size="8.6" font-weight="800">${atk2Name}</text>
     <text x="${w - 12}" y="${atk2Y}" text-anchor="end" fill="${ink}" font-family="system-ui,sans-serif" font-size="9.2" font-weight="900">${atk2Dmg}</text>
-    <rect x="${artX}" y="${bioY}" width="${artW}" height="16" rx="3" fill="${rStyle.fullArt ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.46)'}" stroke="${ink}" stroke-opacity="0.18" stroke-width="0.8"/>
+    <rect x="${artX}" y="${bioY}" width="${artW}" height="16" rx="3" fill="${isDarkBody ? 'rgba(0,0,0,0.34)' : 'rgba(255,255,255,0.52)'}" stroke="${ink}" stroke-opacity="0.22" stroke-width="0.8"/>
     <text x="${cx}" y="${bioY + 10.5}" text-anchor="middle" fill="${ink}" font-family="system-ui,sans-serif" font-size="6.3" font-style="italic">${bioLine}</text>
     <text x="12" y="${h - 9}" fill="${inkMuted}" font-family="system-ui,sans-serif" font-size="7" font-weight="800">${serial} · ${rStyle.label}</text>
     <text x="${w - 11}" y="${h - 9}" text-anchor="end" fill="${inkMuted}" font-family="system-ui,sans-serif" font-size="8.5" font-weight="900">${rStyle.pips}</text>
@@ -190,11 +195,12 @@ export function renderChibiCardSvg(entry: ContributorEntry, _theme: SvgTheme = '
   const el = ELEMENT_STYLE[elKey];
 
   const isGold = entry.highestRarity === 'gold';
-  const bodyA = isGold ? '#b48212' : rStyle.fullArt ? el.artA : el.bodyA;
-  const bodyB = isGold ? '#3f2804' : rStyle.fullArt ? '#0f172a' : el.bodyB;
-  const ink = rStyle.fullArt ? '#ffffff' : el.ink;
-  const pillBg = rStyle.fullArt ? 'rgba(0,0,0,0.36)' : 'rgba(255,255,255,0.72)';
-  const pillInk = rStyle.fullArt ? '#ffffff' : '#0f172a';
+  const isDarkBody = rStyle.fullArt || elKey === 'darkness';
+  const bodyA = isGold ? '#855808' : rStyle.fullArt ? el.artB : el.bodyA;
+  const bodyB = isGold ? '#2e1c02' : rStyle.fullArt ? '#090d18' : el.bodyB;
+  const ink = isGold ? '#fef9c3' : rStyle.fullArt ? '#ffffff' : el.ink;
+  const pillBg = isDarkBody ? 'rgba(0,0,0,0.42)' : 'rgba(255,255,255,0.78)';
+  const pillInk = isDarkBody ? '#ffffff' : '#0f172a';
 
   const rawName = entry.login || entry.name || 'dev';
   const shortName = escapeXml(rawName.length > 10 ? `${rawName.slice(0, 9)}…` : rawName);

@@ -187,6 +187,8 @@ dialog.is-snapping {
 .modal-stage[data-type="fighting"]  { --stage-glow: rgba(245, 158, 11, 0.46); }
 .modal-stage[data-type="darkness"]  { --stage-glow: rgba(99, 102, 241, 0.44); }
 .modal-stage[data-type="dragon"]    { --stage-glow: rgba(234, 179, 8, 0.48); }
+.modal-stage[data-type="metal"]     { --stage-glow: rgba(148, 163, 184, 0.44); }
+.modal-stage[data-type="colorless"] { --stage-glow: rgba(148, 163, 184, 0.40); }
 .modal-stage[data-rarity="vmax"]    { --stage-glow: rgba(244, 114, 182, 0.54); }
 .modal-stage[data-rarity="gold"]    { --stage-glow: rgba(250, 204, 21, 0.58); }
 
@@ -459,7 +461,7 @@ dialog.is-snapping {
 .lineage-btn[aria-current="true"] {
   background: var(--accent);
   border-color: transparent;
-  color: #ffffff;
+  color: var(--on-accent);
   box-shadow: 0 2px 10px var(--focus-ring);
 }
 
@@ -513,7 +515,7 @@ dialog.is-snapping {
 }
 
 .apple-btn-primary {
-  color: #ffffff;
+  color: var(--on-accent);
   background: var(--accent);
   border: 0.5px solid transparent;
 }
@@ -561,19 +563,19 @@ dialog.is-snapping {
   border-radius: 50%;
 }
 
-.tier-common { background: #34c759; }
-.tier-holo   { background: linear-gradient(135deg, #38bdf8, #818cf8); }
-.tier-v      { background: linear-gradient(135deg, #a855f7, #f472b6); }
-.tier-vmax   { background: linear-gradient(135deg, #ec4899, #facc15); }
-.tier-gold   { background: linear-gradient(135deg, #fde047, #ca8a04); }
+.tier-common { background: var(--tier-common-bg); }
+.tier-holo   { background: var(--tier-holo-bg); }
+.tier-v      { background: var(--tier-v-bg); }
+.tier-vmax   { background: var(--tier-vmax-bg); }
+.tier-gold   { background: var(--tier-gold-bg); }
 
-.help-formula {
+.help-body .help-formula {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem !important;
+  font-size: 0.75rem;
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--surface-secondary);
-  color: var(--text-strong) !important;
+  color: var(--text-strong);
   text-align: center;
 }
 

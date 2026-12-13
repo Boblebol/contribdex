@@ -219,6 +219,7 @@ html:has(dialog[open]:not([data-closing])) {
   line-height: 1.08;
   letter-spacing: -0.03em;
   color: var(--text-strong);
+  text-wrap: balance;
 }
 
 .hero-tagline {
@@ -311,23 +312,13 @@ html:has(dialog[open]:not([data-closing])) {
 .hero-link-btn-primary {
   background: var(--accent);
   border-color: transparent;
-  color: #ffffff;
-}
-
-html[data-preset="mono"][data-theme="dark"] .hero-link-btn-primary,
-html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary {
-  color: #09090b;
+  color: var(--on-accent);
 }
 
 .hero-link-btn-primary:hover {
   background: var(--accent-hover);
-  color: #ffffff;
+  color: var(--on-accent);
   border-color: transparent;
-}
-
-html[data-preset="mono"][data-theme="dark"] .hero-link-btn-primary:hover,
-html[data-preset="pokemon"][data-theme="dark"] .hero-link-btn-primary:hover {
-  color: #09090b;
 }
 
 /* --- Footer --- */

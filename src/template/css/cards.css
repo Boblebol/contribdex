@@ -57,6 +57,7 @@
   gap: 8px;
   min-width: 0;
   --slot-accent: var(--accent);
+  --slot-ink: var(--on-accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -66,16 +67,16 @@
   }
 }
 
-.card-slot[data-type="grass"]     { --slot-accent: #16a34a; }
-.card-slot[data-type="fire"]      { --slot-accent: #ea580c; }
-.card-slot[data-type="water"]     { --slot-accent: #0284c7; }
-.card-slot[data-type="lightning"] { --slot-accent: #ca8a04; }
-.card-slot[data-type="psychic"]   { --slot-accent: #9333ea; }
-.card-slot[data-type="fighting"]  { --slot-accent: #c2410c; }
-.card-slot[data-type="darkness"]  { --slot-accent: #475569; }
-.card-slot[data-type="dragon"]    { --slot-accent: #a16207; }
-.card-slot[data-type="metal"]     { --slot-accent: #64748b; }
-.card-slot[data-type="colorless"] { --slot-accent: var(--accent); }
+.card-slot[data-type="grass"]     { --slot-accent: #15803d; --slot-ink: #ffffff; }
+.card-slot[data-type="fire"]      { --slot-accent: #c2410c; --slot-ink: #ffffff; }
+.card-slot[data-type="water"]     { --slot-accent: #0369a1; --slot-ink: #ffffff; }
+.card-slot[data-type="lightning"] { --slot-accent: #854d0e; --slot-ink: #ffffff; }
+.card-slot[data-type="psychic"]   { --slot-accent: #7e22ce; --slot-ink: #ffffff; }
+.card-slot[data-type="fighting"]  { --slot-accent: #b45309; --slot-ink: #ffffff; }
+.card-slot[data-type="darkness"]  { --slot-accent: #334155; --slot-ink: #ffffff; }
+.card-slot[data-type="dragon"]    { --slot-accent: #854d0e; --slot-ink: #ffffff; }
+.card-slot[data-type="metal"]     { --slot-accent: #475569; --slot-ink: #ffffff; }
+.card-slot[data-type="colorless"] { --slot-accent: var(--accent); --slot-ink: var(--on-accent); }
 
 .card-frame-wrap {
   perspective: 960px;
@@ -104,7 +105,7 @@
 }
 
 a.card-profile-link:hover {
-  color: #ffffff;
+  color: var(--slot-ink);
   background: var(--slot-accent);
   border-color: transparent;
   transform: translateY(-1px);
@@ -198,43 +199,43 @@ a.card-profile-link:active {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
 }
 
-/* --- Vibrant Element Palettes (Classic Pokémon TCG) --- */
+/* --- Vibrant Element Palettes (Aligned with palette.ts WCAG AA tokens) --- */
 .pkmn-card[data-type="grass"] {
-  --body-a: #c3f56e;
-  --body-b: #82d93b;
-  --body-c: #52b824;
-  --ink: #122607;
-  --ink-muted: rgba(18, 38, 7, 0.72);
-  --orb-a: #7ce043;
-  --orb-b: #248a18;
+  --body-a: #b8ea6f;
+  --body-b: #74bf39;
+  --body-c: #52a624;
+  --ink: #102106;
+  --ink-muted: rgba(16, 33, 6, 0.84);
+  --orb-a: #4cb848;
+  --orb-b: #15803d;
   --orb-ink: #ffffff;
-  --art-a: #4ade80;
-  --art-b: #14532d;
+  --art-a: #4cb848;
+  --art-b: #165b28;
   --glow: rgba(74, 222, 128, 0.65);
 }
 
 .pkmn-card[data-type="fire"] {
-  --body-a: #ffad66;
-  --body-b: #ff6333;
-  --body-c: #dc2f1c;
-  --ink: #240803;
-  --ink-muted: rgba(36, 8, 3, 0.72);
-  --orb-a: #ff8538;
-  --orb-b: #c82214;
+  --body-a: #ffa468;
+  --body-b: #ea5d3b;
+  --body-c: #c93b1d;
+  --ink: #1a0602;
+  --ink-muted: rgba(26, 6, 2, 0.84);
+  --orb-a: #f97316;
+  --orb-b: #c2410c;
   --orb-ink: #ffffff;
-  --art-a: #fb923c;
-  --art-b: #7f1d1d;
+  --art-a: #f97316;
+  --art-b: #7c1d12;
   --glow: rgba(251, 113, 60, 0.70);
 }
 
 .pkmn-card[data-type="water"] {
-  --body-a: #8ee5ff;
-  --body-b: #3cb8f5;
+  --body-a: #8de1ff;
+  --body-b: #47a3e0;
   --body-c: #197fd4;
-  --ink: #061d33;
-  --ink-muted: rgba(6, 29, 51, 0.72);
-  --orb-a: #45caff;
-  --orb-b: #0863b8;
+  --ink: #041726;
+  --ink-muted: rgba(4, 23, 38, 0.84);
+  --orb-a: #38bdf8;
+  --orb-b: #0369a1;
   --orb-ink: #ffffff;
   --art-a: #38bdf8;
   --art-b: #0c4a6e;
@@ -242,98 +243,98 @@ a.card-profile-link:active {
 }
 
 .pkmn-card[data-type="lightning"] {
-  --body-a: #fff66e;
-  --body-b: #ffe024;
-  --body-c: #f5b400;
-  --ink: #291e02;
-  --ink-muted: rgba(41, 30, 2, 0.72);
-  --orb-a: #ffea3b;
-  --orb-b: #d98d00;
-  --orb-ink: #1f1700;
-  --art-a: #fde047;
-  --art-b: #854d0e;
+  --body-a: #fff26b;
+  --body-b: #f0b60c;
+  --body-c: #e09f00;
+  --ink: #1f1600;
+  --ink-muted: rgba(31, 22, 0, 0.84);
+  --orb-a: #facc15;
+  --orb-b: #eab308;
+  --orb-ink: #1f1600;
+  --art-a: #facc15;
+  --art-b: #713f12;
   --glow: rgba(250, 204, 21, 0.75);
 }
 
 .pkmn-card[data-type="psychic"] {
-  --body-a: #eb9ff7;
-  --body-b: #c468de;
+  --body-a: #e4b2ec;
+  --body-b: #b574c9;
   --body-c: #9338b8;
-  --ink: #240a2e;
-  --ink-muted: rgba(36, 10, 46, 0.72);
-  --orb-a: #d278f0;
-  --orb-b: #7422a0;
+  --ink: #1c0722;
+  --ink-muted: rgba(28, 7, 34, 0.84);
+  --orb-a: #a855f7;
+  --orb-b: #7e22ce;
   --orb-ink: #ffffff;
-  --art-a: #c084fc;
-  --art-b: #4c1d95;
+  --art-a: #a855f7;
+  --art-b: #3b0764;
   --glow: rgba(192, 132, 252, 0.72);
 }
 
 .pkmn-card[data-type="fighting"] {
-  --body-a: #f5b962;
-  --body-b: #e0822b;
-  --body-c: #bc5214;
-  --ink: #261003;
-  --ink-muted: rgba(38, 16, 3, 0.72);
-  --orb-a: #f08935;
-  --orb-b: #a13c0e;
+  --body-a: #f0bc74;
+  --body-b: #d17c38;
+  --body-c: #b45309;
+  --ink: #1c0c02;
+  --ink-muted: rgba(28, 12, 2, 0.84);
+  --orb-a: #d97706;
+  --orb-b: #b45309;
   --orb-ink: #ffffff;
-  --art-a: #f59e0b;
-  --art-b: #7c2d12;
+  --art-a: #d97706;
+  --art-b: #5c240a;
   --glow: rgba(245, 158, 11, 0.65);
 }
 
 .pkmn-card[data-type="darkness"] {
-  --body-a: #607894;
-  --body-b: #384e69;
-  --body-c: #1f2e42;
+  --body-a: #4e6177;
+  --body-b: #222f3f;
+  --body-c: #141e2c;
   --ink: #f8fafc;
-  --ink-muted: rgba(248, 250, 252, 0.78);
+  --ink-muted: rgba(248, 250, 252, 0.86);
   --orb-a: #475569;
-  --orb-b: #0f172a;
+  --orb-b: #1e293b;
   --orb-ink: #f8fafc;
-  --art-a: #475569;
-  --art-b: #090e1a;
+  --art-a: #334155;
+  --art-b: #0f172a;
   --glow: rgba(99, 102, 241, 0.58);
 }
 
 .pkmn-card[data-type="dragon"] {
-  --body-a: #f0ca6b;
-  --body-b: #c99d36;
-  --body-c: #99721a;
-  --ink: #241904;
-  --ink-muted: rgba(36, 25, 4, 0.72);
-  --orb-a: #facc15;
+  --body-a: #e6c87e;
+  --body-b: #b59442;
+  --body-c: #8e6c1e;
+  --ink: #1c1403;
+  --ink-muted: rgba(28, 20, 3, 0.84);
+  --orb-a: #ca8a04;
   --orb-b: #854d0e;
   --orb-ink: #fef9c3;
-  --art-a: #eab308;
-  --art-b: #422006;
+  --art-a: #ca8a04;
+  --art-b: #3f340e;
   --glow: rgba(234, 179, 8, 0.70);
 }
 
 .pkmn-card[data-type="metal"] {
-  --body-a: #e2e9f0;
-  --body-b: #b4c2d1;
-  --body-c: #8496a8;
-  --ink: #121b24;
-  --ink-muted: rgba(18, 27, 36, 0.7);
-  --orb-a: #cbd5e1;
-  --orb-b: #64748b;
-  --orb-ink: #0f172a;
+  --body-a: #dce3ea;
+  --body-b: #9aa7b4;
+  --body-c: #7c8c9c;
+  --ink: #10171f;
+  --ink-muted: rgba(16, 23, 31, 0.84);
+  --orb-a: #94a3b8;
+  --orb-b: #475569;
+  --orb-ink: #ffffff;
   --art-a: #94a3b8;
   --art-b: #1e293b;
   --glow: rgba(148, 163, 184, 0.65);
 }
 
 .pkmn-card[data-type="colorless"] {
-  --body-a: #ffffff;
-  --body-b: #e6ecf5;
-  --body-c: #cbd5e3;
-  --ink: #1b2230;
-  --ink-muted: rgba(27, 34, 48, 0.68);
+  --body-a: #f8fafd;
+  --body-b: #cfd7e3;
+  --body-c: #bac5d6;
+  --ink: #141a26;
+  --ink-muted: rgba(20, 26, 38, 0.82);
   --orb-a: #ffffff;
   --orb-b: #cbd5e1;
-  --orb-ink: #334155;
+  --orb-ink: #141a26;
   --art-a: #94a3b8;
   --art-b: #334155;
   --glow: rgba(148, 163, 184, 0.60);
@@ -349,10 +350,12 @@ a.card-profile-link:active {
 }
 
 .pkmn-card[data-rarity="v"] .card-inner {
-  background: radial-gradient(circle at 50% 34%, var(--art-a) 0%, var(--art-b) 62%, #0c1220 100%);
+  background:
+    linear-gradient(180deg, rgba(9, 13, 24, 0.52) 0%, rgba(9, 13, 24, 0.36) 50%, rgba(9, 13, 24, 0.64) 100%),
+    radial-gradient(circle at 50% 34%, var(--art-a) 0%, var(--art-b) 62%, #0c1220 100%);
   color: #ffffff;
   --ink: #ffffff;
-  --ink-muted: rgba(255, 255, 255, 0.8);
+  --ink-muted: rgba(255, 255, 255, 0.86);
 }
 
 .pkmn-card[data-rarity="vmax"] {
@@ -361,12 +364,13 @@ a.card-profile-link:active {
 
 .pkmn-card[data-rarity="vmax"] .card-inner {
   background:
+    linear-gradient(180deg, rgba(9, 13, 24, 0.50) 0%, rgba(9, 13, 24, 0.34) 50%, rgba(9, 13, 24, 0.64) 100%),
     radial-gradient(circle at 28% 22%, rgba(255, 59, 200, 0.58), transparent 54%),
     radial-gradient(circle at 78% 74%, rgba(56, 189, 248, 0.54), transparent 54%),
     linear-gradient(155deg, var(--art-a) 0%, #1a1033 70%, #090d18 100%);
   color: #ffffff;
   --ink: #ffffff;
-  --ink-muted: rgba(255, 255, 255, 0.82);
+  --ink-muted: rgba(255, 255, 255, 0.88);
 }
 
 .pkmn-card[data-rarity="gold"] {
@@ -376,11 +380,11 @@ a.card-profile-link:active {
 
 .pkmn-card[data-rarity="gold"] .card-inner {
   background:
-    radial-gradient(circle at 30% 20%, rgba(254, 249, 195, 0.48), transparent 50%),
-    linear-gradient(150deg, #c28d12 0%, #855808 42%, #422803 100%);
+    radial-gradient(circle at 30% 20%, rgba(254, 249, 195, 0.34), transparent 50%),
+    linear-gradient(150deg, #855808 0%, #5c3a04 48%, #2e1c02 100%);
   color: #fef9c3;
   --ink: #fef9c3;
-  --ink-muted: rgba(254, 249, 195, 0.82);
+  --ink-muted: rgba(254, 249, 195, 0.88);
 }
 
 
@@ -564,11 +568,12 @@ a.card-profile-link:active {
   z-index: 2;
 }
 
+.pkmn-card[data-type="darkness"] .card-caption-bar,
 .pkmn-card[data-rarity="v"] .card-caption-bar,
 .pkmn-card[data-rarity="vmax"] .card-caption-bar,
 .pkmn-card[data-rarity="gold"] .card-caption-bar {
-  background: rgba(0, 0, 0, 0.35);
-  color: rgba(255, 255, 255, 0.92);
+  background: rgba(0, 0, 0, 0.38);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .card-attacks {
@@ -595,6 +600,7 @@ a.card-profile-link:active {
   padding-bottom: 0;
 }
 
+.pkmn-card[data-type="darkness"] .attack-row,
 .pkmn-card[data-rarity="v"] .attack-row,
 .pkmn-card[data-rarity="vmax"] .attack-row,
 .pkmn-card[data-rarity="gold"] .attack-row {
@@ -659,6 +665,7 @@ a.card-profile-link:active {
   z-index: 2;
 }
 
+.pkmn-card[data-type="darkness"] .card-wr-bar,
 .pkmn-card[data-rarity="v"] .card-wr-bar,
 .pkmn-card[data-rarity="vmax"] .card-wr-bar,
 .pkmn-card[data-rarity="gold"] .card-wr-bar {
@@ -700,12 +707,13 @@ a.card-profile-link:active {
   z-index: 2;
 }
 
+.pkmn-card[data-type="darkness"] .card-bio-box,
 .pkmn-card[data-rarity="v"] .card-bio-box,
 .pkmn-card[data-rarity="vmax"] .card-bio-box,
 .pkmn-card[data-rarity="gold"] .card-bio-box {
   border-color: rgba(255, 255, 255, 0.26);
-  background: rgba(0, 0, 0, 0.28);
-  color: rgba(255, 255, 255, 0.92);
+  background: rgba(0, 0, 0, 0.34);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .card-foot {

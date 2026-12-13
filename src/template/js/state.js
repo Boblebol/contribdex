@@ -85,9 +85,18 @@
   document.documentElement.setAttribute('data-preset', activePreset);
 
   if (themeConfig.accent && /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(themeConfig.accent)) {
+    var hex = themeConfig.accent.slice(1);
+    if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+    var rgb = [0, 2, 4].map(function (idx) {
+      var c = parseInt(hex.slice(idx, idx + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    var lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    var onAccent = lum > 0.34 ? '#09090b' : '#ffffff';
     document.documentElement.style.setProperty('--accent', themeConfig.accent);
     document.documentElement.style.setProperty('--accent-hover', themeConfig.accent);
     document.documentElement.style.setProperty('--accent-link', themeConfig.accent);
+    document.documentElement.style.setProperty('--on-accent', onAccent);
   }
 
   function applyTheme(theme) {
