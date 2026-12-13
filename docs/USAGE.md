@@ -20,6 +20,21 @@ Make sure that your environment meets these requirements:
 
 ## 2. Installation
 
+### Option A: Via npm (Recommended)
+
+Run directly with `npx` (zero install) or install globally:
+
+```bash
+# Instant run via npx
+npx contribdex doctor
+
+# Or install globally
+npm install -g contribdex
+contribdex doctor
+```
+
+### Option B: From Source (GitHub)
+
 1. Clone the repository.
    ```bash
    git clone https://github.com/Boblebol/contribdex.git
@@ -49,7 +64,7 @@ The `doctor` command shows your Node.js version, your Git remote, and your token
 Run this command to create a sample binder without network access:
 
 ```bash
-node dist-cli/cli.js demo .contribdex/demo
+npx contribdex demo .contribdex/demo
 ```
 
 Open `.contribdex/demo/index.html` in your web browser.
@@ -60,7 +75,7 @@ The demo shows 5 sample contributors and all 5 rarity tiers.
 Run this command in your repository root:
 
 ```bash
-node dist-cli/cli.js generate \
+npx contribdex generate \
   --out .contribdex \
   --state .contribdex/contribdex.json \
   --update-readme
@@ -105,7 +120,7 @@ ContribDex supports four data providers through the `--provider` option.
 Checks Node.js, Git remote detection, and environment tokens.
 
 ```bash
-node dist-cli/cli.js doctor
+npx contribdex doctor
 ```
 
 ### 5.2 `demo [dir]`
@@ -113,7 +128,7 @@ node dist-cli/cli.js doctor
 Creates an offline demo binder in `dir`. The default directory is `.contribdex/demo`.
 
 ```bash
-node dist-cli/cli.js demo .contribdex/demo
+npx contribdex demo .contribdex/demo
 ```
 
 ### 5.3 `generate`
@@ -121,7 +136,7 @@ node dist-cli/cli.js demo .contribdex/demo
 Collects contributor data, merges evolution history, and writes all output files.
 
 ```bash
-node dist-cli/cli.js generate [options]
+npx contribdex generate [options]
 ```
 
 | Option | Default | Description |
@@ -145,7 +160,7 @@ Rebuilds `index.html` and the SVG previews from an existing `contribdex.json` fi
 Use this command after you edit `contribdex.json` manually.
 
 ```bash
-node dist-cli/cli.js render .contribdex/contribdex.json --out .contribdex --update-readme
+npx contribdex render .contribdex/contribdex.json --out .contribdex --update-readme
 ```
 
 ### 5.5 `pr`
@@ -153,7 +168,7 @@ node dist-cli/cli.js render .contribdex/contribdex.json --out .contribdex --upda
 Compares two `contribdex.json` files and generates a Markdown summary of new and evolved cards.
 
 ```bash
-node dist-cli/cli.js pr \
+npx contribdex pr \
   --prev .contribdex/contribdex.json \
   --next dist/contribdex.json \
   --pages-url https://owner.github.io/repo/ \
@@ -165,9 +180,9 @@ node dist-cli/cli.js pr \
 Creates a starter `.contribdex/config.yml` and a 10-line `.github/workflows/contribdex.yml` using the Reusable Workflow.
 
 ```bash
-npx --yes github:Boblebol/contribdex init --mode chibi --deploy-pages
+npx contribdex init --mode chibi --deploy-pages
 # Or README chibi cards only (no HTML binder, no GitHub Pages):
-npx --yes github:Boblebol/contribdex init --mode chibi --no-binder
+npx contribdex init --mode chibi --no-binder
 ```
 
 ---

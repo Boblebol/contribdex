@@ -308,9 +308,9 @@ export function renderHelpText(): string {
     '  --include-bots             Include bot accounts',
     '',
     'Examples:',
-    '  npx github:Boblebol/contribdex init --mode chibi --deploy-pages',
-    '  npx github:Boblebol/contribdex init --mode chibi --no-binder',
-    '  npx github:Boblebol/contribdex demo',
+    '  npx contribdex init --mode chibi --deploy-pages',
+    '  npx contribdex init --mode chibi --no-binder',
+    '  npx contribdex demo',
     '',
   ].join('\n');
 }

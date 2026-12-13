@@ -19,7 +19,7 @@
 
 <br />
 
-**[🌐 Try the Live 3D Demo (All 5 Rarities)](https://boblebol.github.io/contribdex/demo/)** · **[🃏 Live Repo Binder](https://boblebol.github.io/contribdex/)** · **[⚡ 60s Quickstart](#quickstart-under-60-seconds)** · **[📖 Full Guide (ASD-STE100)](./docs/USAGE.md)**
+**[🌐 Try the Live 3D Demo (All 5 Rarities)](https://boblebol.github.io/contribdex/demo/)** · **[🃏 Live Repo Binder](https://boblebol.github.io/contribdex/)** · **[📦 npm Package](https://www.npmjs.com/package/contribdex)** · **[⚡ 60s Quickstart](#quickstart-under-60-seconds)** · **[📖 Full Guide](./docs/USAGE.md)**
 
 </div>
 
@@ -45,7 +45,7 @@ Every contributor evolves through all five rarity tiers as they ship commits, PR
 
 ## ⚡ Quickstart (Under 60 Seconds)
 
-**Requires:** Node.js 20+ and any Git repository. Zero runtime dependencies.
+**Requires:** Node.js 20+ and any Git repository. Zero runtime dependencies. Available on **[npm](https://www.npmjs.com/package/contribdex)** (`npx contribdex` or `npm i -g contribdex`) and **GitHub**.
 
 ```bash
 # 1. Scaffold config (.contribdex/config.yml) + 10-line GitHub Actions workflow
