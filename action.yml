@@ -1,4 +1,5 @@
 name: 'ContribDex'
+author: 'Alexandre Enouf (@Boblebol)'
 description: 'Generate an interactive 3D holographic collectible trading card binder, README preview, and PR delta'
 branding:
   icon: 'layers'

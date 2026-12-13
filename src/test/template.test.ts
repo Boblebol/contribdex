@@ -8,7 +8,9 @@ import { ELEMENT_STYLE, RARITY_STYLE } from '../renderer/palette.js';
 
 function relativeLuminance(hex: string): number {
   const parts = hex.replace('#', '').match(/.{2}/g);
-  assert.ok(parts && parts.length === 3, `Invalid hex color: ${hex}`);
+  if (!parts || parts.length !== 3) {
+    assert.fail(`Invalid hex color: ${hex}`);
+  }
   const [r, g, b] = parts.map((p) => {
     const c = parseInt(p, 16) / 255;
     return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
@@ -36,7 +38,9 @@ describe('Template & UI Quality Gate (Apple HIG / Emil Kowalski / WCAG AA)', () 
     }
 
     const scriptMatch = html.match(/<script id="contribdex-runtime">([\s\S]*?)<\/script>\s*<\/body>/);
-    assert.ok(scriptMatch && scriptMatch[1], 'Inline runtime <script> must be present');
+    if (!scriptMatch || !scriptMatch[1]) {
+      assert.fail('Inline runtime <script> must be present');
+    }
     // Throws SyntaxError if any concatenated JS module is malformed
     assert.doesNotThrow(() => new Function(scriptMatch[1]));
   });

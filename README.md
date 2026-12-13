@@ -262,6 +262,22 @@ jobs:
       no-binder: false        # set true for minimal README-only mode (no index.html, no Pages)
 ```
 
+<details>
+<summary><strong>Or call the composite GitHub Action directly (<code>uses: Boblebol/contribdex@v1</code>)</strong></summary>
+
+```yaml
+- uses: actions/checkout@v7
+  with:
+    fetch-depth: 0
+- uses: Boblebol/contribdex@v1
+  with:
+    readme-mode: chibi
+    update-readme: 'true'
+    no-binder: 'false'
+```
+
+</details>
+
 ### 3. Deploy Anywhere (Zero Backend)
 
 `.contribdex/` is a pure static directory (`index.html` + SVGs + `contribdex.json`). Pass `--pages-url <url>` so every README card links to your hosted binder:

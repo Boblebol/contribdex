@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-13
+
+### Added
+- Open-source governance & security suite: `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.github/PULL_REQUEST_TEMPLATE.md`, structured `.github/ISSUE_TEMPLATE/` forms, and `Branch Guard` workflow (100% GitHub Community Health).
+- GitHub Marketplace polish: `author` metadata in `action.yml` and direct composite Action snippet (`uses: Boblebol/contribdex@v1`) in `README.md`.
+
+### Changed
+- Upgraded dev toolchain to TypeScript `7.0.2` (with explicit `"types": ["node"]` in `tsconfig.json`) and `@types/node` `26.6.12`.
+- Upgraded GitHub Actions dependencies across workflows and `action.yml` (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/configure-pages@v6`, `actions/deploy-pages@v5`, `actions/upload-pages-artifact@v5`).
+- Hardened `README.md`, `docs/USAGE.md`, `SKILL.md`, and CLI `--help` examples to use `npx contribdex` as the primary installation method.
+
 ## [1.2.1] - 2026-12-13
 
 ### Added

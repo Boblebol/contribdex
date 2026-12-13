@@ -15,7 +15,9 @@ const ROOT = process.cwd();
 
 function relativeLuminance(hex: string): number {
   const parts = hex.replace('#', '').match(/.{2}/g);
-  assert.ok(parts && parts.length === 3, `Invalid hex color: ${hex}`);
+  if (!parts || parts.length !== 3) {
+    assert.fail(`Invalid hex color: ${hex}`);
+  }
   const [r, g, b] = parts.map((p) => {
     const c = parseInt(p, 16) / 255;
     return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
